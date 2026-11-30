@@ -1,0 +1,898 @@
+<title>Maquette Wenyl</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Direction utilitaire : l'interface s'efface derrière les chiffres. Fond neutre, un seul bleu pour agir,
+   du vert pour l'argent économisé, tout aligné sur une grille de 4 px. */
+:root{
+  --bg:#F5F6F8; --surface:#FFFFFF; --sunken:#EEF0F3; --line:#DCDFE5; --line-strong:#C4C9D2;
+  --fg:#101318; --muted:#5D6570; --faint:#8A919B;
+  --accent:#1660D8; --accent-hover:#0F51BC; --accent-soft:#EAF1FD; --on-accent:#FFFFFF;
+  --good:#0D7A4E; --good-soft:#E4F4EC;
+  --warn:#8A5800; --warn-soft:#FFF3D9;
+  --kraft:#B4541A; --kraft-soft:#FCEDE2;
+  --font-display:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1216; --surface:#171B21; --sunken:#1E232B; --line:#2B313B; --line-strong:#3A424E;
+    --fg:#E9EDF2; --muted:#9AA3AE; --faint:#6E7782;
+    --accent:#5B9BFF; --accent-hover:#7CB0FF; --accent-soft:#16253D; --on-accent:#08111F;
+    --good:#4CD195; --good-soft:#12301F;
+    --warn:#F2C25B; --warn-soft:#33270E;
+    --kraft:#F0965C; --kraft-soft:#36200F;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1216; --surface:#171B21; --sunken:#1E232B; --line:#2B313B; --line-strong:#3A424E;
+  --fg:#E9EDF2; --muted:#9AA3AE; --faint:#6E7782;
+  --accent:#5B9BFF; --accent-hover:#7CB0FF; --accent-soft:#16253D; --on-accent:#08111F;
+  --good:#4CD195; --good-soft:#12301F;
+  --warn:#F2C25B; --warn-soft:#33270E;
+  --kraft:#F0965C; --kraft-soft:#36200F;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:14px;line-height:1.5;letter-spacing:-.005em}
+.wrap{max-width:1080px;margin:0 auto;padding-block:40px 72px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance;font-family:var(--font-display)}
+h1{font-size:2rem;font-weight:700;letter-spacing:-.025em}
+h2{font-size:1.25rem;font-weight:600;letter-spacing:-.015em}
+h3{font-size:.95rem;font-weight:600}
+p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--font-mono);font-size:.92em}
+.muted{color:var(--muted)}
+.fine{font-size:12.5px;color:var(--muted)}
+section{display:flex;flex-direction:column;gap:16px}
+.intro{max-width:68ch;color:var(--muted)}
+
+/* En-tête */
+.top{display:flex;flex-direction:column;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:28px;height:28px;border-radius:7px;background:var(--fg);display:grid;place-items:center;flex:none}
+.logo::after{content:"";width:12px;height:12px;border-radius:50%;border:3px solid var(--bg);box-sizing:border-box}
+.lede{font-size:1.05rem;max-width:64ch;color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block}
+.sw-ext{background:var(--accent-soft);border:1.5px solid var(--accent)}
+.sw-host{background:var(--sunken);border:1px solid var(--line)}
+.sw-money{width:22px;height:0;border-radius:0;border-top:2px dashed var(--kraft)}
+
+/* Contrôle segmenté (langue, onglets) */
+.segc{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);padding:2px;gap:2px}
+.segc button{appearance:none;border:0;background:transparent;color:var(--muted);font:600 12.5px var(--font-body);padding:5px 10px;border-radius:6px;cursor:pointer}
+.segc button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.segc button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* Parcours */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;counter-reset:s}
+.steps li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.steps li::before{content:counter(s);width:22px;height:22px;border-radius:50%;background:var(--sunken);color:var(--fg);font:600 12px var(--font-body);display:grid;place-items:center}
+.steps p{color:var(--muted);font-size:13.5px}
+
+/* Écrans */
+.screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:32px 24px;align-items:start}
+figure{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+figcaption{display:flex;flex-direction:column;gap:2px}
+figcaption b{font-weight:600;font-size:.95rem}
+figcaption span{font-size:12.5px;color:var(--muted)}
+@media (min-width:720px){.wide{grid-column:span 2}}
+.win{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.win-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--sunken);border-bottom:1px solid var(--line);font-family:var(--font-mono);font-size:11.5px;color:var(--muted)}
+.win-bar i{width:8px;height:8px;border-radius:50%;background:var(--line-strong);display:inline-block}
+.win-bar .url{margin-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.win-body{padding:14px;display:flex;flex-direction:column;gap:12px}
+.host-h{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--muted)}
+.host-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.sk{height:8px;border-radius:4px;background:var(--sunken);flex:1;min-width:0}
+.host-total{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+
+/* Panneau Wenyl injecté dans Discogs */
+.ext{border:1.5px solid var(--accent);background:var(--surface);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.ext-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--accent-soft);font-size:12px;color:var(--muted);min-width:0}
+.ext-h b{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:700;font-size:12.5px}
+.ext-h b::before{content:"";width:10px;height:10px;border-radius:50%;border:2.5px solid currentColor;box-sizing:border-box}
+.ext-b{padding:12px;display:flex;flex-direction:column;gap:12px}
+
+/* Contrôles */
+.btn{appearance:none;border:1px solid var(--accent);border-radius:var(--r);background:var(--accent);color:var(--on-accent);font:600 13.5px var(--font-body);padding:9px 14px;cursor:pointer;text-align:center;white-space:nowrap}
+.btn:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-sec{background:var(--surface);color:var(--fg);border-color:var(--line-strong)}
+.btn-sec:hover:not(:disabled){background:var(--sunken);border-color:var(--line-strong)}
+.btn-sm{padding:5px 10px;font-size:12.5px}
+.btn-block{width:100%}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.chk input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.field{display:flex;flex-direction:column;gap:5px;font-size:13px;min-width:0}
+.field>label,.field .lab{color:var(--fg);font-weight:500;font-size:12.5px}
+.field .hint{font-size:12px;color:var(--muted)}
+input[type=text],input[type=tel],select{font:inherit;font-size:13.5px;color:var(--fg);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r);padding:8px 10px;width:100%;min-width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:110px 1fr;gap:8px}
+.or{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--faint)}
+.or::before,.or::after{content:"";height:1px;background:var(--line);flex:1}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.range-h{display:flex;justify-content:space-between;align-items:baseline}
+.range-h output{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.check{display:flex;align-items:flex-start;gap:8px;font-size:13px}
+.check input{margin-top:2px;accent-color:var(--accent)}
+.status{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:8px 10px;border-radius:var(--r);background:var(--good-soft);color:var(--good);font-weight:500}
+
+/* Modale */
+.scrim{background:color-mix(in srgb, var(--fg) 30%, transparent);padding:28px 16px;display:flex;justify-content:center;border-radius:10px}
+.modal{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:20px;display:flex;flex-direction:column;gap:16px}
+.modal h3{font-size:1.05rem}
+
+/* Moyens de paiement */
+.pm{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.pm:last-of-type{border-bottom:0}
+.pm .name{font-weight:600;font-size:13px}
+.pm input[type=text],.pm input[type=tel]{grid-column:2 / 4}
+.pref{font-size:11.5px;color:var(--muted);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.pref input{accent-color:var(--accent)}
+.badge{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;border-radius:4px;padding:1px 6px;background:var(--sunken);color:var(--fg);border:1px solid var(--line)}
+.badge.ok{background:var(--good-soft);color:var(--good);border-color:transparent}
+.badge.wait{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.badge.acc{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+
+/* Jauge de livraison offerte */
+.gauge{display:flex;flex-direction:column;gap:6px}
+.gauge-h{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}
+.gauge-h b{font-weight:600}
+.bar{height:8px;border-radius:4px;background:var(--sunken);overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--good);border-radius:4px;transition:width .25s}
+@media (prefers-reduced-motion: reduce){.bar i{transition:none}}
+.gauge .left{font-size:12.5px;color:var(--good);font-weight:600}
+
+/* Alerte */
+.recs{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r)}
+.rec{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:start;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.rec:last-child{border-bottom:0}
+.rec input{margin-top:2px;width:15px;height:15px;accent-color:var(--accent)}
+.rec .t{min-width:0;font-weight:500;font-size:13px}
+.rec .g{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+.rec .p{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.grade{font-family:var(--font-mono);font-size:11.5px;font-weight:500;padding:0 5px;border:1px solid var(--line-strong);border-radius:4px;color:var(--fg)}
+.cmp{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.cmp>div{padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0;border-right:1px solid var(--line)}
+.cmp>div:last-child{border-right:0;background:var(--good-soft)}
+.cmp span{font-size:11.5px;color:var(--muted)}
+.cmp b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.cmp>div:last-child b{color:var(--good)}
+@media (max-width:420px){.cmp{grid-template-columns:1fr}.cmp>div{border-right:0;border-bottom:1px solid var(--line)}}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+
+/* Téléphone */
+.phone{width:100%;max-width:340px;margin-inline:auto;border:1px solid var(--line-strong);border-radius:26px;background:var(--surface);padding:14px 12px 16px;display:flex;flex-direction:column;gap:12px}
+.phone-h{display:flex;flex-direction:column;gap:2px;padding-inline:4px}
+.phone-h b{font-size:15px;font-weight:600}
+.phone-h span{font-size:12px;color:var(--muted)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:var(--sunken);border-radius:var(--r);padding:2px}
+.tabs button{appearance:none;border:0;background:transparent;border-radius:6px;padding:6px 2px;font:600 11px var(--font-body);color:var(--muted);cursor:pointer}
+.tabs button.done{color:var(--good)}
+.tabs button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tabs button:focus-visible{outline:2px solid var(--accent)}
+.st{display:flex;flex-direction:column;gap:10px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.card small{font-size:12px;color:var(--muted)}
+.card.em{border-color:var(--accent);background:var(--accent-soft)}
+.big{font-weight:700;font-size:1.6rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.code{font-family:var(--font-mono);font-size:1.9rem;font-weight:500;letter-spacing:.3em}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.kv span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
+.payrow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.payrow:first-of-type{border-top:0}
+.payrow .k{font-size:12px;color:var(--muted)}
+.payrow .v{font-family:var(--font-mono);font-size:13px;grid-column:1}
+.payrow .btn{grid-row:1 / 3;grid-column:2}
+
+/* Fenêtre de l'extension */
+.pop{width:100%;max-width:320px;margin-inline:auto;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);display:flex;flex-direction:column;overflow:hidden}
+.pop-h{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.pop-h .brand{gap:8px;font-weight:700}
+.pop-h .logo{width:20px;height:20px;border-radius:5px}
+.pop-h .logo::after{width:9px;height:9px;border-width:2px}
+.pop-b{padding:12px;display:flex;flex-direction:column;gap:12px}
+.list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r)}
+.li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:9px 10px;border-bottom:1px solid var(--line);font-size:13px}
+.li:last-child{border-bottom:0}
+.li .s{font-size:12px;color:var(--muted);grid-column:1}
+.li .r{grid-row:1 / 3;grid-column:2;align-self:center;text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px}
+.stat{display:flex;justify-content:space-between;align-items:baseline}
+
+/* Tableaux */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:13.5px}
+th,td{padding:9px 14px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:12px;font-weight:600;color:var(--muted);background:var(--sunken)}
+tbody tr:last-child td{border-bottom:0}
+tr.sum td{font-weight:700;border-top:1px solid var(--line-strong)}
+tr.cap td{color:var(--muted);font-style:italic}
+td.pos{color:var(--good);font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.two>div{display:flex;flex-direction:column;gap:10px;min-width:0}
+ul.plain{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+ul.plain li{max-width:68ch}
+.note{border:1px solid var(--line);background:var(--warn-soft);color:var(--fg);padding:12px 14px;border-radius:var(--r);max-width:72ch}
+
+/* Schéma */
+.dgwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px}
+.dg{display:block;width:100%;min-width:680px;max-width:860px;height:auto;margin-inline:auto;color:var(--fg)}
+.dg text{font-size:12.5px;fill:currentColor;font-family:var(--font-body)}
+.dg .dg-h{font-size:14px;font-weight:600}
+.dg .dg-sub{font-size:11.5px;fill:var(--muted)}
+.dg .dg-phase{font-weight:600;fill:var(--muted)}
+.dg .dg-mt{fill:var(--kraft);font-weight:500}
+.dg-lane{fill:var(--sunken);stroke:var(--line)}
+.dg-life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 5}
+.dg-sep{stroke:var(--line)}
+.dg-box{fill:var(--bg);stroke:var(--line)}
+.dg-ext{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.dg-arr{stroke:currentColor;stroke-width:1.5}
+.dg-money{stroke:var(--kraft);stroke-width:1.5;stroke-dasharray:6 4}
+.dg-head{fill:currentColor}
+.dg-head-m{fill:var(--kraft)}
+.dg-bg{fill:var(--surface)}
+
+footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+a{color:var(--accent)}
+.al{gap:14px}
+.al-head{display:flex;flex-direction:column;gap:2px}
+.al-big{font-size:1.35rem;font-weight:700;letter-spacing:-.02em;color:var(--good);font-variant-numeric:tabular-nums}
+.bill{border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.bill .kv.tot{border-top:1px solid var(--line);padding-top:8px;font-weight:700;font-size:14px}
+.bill s{font-size:12px;margin-left:4px}
+.bill .gauge{margin-top:4px}
+.al-trust{max-width:none}
+.proof{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--fg)}
+.av{display:inline-flex}
+.av i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:600 10.5px var(--font-body);font-style:normal;background:var(--sunken);color:var(--fg);border:2px solid var(--surface);margin-left:-6px}
+.av i:first-child{margin-left:0;background:var(--accent-soft);color:var(--accent)}
+.nudge{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:var(--r);background:var(--good-soft);color:var(--good);font-size:13px;font-weight:500}
+.nudge[hidden]{display:none!important}
+.cta{display:flex;flex-direction:column;gap:6px}
+.btn-lg{padding:12px 16px;font-size:15px}
+.reassure{font-size:12.5px;color:var(--muted);text-align:center}
+.al-foot{justify-content:space-between;align-items:flex-start;flex-wrap:nowrap}
+.link{appearance:none;background:none;border:0;color:var(--muted);font:500 12.5px var(--font-body);text-decoration:underline;cursor:pointer;padding:0;white-space:nowrap}
+.ticks-list{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.bill.future{background:var(--good-soft);border-color:transparent}
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <p class="fine mono">MAQUETTE DE LA BETA · 30 NOVEMBRE 2026 · LES CHIFFRES SONT DES EXEMPLES</p>
+  <div class="brand"><span class="logo" aria-hidden="true"></span><h1>Wenyl</h1></div>
+  <p class="lede">Une extension Chrome qui te prévient quand quelqu'un près de chez toi commande chez un vendeur Discogs qui a des disques de ta liste de souhaits. Vous partagez le colis, donc le port.</p>
+  <div class="toolbar">
+    <div class="row"><span class="fine">Langue de l'extension</span>
+      <div class="segc" role="group" aria-label="Langue de l'extension">
+        <button type="button" data-lang="en" id="lang-en">EN</button>
+        <button type="button" data-lang="de" id="lang-de">DE</button>
+        <button type="button" data-lang="es" id="lang-es">ES</button>
+        <button type="button" data-lang="fr" id="lang-fr" aria-pressed="true">FR</button>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="sw sw-ext"></i>Ajouté par l'extension</span>
+      <span><i class="sw sw-host"></i>Page Discogs, schématisée</span>
+    </div>
+  </div>
+</header>
+
+<section>
+  <h2>Le parcours</h2>
+  <ol class="steps">
+    <li><h3>Ouvrir</h3><p>Marie a trois disques dans son panier chez un vendeur américain. Elle ouvre sa commande depuis son panier et la clôturera quand elle voudra.</p></li>
+    <li><h3>Prévenir</h3><p>Ceux qui récupèrent leurs colis dans le rayon qu'ils ont choisi voient quels disques de leur liste ce vendeur possède, leur état et ce qu'ils économisent.</p></li>
+    <li><h3>Rejoindre et payer</h3><p>Tes disques s'ajoutent au panier de Marie. À la clôture, le port réel est partagé au nombre de disques, et tu paies ton total en une fois.</p></li>
+    <li><h3>Remettre</h3><p>Le colis arrive chez Marie. Tu lui donnes ton code et tu repars avec tes disques, sans argent à échanger.</p></li>
+  </ol>
+  <figure>
+    <figcaption><b>Qui fait quoi, dans l'ordre</b><span>Avec l'extension, tu es prévenu sans rien faire. L'argent va directement de toi à Marie, en un seul paiement, jamais par Wenyl.</span></figcaption>
+    <div class="dgwrap">
+      <svg class="dg" viewBox="0 0 820 990" role="img" aria-label="Schéma du parcours en quatre phases. Marie ouvre sa commande depuis son panier Discogs. Ton extension interroge régulièrement Wenyl, lit ta liste de souhaits chez ce vendeur et t'envoie une notification. Tu rejoins, tu paies tes disques directement à Marie, son extension les ajoute à son panier et elle passe une seule commande. À l'arrivée du colis, elle te remet tes disques contre ton code et ta part du port.">
+        <defs>
+          <marker id="dg-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="dg-head"/></marker>
+          <marker id="dg-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="dg-head-m"/></marker>
+        </defs>
+
+        <line class="dg-life" x1="190" y1="58" x2="190" y2="976"/>
+        <line class="dg-life" x1="440" y1="58" x2="440" y2="976"/>
+        <line class="dg-life" x1="690" y1="58" x2="690" y2="976"/>
+
+        <rect class="dg-lane" x="80" y="12" width="220" height="46" rx="8"/>
+        <text class="dg-h" x="190" y="32" text-anchor="middle">Marie</text>
+        <text class="dg-sub" x="190" y="49" text-anchor="middle">elle organise</text>
+        <rect class="dg-lane" x="330" y="12" width="220" height="46" rx="8"/>
+        <text class="dg-h" x="440" y="32" text-anchor="middle">Wenyl</text>
+        <text class="dg-sub" x="440" y="49" text-anchor="middle">le serveur</text>
+        <rect class="dg-lane" x="580" y="12" width="220" height="46" rx="8"/>
+        <text class="dg-h" x="690" y="32" text-anchor="middle">Toi</text>
+        <text class="dg-sub" x="690" y="49" text-anchor="middle">tu participes</text>
+
+        <line class="dg-sep" x1="0" y1="70" x2="820" y2="70"/>
+        <text class="dg-phase" x="8" y="90">Ouvrir</text>
+        <rect class="dg-box" x="80" y="82" width="220" height="32" rx="6"/>
+        <text x="190" y="102" text-anchor="middle">Panier Discogs : 31 € de port</text>
+        <text x="315" y="135" text-anchor="middle">ouvre sa commande</text>
+        <line class="dg-arr" x1="190" y1="142" x2="438" y2="142" marker-end="url(#dg-a)"/>
+
+        <line class="dg-sep" x1="0" y1="162" x2="820" y2="162"/>
+        <text class="dg-phase" x="8" y="182">Prévenir</text>
+        <text x="565" y="187" text-anchor="middle">ton extension vérifie régulièrement</text>
+        <line class="dg-arr" x1="690" y1="194" x2="442" y2="194" marker-end="url(#dg-a)"/>
+        <text x="565" y="221" text-anchor="middle">oui : chez brooklyn-wax, à 3 km</text>
+        <line class="dg-arr" x1="440" y1="228" x2="688" y2="228" marker-end="url(#dg-a)"/>
+        <rect class="dg-ext" x="580" y="246" width="220" height="44" rx="6"/>
+        <text x="690" y="264" text-anchor="middle">Ton extension lit sur Discogs</text>
+        <text x="690" y="280" text-anchor="middle">« ce vendeur × ma liste »</text>
+        <rect class="dg-ext" x="580" y="300" width="220" height="44" rx="6"/>
+        <text x="690" y="318" text-anchor="middle">Notification dans Chrome :</text>
+        <text x="690" y="334" text-anchor="middle">3 disques, ≈ 13 € d'économie</text>
+
+        <line class="dg-sep" x1="0" y1="362" x2="820" y2="362"/>
+        <text class="dg-phase" x="8" y="382">Rejoindre</text>
+        <text x="565" y="387" text-anchor="middle">tu rejoins avec 2 disques</text>
+        <line class="dg-arr" x1="690" y1="394" x2="442" y2="394" marker-end="url(#dg-a)"/>
+        <text x="315" y="421" text-anchor="middle">prévient Marie</text>
+        <line class="dg-arr" x1="440" y1="428" x2="192" y2="428" marker-end="url(#dg-a)"/>
+        <text x="315" y="455" text-anchor="middle">elle accepte</text>
+        <line class="dg-arr" x1="190" y1="462" x2="438" y2="462" marker-end="url(#dg-a)"/>
+        <rect class="dg-ext" x="80" y="480" width="220" height="44" rx="6"/>
+        <text x="190" y="498" text-anchor="middle">Son extension ajoute tes</text>
+        <text x="190" y="514" text-anchor="middle">disques à son panier Discogs</text>
+        <text x="315" y="545" text-anchor="middle">port recalculé, jauge mise à jour</text>
+        <line class="dg-arr" x1="190" y1="552" x2="438" y2="552" marker-end="url(#dg-a)"/>
+        <text x="565" y="579" text-anchor="middle">à la clôture : 2/6 × 42 € → total 67 €</text>
+        <line class="dg-arr" x1="440" y1="586" x2="688" y2="586" marker-end="url(#dg-a)"/>
+        <rect class="dg-bg" x="250" y="604" width="380" height="15"/>
+        <text class="dg-mt" x="440" y="615" text-anchor="middle">tu paies 67 € en une fois par Wero, sous 6 h</text>
+        <line class="dg-money" x1="690" y1="622" x2="192" y2="622" marker-end="url(#dg-m)"/>
+        <text x="315" y="649" text-anchor="middle">elle clique sur « Reçu »</text>
+        <line class="dg-arr" x1="190" y1="656" x2="438" y2="656" marker-end="url(#dg-a)"/>
+        <rect class="dg-box" x="80" y="674" width="220" height="44" rx="6"/>
+        <text x="190" y="692" text-anchor="middle">À la clôture : une seule</text>
+        <text x="190" y="708" text-anchor="middle">commande payée sur Discogs</text>
+
+        <line class="dg-sep" x1="0" y1="736" x2="820" y2="736"/>
+        <text class="dg-phase" x="8" y="756">Remettre</text>
+        <rect class="dg-box" x="80" y="748" width="220" height="44" rx="6"/>
+        <text x="190" y="766" text-anchor="middle">Le colis du vendeur</text>
+        <text x="190" y="782" text-anchor="middle">arrive chez elle</text>
+        <text x="315" y="813" text-anchor="middle">elle clique sur « Colis arrivé »</text>
+        <line class="dg-arr" x1="190" y1="820" x2="438" y2="820" marker-end="url(#dg-a)"/>
+        <text x="565" y="847" text-anchor="middle">ses créneaux, ton code 4827</text>
+        <line class="dg-arr" x1="440" y1="854" x2="688" y2="854" marker-end="url(#dg-a)"/>
+        <rect class="dg-bg" x="340" y="872" width="200" height="15"/>
+        <text x="440" y="883" text-anchor="middle">elle te remet tes 2 disques</text>
+        <line class="dg-arr" x1="190" y1="890" x2="688" y2="890" marker-end="url(#dg-a)"/>
+        <rect class="dg-bg" x="320" y="908" width="240" height="15"/>
+        <text x="440" y="919" text-anchor="middle">tu lui donnes ton code, sans argent</text>
+        <line class="dg-arr" x1="690" y1="926" x2="192" y2="926" marker-end="url(#dg-a)"/>
+        <text x="315" y="953" text-anchor="middle">elle saisit ton code : remis</text>
+        <line class="dg-arr" x1="190" y1="960" x2="438" y2="960" marker-end="url(#dg-a)"/>
+      </svg>
+    </div>
+    <div class="legend">
+      <span><i class="sw sw-ext"></i>Fait par l'extension, sans clic</span>
+      <span><i class="sw sw-host"></i>Fait à la main sur Discogs</span>
+      <span><i class="sw sw-money"></i>Argent, de personne à personne</span>
+    </div>
+  </figure>
+</section>
+
+<section>
+  <h2>Premier lancement</h2>
+  <div class="screens">
+
+    <figure>
+      <figcaption><b>Où récupères-tu tes disques ?</b><span>Fenêtre affichée à l'installation. Déplace le curseur.</span></figcaption>
+      <div class="scrim">
+        <div class="modal" role="dialog" aria-labelledby="loc-title">
+          <h3 id="loc-title">Où récupères-tu tes disques ?</h3>
+          <button class="btn btn-sec btn-block" type="button" id="loc-geo">Utiliser ma position</button>
+          <p class="status" id="loc-ok" hidden>Position détectée : Paris 11e (75011)</p>
+          <div class="or">ou</div>
+          <div class="grid2">
+            <div class="field"><label for="loc-country">Pays</label>
+              <select id="loc-country"><option>France</option><option>Deutschland</option><option>España</option><option>United Kingdom</option></select></div>
+            <div class="field"><label for="loc-cp">Code postal</label>
+              <input type="text" id="loc-cp" inputmode="numeric" value="75011" autocomplete="postal-code"></div>
+          </div>
+          <div class="field">
+            <div class="range-h"><label for="loc-radius">Je me déplace jusqu'à</label><output id="loc-radius-out" for="loc-radius">10 km</output></div>
+            <input type="range" id="loc-radius" min="1" max="50" step="1" value="10">
+            <div class="ticks"><span>1 km</span><span>25 km</span><span>50 km</span></div>
+            <p class="hint" id="loc-sum">Alertes à moins de 10 km de 75011</p>
+          </div>
+          <p class="fine">Position arrondie au km, jamais affichée</p>
+          <button class="btn btn-block" type="button" id="loc-save">Continuer</button>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption><b>Mon profil : comment on me paie</b><span>Repris dans chaque commande que tu organises. Visible seulement des membres acceptés.</span></figcaption>
+      <div class="win">
+        <div class="win-body">
+          <div class="field"><label for="pf-phone">Téléphone</label>
+            <input type="tel" id="pf-phone" value="+33 6 12 34 56 78" autocomplete="tel">
+            <span class="hint">Utilisé pour Wero</span></div>
+          <div class="field">
+            <span class="lab">Moyens de paiement acceptés</span>
+            <div>
+              <div class="pm">
+                <input type="checkbox" id="pm-wero" checked aria-label="Wero">
+                <label class="name" for="pm-wero">Wero</label>
+                <label class="pref"><input type="radio" name="pm-pref" id="pref-wero" checked>Préféré</label>
+                <input type="tel" id="pm-wero-id" value="+33 6 12 34 56 78" aria-label="Numéro Wero">
+              </div>
+              <div class="pm">
+                <input type="checkbox" id="pm-rev" checked aria-label="Revolut">
+                <label class="name" for="pm-rev">Revolut</label>
+                <label class="pref"><input type="radio" name="pm-pref" id="pref-rev">Préféré</label>
+                <input type="text" id="pm-rev-id" value="@mariedigs" aria-label="Identifiant Revolut">
+              </div>
+              <div class="pm">
+                <input type="checkbox" id="pm-pp" aria-label="PayPal">
+                <label class="name" for="pm-pp">PayPal</label>
+                <label class="pref"><input type="radio" name="pm-pref" id="pref-pp">Préféré</label>
+                <input type="text" id="pm-pp-id" placeholder="paypal.me/... ou email" aria-label="Identifiant PayPal" disabled>
+              </div>
+            </div>
+          </div>
+          <button class="btn" type="button" id="pf-save">Enregistrer</button>
+        </div>
+      </div>
+    </figure>
+
+  </div>
+</section>
+
+<section>
+  <h2>Organiser</h2>
+  <div class="screens">
+
+    <figure>
+      <figcaption><b>Dans le panier Discogs</b><span>Le port vient de s'afficher : c'est là que l'organisatrice décide.</span></figcaption>
+      <div class="win">
+        <div class="win-bar"><i></i><i></i><i></i><span class="url">discogs.com/sell/cart</span></div>
+        <div class="win-body">
+          <div class="host-h"><span>brooklyn-wax · États-Unis</span><span>3 disques</span></div>
+          <div class="host-row"><div class="sk"></div><span class="num">24,00 €</span></div>
+          <div class="host-row"><div class="sk" style="max-width:70%"></div><span class="num">20,00 €</span></div>
+          <div class="host-row"><div class="sk" style="max-width:80%"></div><span class="num">18,00 €</span></div>
+          <div class="host-total"><span>Port</span><span class="num">31,00 €</span></div>
+          <div class="ext">
+            <div class="ext-h"><b>Wenyl</b><span data-i="cartNear">38 personnes à portée</span></div>
+            <div class="ext-b">
+              <div class="gauge">
+                <div class="gauge-h"><span data-i="freeFrom">Port offert dès 150 €</span><b class="num" id="cart-g-val">62 € / 150 €</b></div>
+                <div class="bar"><i style="width:41%"></i></div>
+                <span class="left" data-i="cartLeft">Il manque 88 €</span>
+              </div>
+              <button class="btn" type="button" id="cart-open" data-i="cartBtn">Ouvrir ma commande</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption><b>Ouvrir la commande</b><span>Tout est prérempli depuis le profil. Pas de durée ni de nombre de places.</span></figcaption>
+      <form class="ext" id="open-form">
+        <div class="ext-h"><b>Wenyl</b><span>brooklyn-wax</span></div>
+        <div class="ext-b">
+          <div class="field"><label for="open-place">Lieu de remise</label>
+            <input type="text" id="open-place" value="75011 · métro Oberkampf">
+            <span class="hint">Public : code postal seulement</span></div>
+          <div class="field"><label for="open-slots">Mes créneaux</label>
+            <input type="text" id="open-slots" value="Mer. 18 h–20 h, sam. 10 h–12 h"></div>
+          <div class="field"><label for="open-group">Groupe de discussion (facultatif)</label>
+            <input type="text" id="open-group" placeholder="Lien WhatsApp, Signal ou Discord"></div>
+          <label class="check"><input type="checkbox" id="open-date"><span>Date de clôture</span></label>
+          <div class="card"><small>Paiement repris de ton profil</small>
+            <div class="row"><span class="badge">Wero · préféré</span><span class="badge">Revolut</span></div></div>
+          <button class="btn" type="submit" id="open-submit">Publier la commande</button>
+          <p class="status" id="open-done" hidden>Lien copié · wenyl.app/o/7Q2K</p>
+          <p class="fine">Clôture libre · Rappel à 7 j</p>
+        </div>
+      </form>
+    </figure>
+
+    <figure>
+      <figcaption><b>La fenêtre de l'extension</b><span>Ce qui se passe autour de toi et ce que tu as économisé.</span></figcaption>
+      <div class="pop">
+        <div class="pop-h"><span class="brand"><span class="logo" aria-hidden="true"></span>Wenyl</span><span class="fine">75011 · 10 km</span></div>
+        <div class="pop-b">
+          <div class="stat"><span class="fine">Économisé en 2026</span><span class="big num" style="color:var(--good)">31 €</span></div>
+          <div>
+            <p class="fine" style="margin-bottom:6px">Commandes ouvertes près de toi</p>
+            <div class="list">
+              <div class="li"><span>brooklyn-wax</span><span class="s">3 disques de ta liste · 2,4 km</span><span class="r"><span class="badge acc">Nouveau</span></span></div>
+              <div class="li"><span>MION.Berlin</span><span class="s">1 disque de ta liste · 6,1 km</span><span class="r">−18 € avant port offert</span></div>
+            </div>
+          </div>
+          <div class="kv"><span class="muted">Participation offerte</span><span>Utilisée</span></div>
+          <button class="btn btn-sec btn-block" type="button" id="pop-pass">Pass 12 mois · 10 €, sans reconduction</button>
+        </div>
+      </div>
+    </figure>
+
+  </div>
+</section>
+
+<section>
+  <h2>Participer</h2>
+  <div class="screens">
+
+    <figure class="wide">
+      <figcaption><b>L'alerte</b><span>Sur la page Discogs du vendeur. Coche un disque pour voir les montants bouger.</span></figcaption>
+      <div class="win">
+        <div class="win-bar"><i></i><i></i><i></i><span class="url">discogs.com/seller/brooklyn-wax</span></div>
+        <div class="win-body">
+          <div class="ext">
+            <div class="ext-h"><b>Wenyl</b><span data-i="alertWhere">Commande groupée · 2,4 km · 75011</span></div>
+            <div class="ext-b al">
+              <div class="al-head">
+                <p class="al-big" id="al-head">−13 € de port</p>
+                <p class="fine" data-i="alertSub">3 disques de ta liste chez ce vendeur</p>
+              </div>
+              <div class="proof"><span class="av" aria-hidden="true"><i>M</i><i>J</i><i>S</i></span><span data-i="proof">3 inscrits</span></div>
+              <div class="recs">
+                <label class="rec" for="pick-1">
+                  <input type="checkbox" class="pick" id="pick-1" data-price="18" checked>
+                  <span class="t">Village Drums Of Freedom – Gettin In The Groove (12")</span>
+                  <span class="p">18 €</span>
+                  <span class="g"><span class="grade">VG+</span> <span data-i="sleeveGeneric">pochette générique</span></span>
+                </label>
+                <label class="rec" for="pick-2">
+                  <input type="checkbox" class="pick" id="pick-2" data-price="35" checked>
+                  <span class="t">Pépé Bradock – Deep Burnt (12")</span>
+                  <span class="p">35 €</span>
+                  <span class="g"><span class="grade">VG+</span> <span data-i="sleeveVgp">pochette VG+</span></span>
+                </label>
+                <label class="rec" for="pick-3">
+                  <input type="checkbox" class="pick" id="pick-3" data-price="22">
+                  <span class="t">Floating Points – Crush (2×LP)</span>
+                  <span class="p">22 €</span>
+                  <span class="g"><span class="grade">NM</span> <span data-i="sleeveVgp">pochette VG+</span> <span class="badge wait" data-i="lastCopy">Dernier exemplaire</span></span>
+                </label>
+              </div>
+              <div class="bill">
+                <div class="kv"><span data-i="billGoods">Disques</span><span id="b-goods">53 €</span></div>
+                <div class="kv"><span><span data-i="billShip">Port</span> <s class="muted" id="b-solo">27 €</s></span><span id="b-ship">≈ 14 €</span></div>
+                <div class="kv tot"><span data-i="billTotal">Total</span><span id="b-total">≈ 67 €</span></div>
+                <div class="gauge">
+                  <div class="bar"><i id="g-bar" style="width:88%"></i></div>
+                  <span class="fine" id="g-left">Port offert à 18 € près</span>
+                </div>
+              </div>
+              <div class="nudge" id="nudge"><span id="nudge-txt">+ Crush 22 € → port offert</span><button class="btn btn-sec btn-sm" type="button" id="nudge-add">Ajouter</button></div>
+              <div class="cta">
+                <button class="btn btn-block btn-lg" type="button" id="al-join">Rejoindre · −13 €</button>
+                <p class="reassure" data-i="reassure">0 € maintenant · Retrait libre</p>
+              </div>
+              <div class="row al-foot"><p class="fine al-trust" data-i="trust">Organisatrice vérifiée · 8 remises · Wero, Revolut</p>
+              <button class="link" type="button" id="al-later" data-i="later">Plus tard</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption><b>Le pass, au moment où tu économises</b><span>Au clic sur « Rejoindre », dès la 2e participation.</span></figcaption>
+      <div class="ext">
+        <div class="ext-h"><b>Wenyl</b><span>2e commande groupée</span></div>
+        <div class="ext-b">
+          <div class="bill">
+            <div class="kv"><span>Déjà économisé</span><span style="color:var(--good)">−14 €</span></div>
+            <div class="kv"><span>Cette commande</span><span style="color:var(--good)">−13 €</span></div>
+            <div class="kv tot"><span>Pass 12 mois</span><span>10 €</span></div>
+          </div>
+          <div class="bill future">
+            <div class="kv"><span>Au même rythme, sur 12 mois</span><span class="big" style="color:var(--good);font-size:1.3rem">≈ −160 €</span></div>
+            <div class="kv"><span>Commandes à portée, vendeurs de ta liste, 30 j</span><span>14</span></div>
+            <span class="fine">Estimation sur ton historique</span>
+          </div>
+          <div class="ticks-list">
+            <span>✓ Illimité 12 mois</span>
+            <span>✓ Sans reconduction</span>
+            <span>✓ Remboursé si &lt; 10 € économisés</span>
+          </div>
+          <button class="btn btn-block btn-lg" type="button" id="pass-join">Rejoindre + pass · 10 €</button>
+          <p class="reassure">Carte, Apple Pay, Google Pay, PayPal</p>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption><b>La page de la commande</b><span>Sur téléphone, sans extension. Touche un onglet pour voir chaque étape.</span></figcaption>
+      <div class="phone">
+        <div class="phone-h"><b>brooklyn-wax · 6 disques</b><span>Organisée par marie_digs · 75011 · 3 participants</span></div>
+        <div class="tabs" role="group" aria-label="Étapes de la commande">
+          <button type="button" data-go="0" id="go-0">Ouverte</button>
+          <button type="button" data-go="1" id="go-1">À payer</button>
+          <button type="button" data-go="2" id="go-2">Commandée</button>
+          <button type="button" data-go="3" id="go-3">Arrivée</button>
+          <button type="button" data-go="4" id="go-4">Remis</button>
+        </div>
+
+        <div class="st" data-step="0">
+          <div class="card">
+            <div class="gauge">
+              <div class="gauge-h"><span>Port offert dès 150 €</span><b class="num">132 € / 150 €</b></div>
+              <div class="bar"><i style="width:88%"></i></div>
+              <span class="left">Port offert à 18 € près</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="kv"><span>Tes 2 disques</span><span>53,00 €</span></div>
+            <div class="kv"><span>Port (estimé)</span><span>≈ 14,00 €</span></div>
+            <small>Baisse à chaque inscrit · Fixée à la clôture</small>
+          </div>
+          <div class="card"><small>Groupe de la commande</small><a href="#participer">Ouvrir le groupe WhatsApp</a></div>
+        </div>
+
+        <div class="st" data-step="1" hidden>
+          <div class="card">
+            <div class="kv"><span>Tes 2 disques</span><span>53,00 €</span></div>
+            <div class="kv"><span>Ta part du port, 2/6 × 42 €</span><span>14,00 €</span></div>
+          </div>
+          <div class="card em"><small>À envoyer à marie_digs avant 0 h</small><span class="big">67,00 €</span><small>Référence à indiquer : WY-7Q2K</small></div>
+          <div class="card">
+            <div class="payrow"><span class="k">Wero · préféré</span><span class="v">+33 6 12 34 56 78</span><button class="btn btn-sec btn-sm copy" type="button" data-copy="+33612345678" id="cp-wero">Copier</button></div>
+            <div class="payrow"><span class="k">Revolut</span><span class="v">@mariedigs</span><button class="btn btn-sec btn-sm copy" type="button" data-copy="@mariedigs" id="cp-rev">Copier</button></div>
+          </div>
+        </div>
+
+        <div class="st" data-step="2" hidden>
+          <div class="card"><span class="badge ok" style="align-self:flex-start">Paiement reçu le 2 déc.</span><small>Commande Discogs n° 14038271-52, passée le 3 déc.</small></div>
+          <div class="card"><div class="kv"><span>Reste à payer</span><span>0,00 €</span></div></div>
+        </div>
+
+        <div class="st" data-step="3" hidden>
+          <div class="card"><span class="badge ok" style="align-self:flex-start">Colis arrivé le 14 déc.</span><small>Métro Oberkampf · mer. 18 h–20 h ou sam. 10 h–12 h</small></div>
+          <div class="card em"><small>Ton code de remise</small><span class="code">4827</span><small>À donner à la remise</small></div>
+          <div class="card"><div class="kv"><span>À retirer avant le</span><span>13 janv.</span></div></div>
+        </div>
+
+        <div class="st" data-step="4" hidden>
+          <div class="card"><span class="badge ok" style="align-self:flex-start">Remis le 17 déc. · code validé</span></div>
+          <div class="card"><small>Port économisé sur cette commande</small><span class="big" style="color:var(--good)">13,00 €</span></div>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption><b>La page de ta ville</b><span>wenyl.app/fr/paris, sans extension, à partager dans les groupes de collectionneurs.</span></figcaption>
+      <div class="win">
+        <div class="win-bar"><i></i><i></i><i></i><span class="url">wenyl.app/fr/paris</span></div>
+        <div class="win-body">
+          <div class="row" style="justify-content:space-between"><h3>Commandes ouvertes à Paris</h3><span class="badge">3</span></div>
+          <div class="list">
+            <div class="li"><span>brooklyn-wax <span class="badge">US</span></span><span class="s">75011 · ouverte depuis 1 j · port offert à 18 € près</span><span class="r">Voir</span></div>
+            <div class="li"><span>MION.Berlin <span class="badge">DE</span></span><span class="s">75018 · ouverte depuis 3 h</span><span class="r">Voir</span></div>
+            <div class="li"><span>tokyo-diggers <span class="badge">JP</span></span><span class="s">93100 Montreuil · ouverte depuis 2 j</span><span class="r">Voir</span></div>
+          </div>
+          <button class="btn btn-sec" type="button" id="city-ext">Installer l'extension</button>
+          
+        </div>
+      </div>
+    </figure>
+
+  </div>
+</section>
+
+<section>
+  <h2>Qui paie quoi</h2>
+  <p class="intro">La même commande, vue en entier. Le port réel, 42 € pour 6 disques, se partage au nombre de disques : 7 € par disque. Si le seuil de livraison offerte est atteint, la colonne « Sa part du port » passe à zéro.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Exemple</th><th>Disques</th><th>Port s'il commandait seul</th><th>Sa part du port</th><th>Économie</th></tr></thead>
+      <tbody>
+        <tr><td>marie_digs, organise, 3 disques</td><td>62 €</td><td>31 €</td><td>21 €</td><td class="pos">10 €</td></tr>
+        <tr><td>Toi, 2 disques</td><td>53 €</td><td>27 €</td><td>14 €</td><td class="pos">13 €</td></tr>
+        <tr><td>Un troisième, 1 disque</td><td>22 €</td><td>27 €</td><td>7 €</td><td class="pos">20 €</td></tr>
+        <tr class="sum"><td>Total</td><td>137 €</td><td>85 €</td><td>42 €</td><td class="pos">43 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="two">
+    <div>
+      <h3>Le participant</h3>
+      <ul class="plain">
+        <li>Paie en une fois ses disques et sa part du port, juste après la clôture, par un des moyens du profil de l'organisatrice.</li>
+        <li>Sa part du port = port réel × ses disques ÷ total des disques.</li>
+        <li>Récupère ses disques contre son code, sans argent.</li>
+        <li>Risque plafonné à 60 € tant que l'organisatrice a moins de trois commandes terminées.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>L'organisatrice</h3>
+      <ul class="plain">
+        <li>N'avance rien : tout est payé avant qu'elle commande.</li>
+        <li>Clôture quand elle veut. Aucun nombre de places.</li>
+        <li>Un participant qui ne paie pas sous 6 h est retiré, et les parts sont recalculées.</li>
+        <li>Garde ou revend tout disque non retiré au bout de 30 jours.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">Ce qui n'est pas couvert : une organisatrice bien notée qui garderait les disques. Seuls les comptes Discogs d'au moins un an, dix évaluations et 98 % peuvent organiser.</p>
+</section>
+
+<section>
+  <h2>Ce que ça rapporte</h2>
+  <div class="two">
+    <div>
+      <h3>La règle</h3>
+      <ul class="plain">
+        <li>Organiser est gratuit, toujours.</li>
+        <li>Première participation gratuite, puis pass à 10 € pour 12 mois, payé une fois, sans reconduction.</li>
+        <li>Pendant la beta tout est gratuit, et cette règle est affichée dès le premier jour.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Par pass vendu</h3>
+      <ul class="plain">
+        <li>Environ 7 € net sur 10, une fois la TVA et les frais du revendeur déduits.</li>
+        <li>Paddle encaisse, gère la TVA de chaque pays et les remboursements, puis vire le net sur ton compte pro.</li>
+        <li>Frais fixes : 100 à 400 € par an.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Part des commandes internationales Discogs partagées</th><th>Partages par an</th><th>Pass vendus</th><th>Net par an</th></tr></thead>
+      <tbody>
+        <tr><td>0,1 %, le niveau du seul concurrent en France</td><td>3 000</td><td>400</td><td>2 800 €</td></tr>
+        <tr><td>0,5 %</td><td>15 000</td><td>2 000</td><td>14 000 €</td></tr>
+        <tr><td>1 %</td><td>31 000</td><td>4 000</td><td>29 000 €</td></tr>
+        <tr class="cap"><td>5 %, plafond théorique</td><td>155 000</td><td>20 000</td><td>145 000 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>Spec complète : Code/wenyl/docs/specs/2026-11-30-wenyl-design.md. Wenyl n'est pas affilié à Discogs. « Discogs » est une marque de Zink Media, LLC.</footer>
+
+</div>
+
+<script>
+(function(){
+  function byId(id){ return document.getElementById(id); }
+
+  /* Textes traduits (extrait). Les clés sont les mêmes dans les quatre langues. */
+  var T = {
+    en:{proof:'3 joined',lastCopy:'Last copy',reassure:'€0 now · Free to drop out',later:'Later',cta:function(m){return 'Join · −'+m;},nudge:function(t,p){return '+ '+t+' '+p+' → free shipping';},add:'Add',cartNear:'38 people in range',freeFrom:'Free shipping from €150',cartLeft:'€88 to go',cartBtn:'Open my order',
+        alertWhere:'Group order · 2.4 km · 75011',alertSub:'3 records from your wantlist',
+        sleeveGeneric:'generic sleeve',sleeveVgp:'sleeve VG+',billGoods:'Records',billShip:'Shipping',billTotal:'Total',
+        trust:'Verified organiser · 8 handovers · Wero, Revolut',
+        head:function(m){return '−'+m+' shipping';},join:function(n){return n===1?'Join with 1 record':'Join with '+n+' records';},none:'Tick at least one record',
+        left:function(m){return 'Free shipping '+m+' away';},free:'Shipping is free for everyone'},
+    de:{proof:'3 dabei',lastCopy:'Letztes Exemplar',reassure:'0 € jetzt · Jederzeit raus',later:'Später',cta:function(m){return 'Beitreten · −'+m;},nudge:function(t,p){return '+ '+t+' '+p+' → Versand frei';},add:'Hinzufügen',cartNear:'38 Personen in Reichweite',freeFrom:'Versandkostenfrei ab 150 €',cartLeft:'Es fehlen 88 €',cartBtn:'Meine Bestellung öffnen',
+        alertWhere:'Sammelbestellung · 2,4 km · 75011',alertSub:'3 Platten deiner Wantlist',
+        sleeveGeneric:'neutrale Hülle',sleeveVgp:'Hülle VG+',billGoods:'Platten',billShip:'Versand',billTotal:'Gesamt',
+        trust:'Verifizierte Organisatorin · 8 Übergaben · Wero, Revolut',
+        head:function(m){return '−'+m+' Versand';},join:function(n){return n===1?'Mit 1 Platte beitreten':'Mit '+n+' Platten beitreten';},none:'Wähle mindestens eine Platte',
+        left:function(m){return 'Versand frei ab '+m+' mehr';},free:'Versandkostenfrei für alle'},
+    es:{proof:'3 inscritos',lastCopy:'Último ejemplar',reassure:'0 € ahora · Sales cuando quieras',later:'Más tarde',cta:function(m){return 'Unirme · −'+m;},nudge:function(t,p){return '+ '+t+' '+p+' → envío gratis';},add:'Añadir',cartNear:'38 personas a tu alcance',freeFrom:'Envío gratis desde 150 €',cartLeft:'Faltan 88 €',cartBtn:'Abrir mi pedido',
+        alertWhere:'Pedido conjunto · 2,4 km · 75011',alertSub:'3 discos de tu lista',
+        sleeveGeneric:'funda genérica',sleeveVgp:'funda VG+',billGoods:'Discos',billShip:'Envío',billTotal:'Total',
+        trust:'Organizadora verificada · 8 entregas · Wero, Revolut',
+        head:function(m){return '−'+m+' de envío';},join:function(n){return n===1?'Unirme con 1 disco':'Unirme con '+n+' discos';},none:'Marca al menos un disco',
+        left:function(m){return 'Envío gratis a '+m;},free:'Envío gratis para todos'},
+    fr:null
+  };
+  var lang = 'fr';
+  var FR = {};
+  document.querySelectorAll('[data-i]').forEach(function(el){ FR[el.dataset.i] = el.innerHTML; });
+  FR.head = function(m){return '−'+m+' de port';};
+  FR.join = function(n){return n===1?'Rejoindre avec 1 disque':'Rejoindre avec '+n+' disques';};
+  FR.none = 'Coche au moins un disque';
+  FR.left = function(m){return 'Port offert à '+m+' près';};
+  FR.free = 'Le port est offert pour tous';
+  FR.cta = function(m){return 'Rejoindre · −'+m;};
+  FR.nudge = function(t,p){return '+ '+t+' '+p+' → port offert';};
+  FR.add = 'Ajouter';
+  T.fr = FR;
+  var LOC = {en:'en-GB',de:'de-DE',es:'es-ES',fr:'fr-FR'};
+  function money(v){ return new Intl.NumberFormat(LOC[lang],{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(Math.round(v)); }
+
+  /* Alerte : 4 disques déjà dans la commande (79 €), port = 30 € + 2 € par disque, offert dès 150 €. */
+  var picks = Array.prototype.slice.call(document.querySelectorAll('.pick'));
+  function calc(){
+    var t = T[lang], n = 0, goods = 0;
+    picks.forEach(function(b){ if (b.checked){ n++; goods += Number(b.dataset.price); } });
+    var basket = 79 + goods, threshold = 150;
+    byId('g-bar').style.width = Math.min(100, basket / threshold * 100) + '%';
+    byId('g-left').textContent = basket >= threshold ? t.free : t.left(money(threshold - basket));
+    var join = byId('al-join');
+    if (!n){
+      ['b-goods','b-ship','b-total','b-solo'].forEach(function(id){ byId(id).textContent = '—'; });
+      byId('al-head').textContent = t.none; join.disabled = true; join.textContent = t.none; return;
+    }
+    var soloShip = n >= 3 ? 31 : 27;
+    var discs = 4 + n;
+    var share = basket >= threshold ? 0 : (30 + 2 * discs) / discs * n;
+    byId('b-goods').textContent = money(goods);
+    byId('b-solo').textContent = money(soloShip);
+    byId('b-ship').textContent = (share ? '≈ ' : '') + money(share);
+    byId('b-total').textContent = '≈ ' + money(goods + share);
+    byId('al-head').textContent = t.head(money(Math.max(0, soloShip - share)));
+    var saved = soloShip - share;
+    join.disabled = false; join.textContent = saved > 0 ? t.cta(money(saved)) : t.join(n);
+    var nudge = byId('nudge'), cand = null;
+    if (basket < threshold) picks.forEach(function(b){ if (!b.checked && !cand && basket + Number(b.dataset.price) >= threshold) cand = b; });
+    nudge.hidden = !cand;
+    if (cand){
+      var title = cand.closest('.rec').querySelector('.t').textContent.split(' – ')[1].replace(/ \(.*\)$/,'');
+      byId('nudge-txt').textContent = t.nudge(title, money(Number(cand.dataset.price)));
+      byId('nudge-add').textContent = t.add;
+      byId('nudge-add').onclick = function(){ cand.checked = true; calc(); };
+    }
+  }
+  picks.forEach(function(b){ b.addEventListener('change', calc); });
+  byId('al-later').addEventListener('click', function(){ byId('al-later').textContent = '✓'; });
+
+  function applyLang(l){
+    lang = l;
+    document.querySelectorAll('[data-i]').forEach(function(el){ var v = T[l][el.dataset.i]; if (typeof v === 'string') el.innerHTML = v; });
+    document.querySelectorAll('[data-lang]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.lang === l ? 'true' : 'false'); });
+    calc();
+  }
+  document.querySelectorAll('[data-lang]').forEach(function(b){ b.addEventListener('click', function(){ applyLang(b.dataset.lang); }); });
+  calc();
+
+  /* Localisation */
+  var r = byId('loc-radius'), cp = byId('loc-cp');
+  function locSum(){
+    byId('loc-radius-out').textContent = r.value + ' km';
+    byId('loc-sum').textContent = 'Alertes à moins de ' + r.value + ' km de ' + (cp.value || '…');
+  }
+  r.addEventListener('input', locSum); cp.addEventListener('input', locSum);
+  byId('loc-geo').addEventListener('click', function(){ byId('loc-ok').hidden = false; cp.value = '75011'; locSum(); });
+  byId('loc-save').addEventListener('click', function(){ byId('loc-save').textContent = 'Enregistré'; });
+
+  /* Profil */
+  [['pm-wero','pm-wero-id'],['pm-rev','pm-rev-id'],['pm-pp','pm-pp-id']].forEach(function(p){
+    byId(p[0]).addEventListener('change', function(){ byId(p[1]).disabled = !byId(p[0]).checked; });
+  });
+  byId('pf-save').addEventListener('click', function(){ byId('pf-save').textContent = 'Enregistré'; });
+
+  /* Ouvrir */
+  byId('open-form').addEventListener('submit', function(e){ e.preventDefault(); byId('open-done').hidden = false; byId('open-submit').textContent = 'Publiée'; });
+
+  /* Copier */
+  document.querySelectorAll('.copy').forEach(function(b){
+    b.addEventListener('click', function(){
+      var done = function(){ b.textContent = 'Copié'; setTimeout(function(){ b.textContent = 'Copier'; }, 1500); };
+      try { navigator.clipboard.writeText(b.dataset.copy).then(done, done); } catch (e) { done(); }
+    });
+  });
+
+  /* Étapes de la page de commande */
+  var gos = Array.prototype.slice.call(document.querySelectorAll('.tabs button'));
+  var sts = Array.prototype.slice.call(document.querySelectorAll('.st'));
+  function show(step){
+    sts.forEach(function(s){ s.hidden = Number(s.dataset.step) !== step; });
+    gos.forEach(function(g){ var k = Number(g.dataset.go); g.classList.toggle('done', k < step); g.setAttribute('aria-pressed', k === step ? 'true' : 'false'); });
+  }
+  gos.forEach(function(g){ g.addEventListener('click', function(){ show(Number(g.dataset.go)); }); });
+  show(0);
+})();
+</script>
