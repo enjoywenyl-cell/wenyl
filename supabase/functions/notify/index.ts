@@ -1,8 +1,9 @@
-import { createClient } from 'jsr:@supabase/supabase-js@2.45.4';
+import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, KEY);
 const WEB = Deno.env.get('WEB_URL')!;
+const FROM = Deno.env.get('EMAIL_FROM'); // ex. « Wenyl <orders@wenyl.app> », domaine vérifié chez Resend
 const LOCALES: Record<string, string> = { en: 'en-GB', de: 'de-DE', es: 'es-ES', fr: 'fr-FR' };
 
 // Libellés courts, une ligne par événement et par langue.
@@ -23,6 +24,7 @@ async function emailOf(userId: string) {
 
 // Contenu toujours relu en base (order, due) ; jamais celui du webhook.
 async function send(userId: string, kind: string, order: Order, dueCents?: number | null) {
+  if (!FROM) { console.error('notify: EMAIL_FROM manquant, email non envoyé'); return; }
   const { email, lang } = await emailOf(userId);
   if (!email) return;
   const txt = TXT[lang] ?? TXT.en;
@@ -40,7 +42,7 @@ async function send(userId: string, kind: string, order: Order, dueCents?: numbe
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: 'Wenyl <orders@wenyl.app>', to: email, subject, text: lines.join('\n') }),
+    body: JSON.stringify({ from: FROM, to: email, subject, text: lines.join('\n') }),
   });
   if (!res.ok) throw new Error(`resend ${res.status} ${await res.text()}`);
 }
