@@ -54,9 +54,14 @@ async function sendAll(jobs: Promise<unknown>[]) {
   for (const r of await Promise.allSettled(jobs)) if (r.status === 'rejected') console.error('notify', r.reason);
 }
 
-// Appelée par les webhooks de base (table, type, record, old_record), avec la clé service_role.
+// Secret partagé avec les triggers (migration 0006), lu une fois par instance.
+let SECRET: string | undefined;
+const secret = async () => SECRET ??= (await sb.rpc('notify_secret')).data || undefined;
+
+// Appelée par les webhooks de base (table, type, record, old_record), avec le secret notify_secret.
 Deno.serve(async req => {
-  if (req.headers.get('Authorization') !== `Bearer ${KEY}`) return new Response('unauthorized', { status: 401 });
+  const s = await secret();
+  if (!s || req.headers.get('Authorization') !== `Bearer ${s}`) return new Response('unauthorized', { status: 401 });
   try {
     const { table, type, record, old_record } = await req.json();
     if (table === 'participations') {
