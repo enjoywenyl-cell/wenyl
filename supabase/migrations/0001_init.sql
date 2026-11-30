@@ -1,4 +1,12 @@
-create extension if not exists postgis;
+create extension if not exists postgis with schema extensions;
+create extension if not exists pgcrypto with schema extensions;
+
+-- Code de commande : 8 caractères, alphabet sans 0/O/1/I (32 signes, donc octet % 32 sans biais).
+create function new_order_code() returns text
+language sql volatile set search_path = public, extensions as $$
+  select string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', get_byte(b, i) % 32 + 1, 1), '')
+  from gen_random_bytes(8) b, generate_series(0, 7) i
+$$;
 
 create table postcodes (
   country text not null,
@@ -16,9 +24,9 @@ create table profiles (
   rating_count int,
   country text,
   postcode text,
-  location geography(point),
+  location extensions.geography(point),
   radius_km int not null default 10 check (radius_km between 1 and 50),
-  phone text unique,
+  phone text,
   payment_methods jsonb not null default '[]',
   lang text not null default 'en' check (lang in ('en','de','es','fr')),
   free_join_used boolean not null default false,
@@ -28,12 +36,12 @@ create table profiles (
 
 create table open_orders (
   id uuid primary key default gen_random_uuid(),
-  code text unique not null default upper(substr(md5(gen_random_uuid()::text), 1, 5)),
+  code text unique not null default new_order_code(),
   organiser uuid not null references profiles on delete cascade,
   seller text not null,
   seller_country text,
   postcode text not null,
-  location geography(point) not null,
+  location extensions.geography(point) not null,
   handover_details text,
   group_link text,
   free_shipping_threshold_cents int,
@@ -69,7 +77,8 @@ create table participations (
 
 create table handover_codes (
   participation_id uuid primary key references participations on delete cascade,
-  code text not null default lpad((floor(random() * 10000))::int::text, 4, '0')
+  code text not null default lpad((('x' || encode(extensions.gen_random_bytes(2), 'hex'))::bit(16)::int % 10000)::text, 4, '0'),
+  attempts int not null default 0
 );
 
 create table reports (
@@ -94,18 +103,18 @@ create policy insert_report on reports for insert with check (author = auth.uid(
 
 -- Aides ------------------------------------------------------------------
 
-create function point_of(lat float8, lng float8) returns geography
-language sql immutable as $$
+create function point_of(lat float8, lng float8) returns extensions.geography
+language sql immutable set search_path = public, extensions as $$
   select st_setsrid(st_makepoint(round(lng::numeric, 2)::float8, round(lat::numeric, 2)::float8), 4326)::geography
 $$;
 
 create function done_orders_count(p_user uuid) returns int
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, extensions as $$
   select count(*)::int from open_orders where organiser = p_user and status = 'done'
 $$;
 
 create function handovers_count(p_user uuid) returns int
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, extensions as $$
   select count(*)::int from participations pa join open_orders o on o.id = pa.order_id
   where o.organiser = p_user and pa.status = 'handed' and not pa.is_organiser
 $$;
@@ -114,12 +123,12 @@ $$;
 
 create function locate_postcode(p_country text, p_postcode text)
 returns table(lat float8, lng float8)
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, extensions as $$
   select lat, lng from postcodes where country = upper(p_country) and postcode = upper(replace(p_postcode, ' ', ''))
 $$;
 
 create function upsert_profile(p jsonb) returns profiles
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare r profiles;
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
@@ -142,7 +151,7 @@ begin
 end $$;
 
 create function open_order(p jsonb) returns open_orders
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare me profiles; o open_orders; pa participations;
 begin
   select * into me from profiles where id = auth.uid();
@@ -165,7 +174,7 @@ begin
 end $$;
 
 create function request_join(p_code text, p_records jsonb) returns participations
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare me profiles; o open_orders; pa participations; goods int;
 begin
   select * into me from profiles where id = auth.uid();
@@ -173,27 +182,39 @@ begin
   if me.discogs_since is null or me.discogs_since > current_date - interval '3 months' then
     raise exception 'account_too_new';
   end if;
-  select * into o from open_orders where code = upper(p_code);
+  select * into o from open_orders where code = upper(p_code) for update;
   if o.id is null or o.status <> 'open' then raise exception 'order_not_open'; end if;
+  if o.organiser = me.id then raise exception 'own_order'; end if;
   select coalesce(sum((r->>'price_cents')::int), 0) into goods from jsonb_array_elements(p_records) r;
   if done_orders_count(o.organiser) < 3 and goods > 6000 then raise exception 'over_cap'; end if;
   -- ponytail: quota du pass contrôlé au lot 3 ; en beta tout est gratuit.
-  insert into participations (order_id, member, records) values (o.id, me.id, p_records)
-  on conflict (order_id, member) do update set records = excluded.records, status = 'requested', cart_added_at = null
-  returning * into pa;
+  select * into pa from participations where order_id = o.id and member = me.id;
+  if pa.id is null then
+    insert into participations (order_id, member, records) values (o.id, me.id, p_records)
+    returning * into pa;
+  elsif pa.status in ('requested','withdrawn') then
+    update participations set records = p_records, status = 'requested', cart_added_at = null
+    where id = pa.id returning * into pa;
+  else
+    raise exception 'not_allowed';
+  end if;
   insert into handover_codes (participation_id) values (pa.id) on conflict do nothing;
   return pa;
 end $$;
 
 create function set_participation_status(p_id uuid, p_status text) returns participations
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare pa participations; o open_orders;
 begin
+  select * into o from open_orders where id = (select order_id from participations where id = p_id) for update;
   select * into pa from participations where id = p_id;
-  select * into o from open_orders where id = pa.order_id;
-  if o.organiser = auth.uid() and p_status in ('accepted','removed') and o.status = 'open' then
-    update participations set status = p_status, accepted_at = case when p_status = 'accepted' then now() end
-    where id = p_id returning * into pa;
+  if pa.id is null then raise exception 'not_allowed'; end if;
+  if o.organiser = auth.uid() and p_status = 'accepted' and o.status = 'open'
+     and pa.status = 'requested' and not pa.is_organiser then
+    update participations set status = 'accepted', accepted_at = now() where id = p_id returning * into pa;
+  elsif o.organiser = auth.uid() and p_status = 'removed' and o.status = 'open'
+     and pa.status in ('requested','accepted') and not pa.is_organiser then
+    update participations set status = 'removed', accepted_at = null where id = p_id returning * into pa;
   elsif o.organiser = auth.uid() and p_status = 'paid' and o.status = 'closed' and pa.status = 'accepted' then
     update participations set status = 'paid', paid_at = now() where id = p_id returning * into pa;
     update profiles set free_join_used = true where id = pa.member;
@@ -206,16 +227,16 @@ begin
 end $$;
 
 create function mark_cart_added(p_id uuid) returns void
-language sql security definer set search_path = public as $$
+language sql security definer set search_path = public, extensions as $$
   update participations pa set cart_added_at = now()
   from open_orders o where pa.id = p_id and o.id = pa.order_id and o.organiser = auth.uid()
 $$;
 
 create function close_order(p_order uuid, p_shipping_cents int, p_tax_cents int, p_dues jsonb) returns open_orders
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare o open_orders; d jsonb;
 begin
-  select * into o from open_orders where id = p_order and organiser = auth.uid() and status = 'open';
+  select * into o from open_orders where id = p_order and organiser = auth.uid() and status = 'open' for update;
   if o.id is null then raise exception 'not_allowed'; end if;
   -- ponytail: parts calculées par l'extension de l'organisateur (shared/split.js) ;
   -- chaque membre voit le port total et son nombre de disques pour vérifier.
@@ -232,12 +253,15 @@ begin
 end $$;
 
 create function set_order_status(p_order uuid, p_status text, p_discogs_order_id text default null) returns open_orders
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare o open_orders;
 begin
-  select * into o from open_orders where id = p_order and organiser = auth.uid();
+  select * into o from open_orders where id = p_order and organiser = auth.uid() for update;
   if o.id is null then raise exception 'not_allowed'; end if;
-  if p_status = 'ordered' and o.status = 'closed' then
+  -- 6 h laissées aux membres pour payer, sauf si plus personne n'est en attente de paiement.
+  if p_status = 'ordered' and o.status = 'closed'
+     and (now() >= o.closed_at + interval '6 hours'
+          or not exists (select 1 from participations where order_id = p_order and status = 'accepted')) then
     update participations set status = 'removed' where order_id = p_order and status = 'accepted';
     update open_orders set status = 'ordered', discogs_order_id = p_discogs_order_id where id = p_order returning * into o;
   elsif p_status = 'arrived' and o.status = 'ordered' then
@@ -251,26 +275,29 @@ begin
 end $$;
 
 create function confirm_handover(p_participation uuid, p_code text) returns boolean
-language plpgsql security definer set search_path = public as $$
-declare ok boolean;
+language plpgsql security definer set search_path = public, extensions as $$
+declare v_order uuid; v_code text; v_attempts int;
 begin
-  select exists (
-    select 1 from participations pa
-    join open_orders o on o.id = pa.order_id
-    join handover_codes h on h.participation_id = pa.id
-    where pa.id = p_participation and o.organiser = auth.uid() and o.status = 'arrived'
-      and pa.status = 'paid' and h.code = p_code
-  ) into ok;
-  if ok then
-    update participations set status = 'handed', handed_at = now() where id = p_participation;
-    update open_orders o set status = 'done' where o.id = (select order_id from participations where id = p_participation)
-      and not exists (select 1 from participations where order_id = o.id and status = 'paid' and not is_organiser);
+  select pa.order_id, h.code, h.attempts into v_order, v_code, v_attempts
+  from participations pa
+  join open_orders o on o.id = pa.order_id
+  join handover_codes h on h.participation_id = pa.id
+  where pa.id = p_participation and o.organiser = auth.uid() and o.status = 'arrived' and pa.status = 'paid'
+  for update of h;
+  -- 5 essais au plus : 4 chiffres ne résistent pas à un essai en boucle.
+  if not found or v_attempts >= 5 then return false; end if;
+  if v_code is distinct from p_code then
+    update handover_codes set attempts = attempts + 1 where participation_id = p_participation;
+    return false;
   end if;
-  return ok;
+  update participations set status = 'handed', handed_at = now() where id = p_participation;
+  update open_orders o set status = 'done' where o.id = v_order
+    and not exists (select 1 from participations where order_id = v_order and status = 'paid' and not is_organiser);
+  return true;
 end $$;
 
 create function order_view(p_code text) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql stable security definer set search_path = public, extensions as $$
 declare o open_orders; me participations; is_org boolean; org profiles; res jsonb;
 begin
   select * into o from open_orders where code = upper(p_code);
@@ -311,15 +338,21 @@ end $$;
 
 -- Participations acceptées dont les disques ne sont pas encore dans le panier de l'organisateur.
 create function pending_cart_adds() returns table(participation_id uuid, records jsonb)
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, extensions as $$
   select pa.id, pa.records from participations pa join open_orders o on o.id = pa.order_id
   where o.organiser = auth.uid() and o.status = 'open' and pa.status = 'accepted' and pa.cart_added_at is null
 $$;
 
 -- Commandes ouvertes de l'utilisateur en tant qu'organisateur, pour le panneau du panier.
 create function my_open_orders() returns setof open_orders
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, extensions as $$
   select * from open_orders where organiser = auth.uid() and status = 'open'
 $$;
 
-revoke all on function point_of, done_orders_count, handovers_count from public, anon;
+revoke all on function point_of, done_orders_count, handovers_count from public, anon, authenticated;
+-- RPC d'écriture ou personnelles : réservées aux comptes connectés (order_view et locate_postcode restent publiques).
+-- Révoquer de public aussi, sinon anon garde l'exécution par le droit par défaut de public.
+revoke execute on function upsert_profile, open_order, request_join, set_participation_status, mark_cart_added,
+  close_order, set_order_status, confirm_handover, my_open_orders, pending_cart_adds from public, anon;
+grant execute on function upsert_profile, open_order, request_join, set_participation_status, mark_cart_added,
+  close_order, set_order_status, confirm_handover, my_open_orders, pending_cart_adds to authenticated;
