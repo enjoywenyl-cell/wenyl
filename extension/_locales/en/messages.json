@@ -40,5 +40,10 @@
   "notEligibleOrganiser": { "message": "Organising needs a Discogs account ≥ 1 year, ≥ 10 ratings, ≥ 98%" },
   "openSettings": { "message": "Settings" },
   "postcodeUnknown": { "message": "Unknown postcode" },
-  "saveFailed": { "message": "Not saved · try again" }
+  "saveFailed": { "message": "Not saved · try again" },
+  "setPostcodeFirst": { "message": "Set your postcode in Wenyl settings first" },
+  "overCap": { "message": "A member is over the 60 € cap · remove someone on the order page" },
+  "notAllowed": { "message": "Not allowed" },
+  "genericError": { "message": "Something went wrong · try again" },
+  "httpsOnly": { "message": "Link must start with https://" }
 }

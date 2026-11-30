@@ -164,7 +164,7 @@ begin
                            group_link, free_shipping_threshold_cents, currency)
   values (me.id, p->>'seller', p->>'seller_country', p->>'postcode',
           point_of((p->>'lat')::float8, (p->>'lng')::float8), p->>'handover_details',
-          nullif(p->>'group_link', ''), (p->>'free_shipping_threshold_cents')::int, coalesce(p->>'currency', 'EUR'))
+          case when p->>'group_link' ~ '^https://' then p->>'group_link' end, (p->>'free_shipping_threshold_cents')::int, coalesce(p->>'currency', 'EUR'))
   returning * into o;
   insert into participations (order_id, member, is_organiser, status, records, cart_added_at, accepted_at)
   values (o.id, me.id, true, 'accepted', coalesce(p->'records', '[]'), now(), now())
@@ -227,10 +227,13 @@ begin
   return pa;
 end $$;
 
-create function mark_cart_added(p_id uuid) returns void
+-- Appelée par l'extension de l'organisateur une fois les disques vus dans son panier Discogs :
+-- les prix du panier remplacent ceux déclarés par le membre [{listing_id, title, price_cents}].
+create function mark_cart_added(p_id uuid, p_records jsonb) returns void
 language sql security definer set search_path = public, extensions as $$
-  update participations pa set cart_added_at = now()
+  update participations pa set cart_added_at = now(), records = p_records
   from open_orders o where pa.id = p_id and o.id = pa.order_id and o.organiser = auth.uid()
+    and o.status = 'open' and pa.status = 'accepted'
 $$;
 
 create function close_order(p_order uuid, p_shipping_cents int, p_tax_cents int, p_dues jsonb) returns open_orders
@@ -246,6 +249,12 @@ begin
       due_cents = (d->>'due_cents')::int
     where id = (d->>'participation_id')::uuid and order_id = p_order and status = 'accepted';
   end loop;
+  -- Plafond de 60 € par participant, port compris, pour les 3 premières commandes de l'organisateur.
+  if done_orders_count(o.organiser) < 3 and exists (
+       select 1 from participations where order_id = p_order and status = 'accepted'
+         and not is_organiser and due_cents > 6000) then
+    raise exception 'over_cap';
+  end if;
   update participations set status = 'removed' where order_id = p_order and status = 'requested';
   update participations set status = 'paid', paid_at = now() where order_id = p_order and is_organiser;
   update open_orders set status = 'closed', closed_at = now(), shipping_cents = p_shipping_cents, tax_cents = p_tax_cents
@@ -344,16 +353,16 @@ language sql stable security definer set search_path = public, extensions as $$
   where o.organiser = auth.uid() and o.status = 'open' and pa.status = 'accepted' and pa.cart_added_at is null
 $$;
 
--- Commandes ouvertes de l'utilisateur en tant qu'organisateur, pour le panneau du panier.
+-- Commandes ouvertes ou clôturées de l'utilisateur en tant qu'organisateur, pour le panneau du panier.
 create function my_open_orders() returns setof open_orders
 language sql stable security definer set search_path = public, extensions as $$
-  select * from open_orders where organiser = auth.uid() and status = 'open'
+  select * from open_orders where organiser = auth.uid() and status in ('open','closed')
 $$;
 
 revoke all on function point_of, done_orders_count, handovers_count from public, anon, authenticated;
 -- RPC d'écriture ou personnelles : réservées aux comptes connectés (order_view et locate_postcode restent publiques).
 -- Révoquer de public aussi, sinon anon garde l'exécution par le droit par défaut de public.
-revoke execute on function upsert_profile, open_order, request_join, set_participation_status, mark_cart_added,
+revoke execute on function upsert_profile, open_order, request_join, set_participation_status, mark_cart_added(uuid, jsonb),
   close_order, set_order_status, confirm_handover, my_open_orders, pending_cart_adds from public, anon;
-grant execute on function upsert_profile, open_order, request_join, set_participation_status, mark_cart_added,
+grant execute on function upsert_profile, open_order, request_join, set_participation_status, mark_cart_added(uuid, jsonb),
   close_order, set_order_status, confirm_handover, my_open_orders, pending_cart_adds to authenticated;

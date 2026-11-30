@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { shares, freeShippingLeft, estimateShare } from './split.js';
+import { shares, freeShippingLeft, estimateShare, inCart, closeMembers } from './split.js';
 
 const rec = (...prices) => prices.map(p => ({ priceCents: p }));
 
@@ -60,4 +60,26 @@ test('jauge de livraison offerte', () => {
 test('estimation pendant l’ouverture', () => {
   assert.equal(estimateShare({ shippingCents: 4200, totalRecords: 6, myRecords: 2 }), 1400);
   assert.equal(estimateShare({ shippingCents: 4200, totalRecords: 0, myRecords: 0 }), 0);
+});
+
+const cart = [
+  { listingId: '1', title: 'A', priceCents: 2400 },
+  { listingId: '2', title: 'B', priceCents: 1900 },
+  { listingId: '3', title: 'C', priceCents: 3100 },
+];
+
+test('inCart : prix du panier, null si un disque manque', () => {
+  assert.deepEqual(inCart([{ listing_id: 2, price_cents: 1 }], cart), [cart[1]]);
+  assert.equal(inCart([{ listing_id: '2' }, { listing_id: '9' }], cart), null);
+});
+
+test('closeMembers : organisateur = reste du panier, membres au prix du panier', () => {
+  const accepted = [
+    { id: 'org', is_organiser: true, cart_added_at: 'x', records: [{ listing_id: '1', price_cents: 99 }] },
+    { id: 'b', cart_added_at: 'x', records: [{ listing_id: '2', price_cents: 1 }] },
+  ];
+  const m = closeMembers(accepted, cart);
+  assert.deepEqual(m.map(x => [x.id, x.records.map(r => r.priceCents)]), [['org', [2400, 3100]], ['b', [1900]]]);
+  assert.equal(closeMembers([accepted[0], { ...accepted[1], cart_added_at: null }], cart), null);
+  assert.equal(closeMembers([accepted[0], { ...accepted[1], records: [{ listing_id: '9' }] }], cart), null);
 });
