@@ -1,15 +1,19 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2.45.4';
 
-const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const sb = createClient(Deno.env.get('SUPABASE_URL')!, KEY);
 const WEB = Deno.env.get('WEB_URL')!;
+const LOCALES: Record<string, string> = { en: 'en-GB', de: 'de-DE', es: 'es-ES', fr: 'fr-FR' };
 
 // Libellés courts, une ligne par événement et par langue.
 const TXT: Record<string, Record<string, string>> = {
-  en: { request: 'New request · {seller}', accepted: 'Accepted · {seller}', closed: 'To pay · {seller}', arrived: 'Parcel arrived · {seller}' },
-  de: { request: 'Neue Anfrage · {seller}', accepted: 'Angenommen · {seller}', closed: 'Zu zahlen · {seller}', arrived: 'Paket da · {seller}' },
-  es: { request: 'Nueva solicitud · {seller}', accepted: 'Aceptado · {seller}', closed: 'A pagar · {seller}', arrived: 'Paquete llegado · {seller}' },
-  fr: { request: 'Nouvelle demande · {seller}', accepted: 'Accepté · {seller}', closed: 'À payer · {seller}', arrived: 'Colis arrivé · {seller}' },
+  en: { request: 'New request · {seller}', accepted: 'Accepted · {seller}', closed: 'To pay · {seller}', arrived: 'Parcel arrived · {seller}', due: '{amount} to pay before {time}' },
+  de: { request: 'Neue Anfrage · {seller}', accepted: 'Angenommen · {seller}', closed: 'Zu zahlen · {seller}', arrived: 'Paket da · {seller}', due: '{amount} zahlen bis {time}' },
+  es: { request: 'Nueva solicitud · {seller}', accepted: 'Aceptado · {seller}', closed: 'A pagar · {seller}', arrived: 'Paquete llegado · {seller}', due: '{amount} a pagar antes de {time}' },
+  fr: { request: 'Nouvelle demande · {seller}', accepted: 'Accepté · {seller}', closed: 'À payer · {seller}', arrived: 'Colis arrivé · {seller}', due: '{amount} à payer avant {time}' },
 };
+
+type Order = { id: string; organiser: string; seller: string; code: string; currency: string; status: string; closed_at: string | null };
 
 async function emailOf(userId: string) {
   const { data } = await sb.auth.admin.getUserById(userId);
@@ -17,31 +21,64 @@ async function emailOf(userId: string) {
   return { email: data.user?.email, lang: p?.lang ?? 'en' };
 }
 
-async function send(userId: string, kind: string, order: { seller: string; code: string }) {
+// Contenu toujours relu en base (order, due) ; jamais celui du webhook.
+async function send(userId: string, kind: string, order: Order, dueCents?: number | null) {
   const { email, lang } = await emailOf(userId);
   if (!email) return;
-  const subject = (TXT[lang] ?? TXT.en)[kind].replace('{seller}', order.seller);
-  const link = `${WEB}/o/${order.code}`;
+  const txt = TXT[lang] ?? TXT.en;
+  const subject = txt[kind].replace('{seller}', order.seller);
+  const lines = [subject];
+  if (kind === 'closed' && dueCents != null && order.closed_at) {
+    const loc = LOCALES[lang] ?? LOCALES.en;
+    const amount = new Intl.NumberFormat(loc, { style: 'currency', currency: order.currency }).format(dueCents / 100);
+    // ponytail: heure de Paris pour tous ; prendre le fuseau du profil si des testeurs hors CET arrivent.
+    const time = new Date(new Date(order.closed_at).getTime() + 6 * 3600e3)
+      .toLocaleString(loc, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
+    lines.push(txt.due.replace('{amount}', amount).replace('{time}', time));
+  }
+  lines.push(`${WEB}/o/${order.code}`);
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: 'Wenyl <orders@wenyl.app>', to: email, subject, text: `${subject}\n${link}` }),
+    body: JSON.stringify({ from: 'Wenyl <orders@wenyl.app>', to: email, subject, text: lines.join('\n') }),
   });
-  if (!res.ok) console.error('resend', res.status, await res.text());
+  if (!res.ok) throw new Error(`resend ${res.status} ${await res.text()}`);
 }
 
-// Appelée par les webhooks de base (table, type, record, old_record).
+const orderById = async (id: string) =>
+  (await sb.from('open_orders').select('id, organiser, seller, code, currency, status, closed_at').eq('id', id).single()).data as Order | null;
+
+async function sendAll(jobs: Promise<unknown>[]) {
+  for (const r of await Promise.allSettled(jobs)) if (r.status === 'rejected') console.error('notify', r.reason);
+}
+
+// Appelée par les webhooks de base (table, type, record, old_record), avec la clé service_role.
 Deno.serve(async req => {
-  const { table, type, record, old_record } = await req.json();
-  if (table === 'participations') {
-    const { data: o } = await sb.from('open_orders').select('organiser, seller, code').eq('id', record.order_id).single();
-    if (type === 'INSERT' && !record.is_organiser) await send(o!.organiser, 'request', o!);
-    if (type === 'UPDATE' && old_record.status === 'requested' && record.status === 'accepted') await send(record.member, 'accepted', o!);
-  }
-  if (table === 'open_orders' && type === 'UPDATE' && old_record.status !== record.status && ['closed', 'arrived'].includes(record.status)) {
-    const want = record.status === 'closed' ? 'accepted' : 'paid';
-    const { data: ms } = await sb.from('participations').select('member').eq('order_id', record.id).eq('status', want).eq('is_organiser', false);
-    for (const m of ms ?? []) await send(m.member, record.status, record);
+  if (req.headers.get('Authorization') !== `Bearer ${KEY}`) return new Response('unauthorized', { status: 401 });
+  try {
+    const { table, type, record, old_record } = await req.json();
+    if (table === 'participations') {
+      const { data: pa } = await sb.from('participations').select('member, order_id, status, is_organiser').eq('id', record.id).single();
+      const o = pa && await orderById(pa.order_id);
+      if (pa && o && !pa.is_organiser) {
+        const requested = pa.status === 'requested' && record.status === 'requested'
+          && (type === 'INSERT' || (type === 'UPDATE' && old_record?.status !== 'requested'));
+        const accepted = type === 'UPDATE' && old_record?.status === 'requested' && record.status === 'accepted' && pa.status === 'accepted';
+        if (requested) await sendAll([send(o.organiser, 'request', o)]);
+        if (accepted) await sendAll([send(pa.member, 'accepted', o)]);
+      }
+    }
+    if (table === 'open_orders' && type === 'UPDATE' && old_record?.status !== record.status && ['closed', 'arrived'].includes(record.status)) {
+      const o = await orderById(record.id);
+      if (o && o.status === record.status) {
+        const want = o.status === 'closed' ? 'accepted' : 'paid';
+        const { data: ms } = await sb.from('participations').select('member, due_cents')
+          .eq('order_id', o.id).eq('status', want).eq('is_organiser', false);
+        await sendAll((ms ?? []).map(m => send(m.member, o.status, o, m.due_cents)));
+      }
+    }
+  } catch (e) {
+    console.error('notify', e);
   }
   return new Response('ok');
 });
