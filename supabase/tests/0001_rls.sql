@@ -82,7 +82,7 @@ do $$ begin
   perform request_join(current_setting('t.code'), '[{"listing_id":"3","title":"C","price_cents":1000}]');
   raise exception 'FAIL: l''organisateur rejoint sa propre commande';
 exception when others then
-  if sqlerrm <> 'own_order' then raise; end if;
+  if sqlerrm <> 'own_order' then raise exception 'FAIL: expected own_order, got %', sqlerrm; end if;
 end $$;
 
 -- d. une participation retirée ne peut pas être acceptée
@@ -101,6 +101,22 @@ select request_join(current_setting('t.code'), '[{"listing_id":"2","title":"B","
 select set_config('t.hcode', order_view(current_setting('t.code'))->'me'->>'code', true);
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
 select set_participation_status(current_setting('t.pid')::uuid, 'accepted');
+
+-- g. un membre exclu ne peut pas se retirer (nouveau membre c, commande encore ouverte)
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', true);
+select upsert_profile('{"discogs_username":"third_test","discogs_since":"2020-01-01","lat":48.85,"lng":2.36,"postcode":"75011"}');
+select set_config('t.pid2', id::text, true)
+from request_join(current_setting('t.code'), '[{"listing_id":"4","title":"D","price_cents":1000}]');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+select set_participation_status(current_setting('t.pid2')::uuid, 'removed');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', true);
+do $$ begin
+  perform set_participation_status(current_setting('t.pid2')::uuid, 'withdrawn');
+  raise exception 'FAIL: removed member could withdraw';
+exception when others then
+  if sqlerrm <> 'not_allowed' then raise; end if;
+end $$;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
 
 -- f. pas de « commandé » juste après la clôture tant qu'un membre accepté n'a pas payé
 select close_order(current_setting('t.oid')::uuid, 1200, 0, '[]');

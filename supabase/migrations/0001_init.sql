@@ -193,7 +193,7 @@ begin
     insert into participations (order_id, member, records) values (o.id, me.id, p_records)
     returning * into pa;
   elsif pa.status in ('requested','withdrawn') then
-    update participations set records = p_records, status = 'requested', cart_added_at = null
+    update participations set records = p_records, status = 'requested', cart_added_at = null, accepted_at = null
     where id = pa.id returning * into pa;
   else
     raise exception 'not_allowed';
@@ -218,7 +218,8 @@ begin
   elsif o.organiser = auth.uid() and p_status = 'paid' and o.status = 'closed' and pa.status = 'accepted' then
     update participations set status = 'paid', paid_at = now() where id = p_id returning * into pa;
     update profiles set free_join_used = true where id = pa.member;
-  elsif pa.member = auth.uid() and p_status = 'withdrawn' and o.status = 'open' and not pa.is_organiser then
+  elsif pa.member = auth.uid() and p_status = 'withdrawn' and o.status = 'open' and not pa.is_organiser
+     and pa.status in ('requested','accepted') then
     update participations set status = 'withdrawn' where id = p_id returning * into pa;
   else
     raise exception 'not_allowed';
