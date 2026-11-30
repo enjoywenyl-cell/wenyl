@@ -4,3 +4,4 @@ node_modules/
 supabase/.temp/
 .DS_Store
 data/
+extension/shared/

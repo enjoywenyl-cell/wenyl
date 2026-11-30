@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "description": "__MSG_extDescription__",
+  "version": "0.1.0",
+  "default_locale": "en",
+  "permissions": ["storage", "geolocation"],
+  "host_permissions": ["https://www.discogs.com/*"],
+  "action": { "default_popup": "popup/popup.html" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.discogs.com/*"],
+      "js": ["vendor/supabase.js", "content/boot.js"],
+      "css": ["ui.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["lib/*.js", "content/*.js", "shared/*.js"], "matches": ["https://www.discogs.com/*"] }
+  ]
+}
