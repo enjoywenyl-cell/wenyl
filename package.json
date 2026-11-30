@@ -1,0 +1,9 @@
+{
+  "name": "wenyl",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test shared/*.test.js",
+    "i18n": "node scripts/check-i18n.mjs"
+  }
+}
