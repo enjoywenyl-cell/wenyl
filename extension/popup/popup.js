@@ -1,5 +1,5 @@
 import { api, rpc, getProfile } from '../lib/api.js';
-import { t } from '../lib/format.js';
+import { t, uiLang } from '../lib/format.js';
 
 const $ = id => document.getElementById(id);
 document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
@@ -49,11 +49,11 @@ $('geo').onclick = () => navigator.geolocation.getCurrentPosition(
   err => { $('whereSum').textContent = err.message; },
 );
 
-$('save').onclick = async () => {
+$('save').onclick = async () => { try {
   let where = point;
   if (!where && $('postcode').value) {
-    const [row] = await rpc('locate_postcode', { p_country: $('country').value, p_postcode: $('postcode').value });
-    if (!row) { $('whereSum').textContent = '?'; return; }
+    const [row] = (await rpc('locate_postcode', { p_country: $('country').value, p_postcode: $('postcode').value })) ?? [];
+    if (!row) { $('whereSum').textContent = t('postcodeUnknown'); return; }
     where = { lat: +row.lat.toFixed(2), lng: +row.lng.toFixed(2) };
   }
   const pref = document.querySelector('input[name=pref]:checked')?.value;
@@ -62,9 +62,9 @@ $('save').onclick = async () => {
   await rpc('upsert_profile', { p: {
     country: $('country').value, postcode: $('postcode').value.replace(/\s/g, '').toUpperCase(),
     ...(where ?? {}), radius_km: +$('radius').value, phone: $('phone').value.trim() || null,
-    payment_methods, lang: chrome.i18n.getUILanguage().slice(0, 2),
+    payment_methods, lang: uiLang(),
   } });
   $('save').textContent = t('saved');
-};
+} catch (e) { $('whereSum').textContent = t('saveFailed'); console.warn('[wenyl] save', e.message); } };
 
 show();

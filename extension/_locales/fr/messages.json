@@ -38,5 +38,7 @@
   "addingToCart": { "message": "Adding to cart" },
   "addFailed": { "message": "Not added · sold?" },
   "notEligibleOrganiser": { "message": "Organising needs a Discogs account ≥ 1 year, ≥ 10 ratings, ≥ 98%" },
-  "openSettings": { "message": "Settings" }
+  "openSettings": { "message": "Settings" },
+  "postcodeUnknown": { "message": "Unknown postcode" },
+  "saveFailed": { "message": "Not saved · try again" }
 }
