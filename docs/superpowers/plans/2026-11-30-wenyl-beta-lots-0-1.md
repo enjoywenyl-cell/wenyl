@@ -254,7 +254,7 @@ test('estimation pendant l’ouverture', () => {
 
 - [ ] **Step 3: Lancer le test, il doit échouer**
 
-Run: `~/.local/bin/node --test shared/`
+Run: `~/.local/bin/npm test`
 Expected: FAIL, `Cannot find module '.../shared/split.js'`
 
 - [ ] **Step 4: Écrire `shared/split.js`**
@@ -301,7 +301,7 @@ export function estimateShare({ shippingCents, totalRecords, myRecords }) {
 
 - [ ] **Step 5: Lancer le test, il doit passer**
 
-Run: `~/.local/bin/node --test shared/`
+Run: `~/.local/bin/npm test`
 Expected: `# pass 7`, `# fail 0`
 
 - [ ] **Step 6: Commit**
@@ -340,7 +340,7 @@ test('rien ne manque', () => {
 
 - [ ] **Step 2: Lancer, échec attendu**
 
-Run: `~/.local/bin/node --test shared/`
+Run: `~/.local/bin/npm test`
 Expected: FAIL sur `i18n-check.js` introuvable.
 
 - [ ] **Step 3: Implémenter `shared/i18n-check.js`**
@@ -489,7 +489,7 @@ for l in de es fr; do cp web/i18n/en.json web/i18n/$l.json; done
 
 - [ ] **Step 9: Lancer les tests et le contrôle**
 
-Run: `~/.local/bin/node --test shared/ && ~/.local/bin/node scripts/check-i18n.mjs`
+Run: `~/.local/bin/npm test && ~/.local/bin/node scripts/check-i18n.mjs`
 Expected: `# fail 0` puis `i18n: complete`
 
 - [ ] **Step 10: Commit**
