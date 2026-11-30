@@ -20,6 +20,24 @@ async function syncProfile() {
   await chrome.storage.local.set({ lastProfileSync: Date.now() });
 }
 
+// Ajoute au panier les disques des participants acceptés. Tourne sur toute page Discogs
+// ouverte par l'organisateur (le lot 0 a vérifié que /sell/cart/?add=<id> fonctionne).
+async function syncCart() {
+  const { data: { session } } = await api().auth.getSession();
+  if (!session) return;
+  const pending = await rpc('pending_cart_adds');
+  for (const p of pending) {
+    let ok = true;
+    for (const r of p.records) {
+      const res = await fetch(`/sell/cart/?add=${encodeURIComponent(r.listing_id)}`, { credentials: 'include' });
+      ok &&= res.ok;
+    }
+    if (ok) await rpc('mark_cart_added', { p_id: p.participation_id });
+  }
+  if (pending.length && location.pathname.startsWith('/sell/cart')) location.reload();
+}
+
 export async function start() {
   await syncProfile().catch(e => console.warn('[wenyl] profile', e.message));
+  await syncCart().catch(e => console.warn('[wenyl] cart', e.message));
 }
