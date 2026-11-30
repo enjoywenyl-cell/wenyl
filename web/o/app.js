@@ -1,6 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js';
-import { estimateShare, freeShippingLeft } from '../shared/split.js';
+import { freeShippingLeft } from '../shared/split.js';
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const LANGS = { en: 'en-GB', de: 'de-DE', es: 'es-ES', fr: 'fr-FR' };
@@ -10,6 +10,7 @@ const t = (k, vars = {}) => (dict[k] ?? k).replace(/\{(\w+)\}/g, (_, v) => vars[
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const code = location.pathname.split('/').pop();
 const app = document.getElementById('app');
+const msg = document.getElementById('msg');
 document.getElementById('foot').textContent = t('notAffiliated');
 document.documentElement.lang = lang;
 
@@ -19,12 +20,18 @@ const sumCents = recs => recs.reduce((s, r) => s + r.price_cents, 0);
 const STEPS = ['open', 'closed', 'ordered', 'arrived', 'done'];
 const STEP_KEYS = ['tabOpen', 'tabPay', 'tabOrdered', 'tabArrived', 'tabDone'];
 
+let hasProfile = false;
+const ERRORS = { over_cap: 'overCap', account_too_new: 'accountTooNew', own_order: 'ownOrder', not_allowed: 'notAllowed',
+  order_not_open: 'orderNotOpen', not_signed_in: 'installExtension' };
+const errKey = m => (!hasProfile && ['not_signed_in', 'account_too_new'].includes(m)) ? 'installExtension' : ERRORS[m] ?? 'genericError';
+// Messages hors de #app : un nouveau rendu ne les efface pas.
+const say = key => { msg.textContent = key ? t(key) : ''; };
+
 async function call(name, args) {
   const { data, error } = await sb.rpc(name, args);
-  if (error) { alertBox(error.message); throw error; }
+  if (error) { say(errKey(error.message)); throw error; }
   return data;
 }
-function alertBox(msg) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = msg; app.prepend(p); }
 
 function signIn() {
   app.innerHTML = `<div class="card"><h1>${t('signIn')}</h1>
@@ -35,12 +42,12 @@ function signIn() {
   const $ = id => document.getElementById(id);
   $('send').onclick = async () => {
     const { error } = await sb.auth.signInWithOtp({ email: $('email').value.trim() });
-    if (error) return alertBox(error.message);
+    if (error) return say('genericError');
     $('otp').hidden = $('verify').hidden = false;
   };
   $('verify').onclick = async () => {
     const { error } = await sb.auth.verifyOtp({ email: $('email').value.trim(), token: $('otp').value.trim(), type: 'email' });
-    if (error) return alertBox(error.message);
+    if (error) return say('genericError');
     render();
   };
 }
@@ -59,11 +66,26 @@ function gauge(v) {
     <span class="good">${left > 0 ? t('freeShippingLeft', { amount: money(left) }) : t('freeShippingReached')}</span></div>`;
 }
 
+const deadline = closedAt => new Date(new Date(closedAt).getTime() + 6 * 3600e3)
+  .toLocaleString(LANGS[lang], { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const groupLink = v => v.group_link?.startsWith('https://')
+  ? `<a href="${esc(v.group_link)}" target="_blank" rel="noopener">${t('groupChat')}</a>` : '';
+
+function joinForm(v) {
+  if (v.status !== 'open') return `<div class="card"><span>${t('orderNotOpen')}</span></div>`;
+  // L'adhésion passe par l'extension, qui lit l'ancienneté du compte Discogs et crée le profil.
+  if (!hasProfile) return `<div class="card"><span>${t('installExtension')}</span></div>`;
+  return `<div class="card"><label class="muted" for="links">${t('pasteListing')}</label>
+      <textarea id="links" rows="3" placeholder="https://www.discogs.com/sell/item/…"></textarea>
+      <button id="join">${t('join')}</button><span class="muted">${t('zeroNow')}</span>
+      <span class="muted">${t('pricesFromCart')}</span></div>`;
+}
+
 function payCard(v) {
   const methods = v.organiser.payment_methods ?? [];
   const rows = methods.map(m => `<div class="kv"><span class="muted">${esc(m.type)}${m.preferred ? ' ★' : ''}</span>
     <span>${esc(m.handle)} <button class="sec" data-copy="${esc(m.handle)}">${t('copy')}</button></span></div>`).join('');
-  return `<div class="card em"><span class="muted">${t('payBefore', { name: esc(v.organiser.username), time: new Date(new Date(v.closed_at).getTime() + 6 * 3600e3).toLocaleTimeString(LANGS[lang], { hour: '2-digit', minute: '2-digit' }) })}</span>
+  return `<div class="card em"><span class="muted">${t('payBefore', { name: esc(v.organiser.username), time: deadline(v.closed_at) })}</span>
     <span class="big">${money(v.me.due_cents)}</span><span class="muted">${t('reference', { ref: 'WY-' + v.code })}</span></div>
     <div class="card">${rows}</div>`;
 }
@@ -72,14 +94,14 @@ function memberView(v) {
   const me = v.me;
   let body = '';
   if (!me) {
-    body = `<div class="card"><label class="muted" for="links">${t('pasteListing')}</label>
-      <textarea id="links" rows="3" placeholder="https://www.discogs.com/sell/item/…"></textarea>
-      <button id="join">${t('join')}</button><span class="muted">${t('zeroNow')}</span></div>`;
+    body = joinForm(v);
+  } else if (v.status === 'open' && ['withdrawn', 'removed'].includes(me.status)) {
+    body = `<div class="card"><span>${t(me.status)}</span></div>${joinForm(v)}`;
   } else if (v.status === 'open') {
-    const est = estimateShare({ shippingCents: 0, totalRecords: v.counts.records, myRecords: me.records.length });
-    body = `<div class="card"><div class="kv"><span>${t('records')}</span><span>${money(sumCents(me.records))}</span></div>
-      <div class="kv"><span>${t('shippingEstimated')}</span><span>${est ? '≈ ' + money(est) : '—'}</span></div></div>
-      <div class="card"><span>${t(me.status)}</span>${v.group_link ? `<a href="${esc(v.group_link)}" target="_blank" rel="noopener">${t('groupChat')}</a>` : ''}
+    const goods = sumCents(me.records);
+    body = `<div class="card"><div class="kv"><span>${t('records')}</span><span>${me.records.length}${goods ? ' · ' + money(goods) : ''}</span></div>
+      <span class="muted">${t('pricesFromCart')}</span><span class="muted">${t('splitAtClose')}</span></div>
+      <div class="card"><span>${t(me.status)}</span>${groupLink(v)}
       <button class="sec" id="withdraw">${t('withdraw')}</button></div>`;
   } else if (v.status === 'closed' && me.status === 'accepted') {
     body = `<div class="card"><div class="kv"><span>${t('records')}</span><span>${money(sumCents(me.records))}</span></div>
@@ -99,10 +121,11 @@ function organiserView(v) {
   const list = v.members.filter(m => !m.is_organiser).map(m => {
     let act = '';
     if (v.status === 'open' && m.status === 'requested') act = `<button data-accept="${m.id}">${t('accept')}</button><button class="sec" data-remove="${m.id}">${t('decline')}</button>`;
+    if (v.status === 'open' && m.status === 'accepted') act = `<button class="sec" data-remove="${m.id}">${t('remove')}</button>`;
     if (v.status === 'closed' && m.status === 'accepted') act = `<button data-paid="${m.id}">${t('markPaid')}</button>`;
     if (v.status === 'arrived' && m.status === 'paid') act = `<input data-code-for="${m.id}" inputmode="numeric" maxlength="4" placeholder="${t('enterCode')}" style="width:90px"><button data-handover="${m.id}">${t('confirmHandover')}</button>`;
     return `<div class="card"><div class="kv"><b>${esc(m.username)}</b><span>${m.records.length} · ${m.due_cents != null ? money(m.due_cents) : ''}</span></div>
-      <span class="muted">${t(m.status)}</span><div class="row">${act}</div></div>`;
+      <span class="muted">${t(m.status === 'handed' ? 'handedOver' : m.status)}</span><div class="row">${act}</div></div>`;
   }).join('');
   let step = '';
   if (v.status === 'closed') step = `<div class="card"><label class="muted" for="oid">${t('orderId')}</label><input id="oid"><button id="ordered">${t('saveOrderId')}</button></div>`;
@@ -111,11 +134,15 @@ function organiserView(v) {
 }
 
 function bind(v) {
-  const on = (sel, fn) => app.querySelectorAll(sel).forEach(b => { b.onclick = () => fn(b).then(render); });
-  on('[data-copy]', async b => { await navigator.clipboard.writeText(b.dataset.copy).catch(() => {}); b.textContent = t('copied'); });
+  // Une erreur est déjà affichée par call() ; on rafraîchit quand même pour montrer l'état réel.
+  const on = (sel, fn) => app.querySelectorAll(sel).forEach(b => { b.onclick = () => { say(); fn(b).then(render, render); }; });
+  app.querySelectorAll('[data-copy]').forEach(b => {
+    b.onclick = async () => { await navigator.clipboard.writeText(b.dataset.copy).catch(() => {}); b.textContent = t('copied'); };
+  });
   on('#join', async () => {
     const ids = [...document.getElementById('links').value.matchAll(/sell\/item\/(\d+)/g)].map(m => m[1]);
-    // ponytail: sans extension, prix inconnu ; l'organisateur voit les annonces et le prix réel à l'ajout au panier.
+    if (!ids.length) return say('noLinks');
+    // Prix à 0 ici : seuls comptent ceux du panier de l'organisateur, enregistrés par son extension (mark_cart_added).
     await call('request_join', { p_code: code, p_records: ids.map(id => ({ listing_id: id, title: id, price_cents: 0 })) });
   });
   on('#withdraw', () => call('set_participation_status', { p_id: v.me.id, p_status: 'withdrawn' }));
@@ -126,7 +153,7 @@ function bind(v) {
   on('#arrived', () => call('set_order_status', { p_order: v.id, p_status: 'arrived' }));
   on('[data-handover]', async b => {
     const ok = await call('confirm_handover', { p_participation: b.dataset.handover, p_code: app.querySelector(`[data-code-for="${b.dataset.handover}"]`).value.trim() });
-    if (!ok) alertBox('✕');
+    if (!ok) say('wrongCode');
   });
 }
 
@@ -136,7 +163,10 @@ async function render() {
   const v = await call('order_view', { p_code: code });
   if (!v) { app.innerHTML = `<p class="muted">${t('notFound')}</p>`; return; }
   currency = v.currency;
-  app.innerHTML = `<h1>${esc(v.seller)} · ${v.counts.records}</h1>
+  if (!hasProfile) hasProfile = !!(await sb.from('profiles').select('id').maybeSingle()).data;
+  const head = `<h1>${esc(v.seller)} · ${v.counts.records}</h1>`;
+  if (v.status === 'cancelled') { app.innerHTML = `${head}<div class="card"><span>${t('cancelled')}</span></div>`; return; }
+  app.innerHTML = `${head}
     <span class="muted">${v.organiser.username ? t('organisedBy', { name: esc(v.organiser.username) }) + ' · ' : ''}${esc(v.postcode)} · ${t('membersCount', { n: v.counts.members })}</span>
     ${tabs(v.status)}${v.status === 'open' ? gauge(v) : ''}${v.is_organiser ? organiserView(v) : memberView(v)}`;
   bind(v);
