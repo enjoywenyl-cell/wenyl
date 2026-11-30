@@ -5,3 +5,4 @@ supabase/.temp/
 .DS_Store
 data/
 extension/shared/
+web/shared/
