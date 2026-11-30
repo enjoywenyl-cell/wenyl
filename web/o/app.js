@@ -1,10 +1,13 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js';
-import { freeShippingLeft } from '../shared/split.js';
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const LANGS = { en: 'en-GB', de: 'de-DE', es: 'es-ES', fr: 'fr-FR' };
-const lang = LANGS[navigator.language.slice(0, 2)] ? navigator.language.slice(0, 2) : 'en';
+// Langue du profil si connecté avec un profil, sinon celle du navigateur.
+const { data: { session: firstSession } } = await sb.auth.getSession();
+const profile = firstSession ? (await sb.from('profiles').select('lang').maybeSingle()).data : null;
+const navLang = navigator.language.slice(0, 2);
+const lang = LANGS[profile?.lang] ? profile.lang : LANGS[navLang] ? navLang : 'en';
 const dict = await (await fetch(`/i18n/${lang}.json`)).json();
 const t = (k, vars = {}) => (dict[k] ?? k).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -15,12 +18,12 @@ document.getElementById('foot').textContent = t('notAffiliated');
 document.documentElement.lang = lang;
 
 let currency = 'EUR';
-const money = c => new Intl.NumberFormat(LANGS[lang], { style: 'currency', currency, maximumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100);
+const money = c => c == null ? '—' : new Intl.NumberFormat(LANGS[lang], { style: 'currency', currency, maximumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100);
 const sumCents = recs => recs.reduce((s, r) => s + r.price_cents, 0);
 const STEPS = ['open', 'closed', 'ordered', 'arrived', 'done'];
 const STEP_KEYS = ['tabOpen', 'tabPay', 'tabOrdered', 'tabArrived', 'tabDone'];
 
-let hasProfile = false;
+const hasProfile = !!profile;
 const ERRORS = { over_cap: 'overCap', account_too_new: 'accountTooNew', own_order: 'ownOrder', not_allowed: 'notAllowed',
   order_not_open: 'orderNotOpen', not_signed_in: 'installExtension' };
 const errKey = m => (!hasProfile && ['not_signed_in', 'account_too_new'].includes(m)) ? 'installExtension' : ERRORS[m] ?? 'genericError';
@@ -48,7 +51,7 @@ function signIn() {
   $('verify').onclick = async () => {
     const { error } = await sb.auth.verifyOtp({ email: $('email').value.trim(), token: $('otp').value.trim(), type: 'email' });
     if (error) return say('genericError');
-    render();
+    location.reload(); // relit la langue et le profil
   };
 }
 
@@ -58,8 +61,8 @@ function tabs(status) {
 }
 
 function gauge(v) {
-  const left = freeShippingLeft({ goodsCents: v.counts.goods_cents, thresholdCents: v.free_shipping_threshold_cents });
-  if (left === null) return '';
+  if (v.free_shipping_threshold_cents == null) return '';
+  const left = Math.max(0, v.free_shipping_threshold_cents - v.counts.goods_cents);
   const pct = Math.min(100, (v.counts.goods_cents / v.free_shipping_threshold_cents) * 100);
   return `<div class="card"><div class="kv"><span>${money(v.counts.goods_cents)} / ${money(v.free_shipping_threshold_cents)}</span></div>
     <div class="bar"><i style="width:${pct}%"></i></div>
@@ -85,9 +88,11 @@ function payCard(v) {
   const methods = v.organiser.payment_methods ?? [];
   const rows = methods.map(m => `<div class="kv"><span class="muted">${esc(m.type)}${m.preferred ? ' ★' : ''}</span>
     <span>${esc(m.handle)} <button class="sec" data-copy="${esc(m.handle)}">${t('copy')}</button></span></div>`).join('');
+  const phone = v.organiser.phone ? `<div class="kv"><span class="muted">${t('phone')}</span>
+    <span><a href="tel:${esc(v.organiser.phone)}">${esc(v.organiser.phone)}</a></span></div>` : '';
   return `<div class="card em"><span class="muted">${t('payBefore', { name: esc(v.organiser.username), time: deadline(v.closed_at) })}</span>
     <span class="big">${money(v.me.due_cents)}</span><span class="muted">${t('reference', { ref: 'WY-' + v.code })}</span></div>
-    <div class="card">${rows}</div>`;
+    <div class="card">${rows}${phone}</div>`;
 }
 
 function memberView(v) {
@@ -109,7 +114,8 @@ function memberView(v) {
       ${me.tax_cents ? `<div class="kv"><span>${t('tax')}</span><span>${money(me.tax_cents)}</span></div>` : ''}</div>${payCard(v)}`;
   } else if (['arrived'].includes(v.status) && me.status === 'paid') {
     body = `<div class="card">${esc(v.handover_details)}</div>
-      <div class="card em"><span class="muted">${t('yourCode')}</span><span class="code">${esc(me.code)}</span></div>`;
+      <div class="card em"><span class="muted">${t('yourCode')}</span><span class="code">${esc(me.code)}</span>
+      ${me.code_locked ? `<span class="muted">${t('codeLocked')}</span><button class="sec" id="newcode">${t('newCode')}</button>` : ''}</div>`;
   } else {
     body = `<div class="card"><span>${t(me.status === 'handed' ? 'handedOver' : me.status === 'paid' ? 'paid' : me.status)}</span>
       ${v.discogs_order_id ? `<span class="muted">${t('orderNumber', { id: esc(v.discogs_order_id) })}</span>` : ''}</div>`;
@@ -124,12 +130,17 @@ function organiserView(v) {
     if (v.status === 'open' && m.status === 'accepted') act = `<button class="sec" data-remove="${m.id}">${t('remove')}</button>`;
     if (v.status === 'closed' && m.status === 'accepted') act = `<button data-paid="${m.id}">${t('markPaid')}</button>`;
     if (v.status === 'arrived' && m.status === 'paid') act = `<input data-code-for="${m.id}" inputmode="numeric" maxlength="4" placeholder="${t('enterCode')}" style="width:90px"><button data-handover="${m.id}">${t('confirmHandover')}</button>`;
-    return `<div class="card"><div class="kv"><b>${esc(m.username)}</b><span>${m.records.length} · ${m.due_cents != null ? money(m.due_cents) : ''}</span></div>
+    return `<div class="card"><div class="kv"><b>${esc(m.username)}</b><span>${m.records.length} · ${money(m.due_cents)}</span></div>
       <span class="muted">${t(m.status === 'handed' ? 'handedOver' : m.status)}</span><div class="row">${act}</div></div>`;
   }).join('');
   let step = '';
-  if (v.status === 'closed') step = `<div class="card"><label class="muted" for="oid">${t('orderId')}</label><input id="oid"><button id="ordered">${t('saveOrderId')}</button></div>`;
+  // « Commandé » seulement quand le serveur l'accepte : 6 h après la clôture, ou plus personne à attendre.
+  const canOrder = Date.now() >= new Date(v.closed_at).getTime() + 6 * 3600e3 || !v.members.some(m => m.status === 'accepted');
+  if (v.status === 'closed') step = canOrder
+    ? `<div class="card"><label class="muted" for="oid">${t('orderId')}</label><input id="oid"><button id="ordered">${t('saveOrderId')}</button></div>`
+    : `<div class="card"><span class="muted">${t('orderAfter', { time: deadline(v.closed_at) })}</span></div>`;
   if (v.status === 'ordered') step = `<button id="arrived">${t('markArrived')}</button>`;
+  if (['open', 'closed'].includes(v.status)) step += `<button class="sec" id="cancel">${t('cancelOrder')}</button>`;
   return list + step;
 }
 
@@ -140,7 +151,7 @@ function bind(v) {
     b.onclick = async () => { await navigator.clipboard.writeText(b.dataset.copy).catch(() => {}); b.textContent = t('copied'); };
   });
   on('#join', async () => {
-    const ids = [...document.getElementById('links').value.matchAll(/sell\/item\/(\d+)/g)].map(m => m[1]);
+    const ids = [...new Set([...document.getElementById('links').value.matchAll(/sell\/item\/(\d+)/g)].map(m => m[1]))];
     if (!ids.length) return say('noLinks');
     // Prix à 0 ici : seuls comptent ceux du panier de l'organisateur, enregistrés par son extension (mark_cart_added).
     await call('request_join', { p_code: code, p_records: ids.map(id => ({ listing_id: id, title: id, price_cents: 0 })) });
@@ -151,6 +162,8 @@ function bind(v) {
   on('[data-paid]', b => call('set_participation_status', { p_id: b.dataset.paid, p_status: 'paid' }));
   on('#ordered', () => call('set_order_status', { p_order: v.id, p_status: 'ordered', p_discogs_order_id: document.getElementById('oid').value.trim() }));
   on('#arrived', () => call('set_order_status', { p_order: v.id, p_status: 'arrived' }));
+  on('#cancel', async () => { if (confirm(t('cancelOrder') + ' ?')) await call('set_order_status', { p_order: v.id, p_status: 'cancelled' }); });
+  on('#newcode', () => call('regenerate_handover_code', { p_participation: v.me.id }));
   on('[data-handover]', async b => {
     const ok = await call('confirm_handover', { p_participation: b.dataset.handover, p_code: app.querySelector(`[data-code-for="${b.dataset.handover}"]`).value.trim() });
     if (!ok) say('wrongCode');
@@ -163,7 +176,6 @@ async function render() {
   const v = await call('order_view', { p_code: code });
   if (!v) { app.innerHTML = `<p class="muted">${t('notFound')}</p>`; return; }
   currency = v.currency;
-  if (!hasProfile) hasProfile = !!(await sb.from('profiles').select('id').maybeSingle()).data;
   const head = `<h1>${esc(v.seller)} · ${v.counts.records}</h1>`;
   if (v.status === 'cancelled') { app.innerHTML = `${head}<div class="card"><span>${t('cancelled')}</span></div>`; return; }
   app.innerHTML = `${head}

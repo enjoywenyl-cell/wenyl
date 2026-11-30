@@ -5,7 +5,6 @@ supabase/.temp/
 .DS_Store
 data/
 extension/shared/
-web/shared/
 *.zip
 .env.test
 .env.beta

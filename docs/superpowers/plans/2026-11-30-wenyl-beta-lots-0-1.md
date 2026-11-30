@@ -1910,11 +1910,7 @@ render();
 
 - [ ] **Step 6: Déployer sur Vercel (projet `wenyl-test`)**
 
-`web/` doit contenir `shared/split.js` au déploiement :
-
 ```bash
-mkdir -p web/shared && cp shared/split.js web/shared/split.js
-echo "web/shared/" >> .gitignore
 cd web && npx vercel@39.1.1 deploy --prod --yes
 ```
 
