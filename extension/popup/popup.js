@@ -30,14 +30,19 @@ function summary() {
   $('whereSum').textContent = t('alertsWithin', $('radius').value, $('postcode').value || '…');
 }
 
+function authError(error) {
+  $('authMsg').textContent = error ? t('genericError') : '';
+  if (error) console.warn('[wenyl] auth', error.message);
+}
+
 $('send').onclick = async () => {
   const { error } = await api().auth.signInWithOtp({ email: $('email').value.trim(), options: { shouldCreateUser: true } });
-  $('authMsg').textContent = error ? error.message : '';
+  authError(error);
   if (!error) { $('codeRow').hidden = false; $('verify').hidden = false; }
 };
 $('verify').onclick = async () => {
   const { error } = await api().auth.verifyOtp({ email: $('email').value.trim(), token: $('code').value.trim(), type: 'email' });
-  $('authMsg').textContent = error ? error.message : '';
+  authError(error);
   if (!error) show();
 };
 $('signout').onclick = async () => { await api().auth.signOut(); show(); };
@@ -46,7 +51,7 @@ $('radius').oninput = summary;
 $('postcode').oninput = () => { point = null; summary(); };
 $('geo').onclick = () => navigator.geolocation.getCurrentPosition(
   pos => { point = { lat: +pos.coords.latitude.toFixed(2), lng: +pos.coords.longitude.toFixed(2) }; $('postcode').placeholder = '✓'; },
-  err => { $('whereSum').textContent = err.message; },
+  err => { $('whereSum').textContent = t('genericError'); console.warn('[wenyl] geo', err.message); },
 );
 
 $('save').onclick = async () => { try {
