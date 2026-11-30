@@ -31,11 +31,6 @@ export function freeShippingLeft({ goodsCents, thresholdCents }) {
   return Math.max(0, thresholdCents - goodsCents);
 }
 
-export function estimateShare({ shippingCents, totalRecords, myRecords }) {
-  if (!totalRecords) return 0;
-  return Math.round((shippingCents * myRecords) / totalRecords);
-}
-
 // Disques relus dans le panier Discogs (prix du panier, jamais ceux déclarés). null si l'un manque.
 export function inCart(records, cartRecords) {
   const byId = new Map(cartRecords.map(r => [String(r.listingId), r]));
@@ -56,4 +51,9 @@ export function closeMembers(accepted, cartRecords) {
   if (!org) return null;
   const taken = new Set(members.flatMap(m => m.records.map(r => String(r.listingId))));
   return [{ id: org.id, organiser: true, records: cartRecords.filter(r => !taken.has(String(r.listingId))) }, ...members];
+}
+
+// Membres acceptés dont les disques ne sont pas (tous) dans le panier : leurs pseudos, pour le dire à l'organisateur.
+export function missingMembers(accepted, cartRecords) {
+  return accepted.filter(m => !m.is_organiser && !(m.cart_added_at && inCart(m.records, cartRecords))).map(m => m.username);
 }

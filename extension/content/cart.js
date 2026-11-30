@@ -1,7 +1,7 @@
 import { readCart } from '../lib/discogs-dom.js';
 import { rpc, getProfile, api } from '../lib/api.js';
 import { money, t } from '../lib/format.js';
-import { shares, freeShippingLeft, closeMembers } from '../shared/split.js';
+import { shares, freeShippingLeft, closeMembers, missingMembers } from '../shared/split.js';
 import { WEB_URL } from '../lib/config.js';
 
 const el = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
@@ -78,7 +78,7 @@ async function managePanel(sc, code) {
   const v = await rpc('order_view', { p_code: code });
   const accepted = (v.members ?? []).filter(m => m.status === 'accepted');
   const rows = (v.members ?? []).map(m => `<div><span>${esc(m.username)}${m.is_organiser ? ' ★' : ''}</span>
-    <span>${m.records.length} · ${m.status === 'accepted' && !m.cart_added_at ? t('addingToCart') : esc(m.status)}</span></div>`).join('');
+    <span>${m.records.length} · ${m.status === 'accepted' && !m.cart_added_at ? t('addingToCart') : t(m.status === 'handed' ? 'handedOver' : m.status)}</span></div>`).join('');
   const p = el(`<div class="wy"><div class="wy-h"><b>Wenyl</b><span>${esc(sc.seller)} · ${esc(code)}</span></div><div class="wy-b">
     ${gauge(sc)}
     <div class="wy-row"><span>${t('members')}</span><b>${accepted.length}</b></div>
@@ -96,13 +96,24 @@ async function managePanel(sc, code) {
       const now = await rpc('order_view', { p_code: code });
       const nowAccepted = (now.members ?? []).filter(m => m.status === 'accepted');
       const cart = readCart(document).find(c => c.seller === sc.seller);
-      const members = cart && ids(nowAccepted) === ids(accepted) ? closeMembers(nowAccepted, cart.records) : null;
       const shippingCents = cart ? shipOf(cart) : null;
+      const missing = cart ? missingMembers(nowAccepted, cart.records) : [];
+      const members = cart && ids(nowAccepted) === ids(accepted) ? closeMembers(nowAccepted, cart.records) : null;
       if (!members || shippingCents === null) {
-        errEl.textContent = t('addingToCart');
-        setTimeout(() => location.reload(), 1500);
+        // Page peut-être périmée (membres ou panier changés depuis l'affichage) : une seule relecture ;
+        // ensuite, on nomme les membres dont les disques manquent au panier.
+        const reloaded = `wenyl-reloaded-${code}`;
+        if (!sessionStorage.getItem(reloaded)) {
+          sessionStorage.setItem(reloaded, '1');
+          errEl.textContent = t('addingToCart');
+          setTimeout(() => location.reload(), 1500);
+          return;
+        }
+        errEl.textContent = missing.length ? t('addFailed', missing.map(String).join(', ')) : t('genericError');
+        btn.disabled = false;
         return;
       }
+      sessionStorage.removeItem(`wenyl-reloaded-${code}`);
       const parts = shares({ shippingCents, members });
       await rpc('close_order', {
         // ponytail: taxes d'import à 0 en beta (vendeurs hors UE non gérés) ; les lire au panier au lot suivant.

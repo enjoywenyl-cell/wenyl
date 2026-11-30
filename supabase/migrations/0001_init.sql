@@ -215,7 +215,9 @@ begin
   elsif o.organiser = auth.uid() and p_status = 'removed' and o.status = 'open'
      and pa.status in ('requested','accepted') and not pa.is_organiser then
     update participations set status = 'removed', accepted_at = null where id = p_id returning * into pa;
-  elsif o.organiser = auth.uid() and p_status = 'paid' and o.status = 'closed' and pa.status = 'accepted' then
+  -- Payé seulement si ses disques sont encore au panier (retirés à 6 h sans paiement, cf. pending_cart_removals).
+  elsif o.organiser = auth.uid() and p_status = 'paid' and o.status = 'closed' and pa.status = 'accepted'
+     and pa.cart_added_at is not null then
     update participations set status = 'paid', paid_at = now() where id = p_id returning * into pa;
     update profiles set free_join_used = true where id = pa.member;
   elsif pa.member = auth.uid() and p_status = 'withdrawn' and o.status = 'open' and not pa.is_organiser
@@ -242,6 +244,13 @@ declare o open_orders; d jsonb;
 begin
   select * into o from open_orders where id = p_order and organiser = auth.uid() and status = 'open' for update;
   if o.id is null then raise exception 'not_allowed'; end if;
+  -- Une part par participation acceptée (organisateur compris), ni plus ni moins, sans doublon.
+  if (select coalesce(array_agg((d->>'participation_id')::uuid order by (d->>'participation_id')::uuid), '{}')
+      from jsonb_array_elements(p_dues) d)
+     is distinct from (select coalesce(array_agg(id order by id), '{}') from participations
+                       where order_id = p_order and status = 'accepted') then
+    raise exception 'not_allowed';
+  end if;
   -- ponytail: parts calculées par l'extension de l'organisateur (shared/split.js) ;
   -- chaque membre voit le port total et son nombre de disques pour vérifier.
   for d in select * from jsonb_array_elements(p_dues) loop
@@ -306,6 +315,20 @@ begin
   return true;
 end $$;
 
+-- Après 5 mauvais codes, le participant (et lui seul) tire un nouveau code ; les essais repartent à 0.
+create function regenerate_handover_code(p_participation uuid) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare v_code text;
+begin
+  update handover_codes h set code = default, attempts = 0
+  from participations pa join open_orders o on o.id = pa.order_id
+  where h.participation_id = p_participation and pa.id = p_participation and pa.member = auth.uid()
+    and not pa.is_organiser and pa.status = 'paid' and o.status = 'arrived'
+  returning h.code into v_code;
+  if v_code is null then raise exception 'not_allowed'; end if;
+  return v_code;
+end $$;
+
 create function order_view(p_code text) returns jsonb
 language plpgsql stable security definer set search_path = public, extensions as $$
 declare o open_orders; me participations; is_org boolean; org profiles; res jsonb;
@@ -335,7 +358,8 @@ begin
     'me', case when me.id is null then null else jsonb_build_object(
       'id', me.id, 'status', me.status, 'records', me.records, 'ship_cents', me.ship_cents,
       'tax_cents', me.tax_cents, 'due_cents', me.due_cents,
-      'code', (select code from handover_codes where participation_id = me.id and not me.is_organiser)) end,
+      'code', (select code from handover_codes where participation_id = me.id and not me.is_organiser),
+      'code_locked', (select attempts >= 5 from handover_codes where participation_id = me.id and not me.is_organiser)) end,
     'members', case when is_org then (
       select coalesce(jsonb_agg(jsonb_build_object(
         'id', pa.id, 'username', p.discogs_username, 'status', pa.status, 'records', pa.records,
@@ -347,10 +371,27 @@ begin
 end $$;
 
 -- Participations acceptées dont les disques ne sont pas encore dans le panier de l'organisateur.
-create function pending_cart_adds() returns table(participation_id uuid, records jsonb)
+create function pending_cart_adds() returns table(participation_id uuid, records jsonb, seller text)
+language sql stable security definer set search_path = public, extensions as $$
+  select pa.id, pa.records, o.seller from participations pa join open_orders o on o.id = pa.order_id
+  where o.organiser = auth.uid() and o.status = 'open' and pa.status = 'accepted' and pa.cart_added_at is null
+$$;
+
+-- Disques à retirer du panier de l'organisateur : membres retirés ou exclus, et membres acceptés
+-- sans paiement 6 h après la clôture. Les parts restent celles de la clôture ; l'organisateur absorbe l'écart de port.
+create function pending_cart_removals() returns table(participation_id uuid, records jsonb)
 language sql stable security definer set search_path = public, extensions as $$
   select pa.id, pa.records from participations pa join open_orders o on o.id = pa.order_id
-  where o.organiser = auth.uid() and o.status = 'open' and pa.status = 'accepted' and pa.cart_added_at is null
+  where o.organiser = auth.uid() and o.status in ('open','closed') and pa.cart_added_at is not null and not pa.is_organiser
+    and (pa.status in ('withdrawn','removed')
+         or (pa.status = 'accepted' and o.status = 'closed' and now() >= o.closed_at + interval '6 hours'))
+$$;
+
+-- Appelée par l'extension une fois les disques absents du panier.
+create function mark_cart_removed(p_id uuid) returns void
+language sql security definer set search_path = public, extensions as $$
+  update participations set cart_added_at = null
+  where id = p_id and id in (select participation_id from pending_cart_removals())
 $$;
 
 -- Commandes ouvertes ou clôturées de l'utilisateur en tant qu'organisateur, pour le panneau du panier.
@@ -363,6 +404,8 @@ revoke all on function point_of, done_orders_count, handovers_count from public,
 -- RPC d'écriture ou personnelles : réservées aux comptes connectés (order_view et locate_postcode restent publiques).
 -- Révoquer de public aussi, sinon anon garde l'exécution par le droit par défaut de public.
 revoke execute on function upsert_profile, open_order, request_join, set_participation_status, mark_cart_added(uuid, jsonb),
-  close_order, set_order_status, confirm_handover, my_open_orders, pending_cart_adds from public, anon;
+  close_order, set_order_status, confirm_handover, regenerate_handover_code, my_open_orders, pending_cart_adds,
+  pending_cart_removals, mark_cart_removed from public, anon;
 grant execute on function upsert_profile, open_order, request_join, set_participation_status, mark_cart_added(uuid, jsonb),
-  close_order, set_order_status, confirm_handover, my_open_orders, pending_cart_adds to authenticated;
+  close_order, set_order_status, confirm_handover, regenerate_handover_code, my_open_orders, pending_cart_adds,
+  pending_cart_removals, mark_cart_removed to authenticated;

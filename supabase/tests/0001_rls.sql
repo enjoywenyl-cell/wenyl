@@ -118,8 +118,21 @@ exception when others then
 end $$;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
 
+-- i. la clôture exige une part pour chaque participation acceptée, organisateur compris
+select set_config('t.orgpid', (select m->>'id' from jsonb_array_elements(order_view(current_setting('t.code'))->'members') m
+                               where (m->>'is_organiser')::boolean), true);
+do $$ begin
+  perform close_order(current_setting('t.oid')::uuid, 1200, 0,
+    jsonb_build_array(jsonb_build_object('participation_id', current_setting('t.pid'), 'ship_cents', 600, 'tax_cents', 0, 'due_cents', 2400)));
+  raise exception 'FAIL: clôture sans la part de l''organisateur';
+exception when others then
+  if sqlerrm <> 'not_allowed' then raise; end if;
+end $$;
+
 -- f. pas de « commandé » juste après la clôture tant qu'un membre accepté n'a pas payé
-select close_order(current_setting('t.oid')::uuid, 1200, 0, '[]');
+select close_order(current_setting('t.oid')::uuid, 1200, 0, jsonb_build_array(
+  jsonb_build_object('participation_id', current_setting('t.orgpid'), 'ship_cents', 600, 'tax_cents', 0, 'due_cents', 3000),
+  jsonb_build_object('participation_id', current_setting('t.pid'), 'ship_cents', 600, 'tax_cents', 0, 'due_cents', 2400)));
 do $$ begin
   perform set_order_status(current_setting('t.oid')::uuid, 'ordered');
   raise exception 'FAIL: commandé avant la fin du délai de paiement';
@@ -149,6 +162,33 @@ do $$ begin
   if (select attempts from handover_codes where participation_id = current_setting('t.pid')::uuid) <> 5
      or (select status from participations where id = current_setting('t.pid')::uuid) <> 'paid' then
     raise exception 'FAIL: essais de code non comptés';
+  end if;
+end $$;
+
+-- h. code bloqué : seul le participant en tire un nouveau, les essais repartent à 0
+set local role authenticated;
+do $$ begin
+  perform regenerate_handover_code(current_setting('t.pid')::uuid);
+  raise exception 'FAIL: l''organisateur régénère le code du participant';
+exception when others then
+  if sqlerrm <> 'not_allowed' then raise; end if;
+end $$;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', true);
+do $$ begin
+  if (order_view(current_setting('t.code'))->'me'->>'code_locked')::boolean is distinct from true then
+    raise exception 'FAIL: code_locked absent après 5 essais';
+  end if;
+end $$;
+select set_config('t.hcode2', regenerate_handover_code(current_setting('t.pid')::uuid), true);
+do $$ declare v jsonb := order_view(current_setting('t.code')); begin
+  if (v->'me'->>'code_locked')::boolean or v->'me'->>'code' is distinct from current_setting('t.hcode2') then
+    raise exception 'FAIL: nouveau code non appliqué';
+  end if;
+end $$;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+do $$ begin
+  if confirm_handover(current_setting('t.pid')::uuid, current_setting('t.hcode2')) is distinct from true then
+    raise exception 'FAIL: nouveau code de remise refusé';
   end if;
 end $$;
 
