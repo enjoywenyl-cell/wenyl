@@ -72,7 +72,7 @@ wenyl/
 
 ---
 
-### Task 1: Lot 0 — vérifications sur Discogs (manuel, une soirée)
+### Task 1: Lot 0 — vérifications sur Discogs ✅ faite le 30/11/2026 (voir `docs/validation-lot0.md`), sauf langue allemande et TVA
 
 But : confirmer ce que le reste du plan suppose, et capturer les fixtures HTML. Rien n'est codé tant que ce n'est pas fait. À exécuter par LM dans son Chrome connecté à Discogs, avec DevTools (Console).
 
@@ -993,7 +993,7 @@ git commit -m "feat: schéma Supabase, RPC et test des droits"
 - Test: `extension/test/discogs-dom.html`, `extension/test/discogs-dom.test.js`
 
 **Interfaces:**
-- Consumes: fixtures et sélecteurs de `docs/validation-lot0.md` (Task 1).
+- Consumes: fixtures `extension/test/fixtures/{cart,profile,page-with-datalayer}.html` et sélecteurs de `docs/validation-lot0.md` (Task 1, faite le 30/11/2026).
 - Produces:
   - `readCart(doc: Document) => Array<{ seller: string, currency: string, shippingCents: number|null, thresholdCents: number|null, records: Array<{ listingId: string, title: string, priceCents: number }>, block: Element }>`
   - `readMe(doc: Document) => string|null` (pseudo connecté)
@@ -1092,28 +1092,34 @@ export const t = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String))
 - [ ] **Step 5: Écrire le test qui échoue** — `extension/test/discogs-dom.test.js` (exécuté dans Chrome par la page de test, car il faut un vrai `DOMParser`)
 
 ```js
-import { readCart, parseMoney, readProfile } from '../lib/discogs-dom.js';
+import { readCart, parseMoney, readProfile, readMe } from '../lib/discogs-dom.js';
 
 const results = [];
 const check = (name, cond) => results.push(`${cond ? 'PASS' : 'FAIL'} ${name}`);
 const load = async f => new DOMParser().parseFromString(await (await fetch(`fixtures/${f}`)).text(), 'text/html');
 
 const cart = readCart(await load('cart.html'));
-check('au moins un vendeur', cart.length >= 1);
-check('nom du vendeur', typeof cart[0]?.seller === 'string' && cart[0].seller.length > 0);
-check('annonces avec identifiant numérique', cart[0]?.records.every(r => /^\d+$/.test(r.listingId)));
-check('prix en centimes', cart[0]?.records.every(r => Number.isInteger(r.priceCents) && r.priceCents > 0));
-check('port lu', cart[0]?.shippingCents === null || Number.isInteger(cart[0].shippingCents));
-check('devise ISO', /^[A-Z]{3}$/.test(cart[0]?.currency ?? ''));
+check('deux vendeurs', cart.length === 2);
+check('nom du vendeur', cart[0]?.seller === 'example-seller');
+check('annonces dédoublonnées', cart[0]?.records.map(r => r.listingId).join() === '1111111111,2222222222');
+check('titre', cart[0]?.records[0].title === 'Artist A - Title A (12")');
+check('prix en centimes', cart[0]?.records.map(r => r.priceCents).join() === '2400,2000');
+check('port lu dans le menu', cart[0]?.shippingCents === 1800);
+check('seuil de livraison offerte', cart[0]?.thresholdCents === 15000);
+check('devise EUR', cart[0]?.currency === 'EUR');
+check('vendeur US : USD, port 29 $, pas de seuil', cart[1]?.currency === 'USD' && cart[1].shippingCents === 2900 && cart[1].thresholdCents === null);
 
-check('parseMoney €', parseMoney('€24.00')?.cents === 2400 && parseMoney('€24.00').currency === 'EUR');
-check('parseMoney £ virgule', parseMoney('£1,234.50')?.cents === 123450);
-check('parseMoney format allemand', parseMoney('24,00 €')?.cents === 2400);
-check('parseMoney $', parseMoney('$12.00')?.currency === 'USD');
+check('parseMoney €24.00 EUR', parseMoney('€24.00 EUR')?.cents === 2400 && parseMoney('€24.00 EUR').currency === 'EUR');
+check('parseMoney £1,234.50', parseMoney('£1,234.50')?.cents === 123450);
+check('parseMoney 24,00 €', parseMoney('24,00 €')?.cents === 2400);
+check('parseMoney dernier montant', parseMoney('Standard - Normal - €18.00')?.cents === 1800);
 
 const prof = readProfile(await load('profile.html'));
-check('profil : nombre d’avis', Number.isInteger(prof.ratingCount));
-check('profil : pourcentage', typeof prof.rating === 'number');
+check('profil : inscription', prof.since === '2018-09-08');
+check('profil : avis vendeur + acheteur', prof.ratingCount === 8836);
+check('profil : pourcentage', prof.rating === 100);
+
+check('pseudo depuis le dataLayer', readMe(await load('page-with-datalayer.html')) === 'example-user');
 
 document.body.innerHTML = `<pre>${results.join('\n')}</pre>`;
 document.title = results.some(r => r.startsWith('FAIL')) ? 'FAIL' : 'PASS';
@@ -1134,36 +1140,35 @@ Expected: erreur de module introuvable `discogs-dom.js` dans la console, titre �
 - [ ] **Step 7: Écrire `extension/lib/discogs-dom.js`** — remplacer chaque valeur de `SEL` par le sélecteur noté au lot 0 si différent.
 
 ```js
-// Seul fichier qui connaît la structure des pages Discogs. Aucun repère textuel :
-// Discogs traduit ses pages. Mettre à jour SEL quand Discogs change son HTML.
+// Seul fichier qui connaît la structure des pages Discogs (relevée le 30/11/2026,
+// docs/validation-lot0.md). Aucun repère textuel sauf « Joined on », voir readProfile.
 export const SEL = {
-  cartBlock: 'table.order_list_table',
-  cartSellerLink: 'a[href*="/seller/"]',
-  cartItemRow: 'tr:has(a[href*="/sell/item/"])',
+  cartBlock: 'div.order_container[id^="cart-order-"]',
+  cartSellerLink: '.user_thumbnail_with_username a[href*="/seller/"]',
+  cartItemRow: 'tr.order_row',
   cartItemLink: 'a[href*="/sell/item/"]',
-  cartItemPrice: '.price, td.item_price',
-  cartShipping: '[class*="shipping"] .price, tr[class*="shipping"] td:last-child',
-  cartFreeShipping: '[class*="free_shipping"], [class*="freeShipping"]',
-  meUsername: '[data-username], a[href^="/user/"][class*="user"]',
-  profileSince: 'time[datetime], [class*="joined"] time',
-  profileRatingCount: 'a[href*="/sell/seller_feedback/"]',
-  profileRating: '[class*="rating"] [class*="percent"], [class*="star_rating"]',
+  cartItemPrice: 'td.price',
+  cartShipping: 'select.shipping_method',
+  cartFreeShipping: '.order_free_shipping',
+  profileSellerFeedback: 'a[href*="/sell/seller_feedback/"]',
+  profileBuyerFeedback: 'a[href*="/sell/buyer_feedback/"]',
 };
 
-const SYMBOLS = { '€': 'EUR', '£': 'GBP', '$': 'USD', '¥': 'JPY', 'CHF': 'CHF', 'CA$': 'CAD', 'A$': 'AUD', 'MX$': 'MXN' };
+const SYMBOLS = { '€': 'EUR', '£': 'GBP', 'CA$': 'CAD', 'A$': 'AUD', 'MX$': 'MXN', '$': 'USD', '¥': 'JPY', 'CHF': 'CHF' };
 
+// Montant d'un texte Discogs (« €24.00 EUR », « $1,234.50 », « 24,00 € »). Prend le dernier montant du texte.
 export function parseMoney(text) {
   if (!text) return null;
-  const s = text.replace(/\s/g, ' ').trim();
-  const sym = Object.keys(SYMBOLS).sort((a, b) => b.length - a.length).find(k => s.includes(k));
-  const num = s.match(/\d[\d.,\s]*/);
-  if (!sym || !num) return null;
-  let n = num[0].replace(/\s/g, '');
-  // dernière séparation à 2 chiffres = décimales, le reste = milliers
+  const s = text.replace(/\s+/g, ' ').trim();
+  const code = s.match(/\b(EUR|GBP|USD|JPY|CHF|CAD|AUD|MXN)\b/)?.[1];
+  const sym = Object.keys(SYMBOLS).find(k => s.includes(k));
+  const nums = s.match(/\d[\d.,]*/g);
+  if (!nums || !(code || sym)) return null;
+  const n = nums[nums.length - 1];
   const m = n.match(/^(.*)[.,](\d{2})$/);
   const units = (m ? m[1] : n).replace(/[.,]/g, '');
   const cents = Number(units) * 100 + (m ? Number(m[2]) : 0);
-  return Number.isFinite(cents) ? { cents, currency: SYMBOLS[sym] } : null;
+  return Number.isFinite(cents) ? { cents, currency: code ?? SYMBOLS[sym] } : null;
 }
 
 const listingId = a => a?.getAttribute('href')?.match(/\/sell\/item\/(\d+)/)?.[1] ?? null;
@@ -1172,11 +1177,12 @@ export function readCart(doc) {
   return [...doc.querySelectorAll(SEL.cartBlock)].map(block => {
     const seller = block.querySelector(SEL.cartSellerLink)?.getAttribute('href')?.match(/\/seller\/([^/?#]+)/)?.[1] ?? '';
     const records = [...block.querySelectorAll(SEL.cartItemRow)].map(row => {
-      const link = row.querySelector(SEL.cartItemLink);
+      const link = [...row.querySelectorAll(SEL.cartItemLink)].find(a => a.textContent.trim()) ?? row.querySelector(SEL.cartItemLink);
       const price = parseMoney(row.querySelector(SEL.cartItemPrice)?.textContent);
       return { listingId: listingId(link), title: link?.textContent.trim() ?? '', priceCents: price?.cents ?? 0, currency: price?.currency };
     }).filter(r => r.listingId);
-    const ship = parseMoney(block.querySelector(SEL.cartShipping)?.textContent);
+    const shipSel = block.querySelector(SEL.cartShipping);
+    const ship = parseMoney(shipSel?.selectedOptions?.[0]?.textContent ?? shipSel?.querySelector('option[selected]')?.textContent);
     const free = parseMoney(block.querySelector(SEL.cartFreeShipping)?.textContent);
     return {
       seller: decodeURIComponent(seller),
@@ -1189,19 +1195,27 @@ export function readCart(doc) {
   }).filter(b => b.seller);
 }
 
+// Le pseudo n'est pas dans le DOM de l'en-tête mais dans le dataLayer (script inline).
 export function readMe(doc) {
-  const el = doc.querySelector(SEL.meUsername);
-  return el?.dataset.username ?? el?.getAttribute('href')?.match(/^\/user\/([^/?#]+)/)?.[1] ?? null;
+  for (const s of doc.querySelectorAll('script:not([src])')) {
+    const m = s.textContent.match(/"username"\s*:\s*"([^"]+)"/);
+    if (m) return m[1];
+  }
+  return null;
 }
 
+const count = el => (el ? Number(el.textContent.replace(/[^\d]/g, '')) || 0 : 0);
+
 export function readProfile(doc) {
-  const since = doc.querySelector(SEL.profileSince)?.getAttribute('datetime')?.slice(0, 10) ?? null;
-  const count = doc.querySelector(SEL.profileRatingCount)?.textContent.replace(/[^\d]/g, '');
-  const pct = doc.querySelector(SEL.profileRating)?.textContent.match(/(\d{1,3}(?:[.,]\d+)?)\s*%/)?.[1];
+  // ponytail: « Joined on <date> » n'existe qu'en anglais ; dans une autre langue, since = null
+  // et l'organisateur est refusé (message). Chercher un attribut daté si Discogs en ajoute un.
+  const joined = [...doc.querySelectorAll('li')].map(li => li.textContent.trim()).find(t => /^Joined on /.test(t));
+  const ts = joined ? Date.parse(joined.replace(/^Joined on /, '') + ' UTC') : NaN;
+  const pct = [...doc.querySelectorAll('strong')].map(e => e.textContent.trim()).find(t => /^\d{1,3}(?:\.\d+)?%$/.test(t));
   return {
-    since,
-    ratingCount: count ? Number(count) : null,
-    rating: pct ? Number(pct.replace(',', '.')) : null,
+    since: Number.isNaN(ts) ? null : new Date(ts).toISOString().slice(0, 10),
+    ratingCount: count(doc.querySelector(SEL.profileSellerFeedback)) + count(doc.querySelector(SEL.profileBuyerFeedback)),
+    rating: pct ? Number(pct.replace('%', '')) : null,
   };
 }
 ```
@@ -1209,7 +1223,7 @@ export function readProfile(doc) {
 - [ ] **Step 8: Relancer la page de test**
 
 Run: recharger l'extension, rouvrir `chrome-extension://<id>/test/discogs-dom.html`.
-Expected: titre `PASS`, toutes les lignes `PASS`. Corriger `SEL` jusqu'à ce que ce soit le cas.
+Expected: titre `PASS`, 17 lignes `PASS`.
 
 - [ ] **Step 9: `extension/ui.css`** (panneau injecté, design utilitaire)
 
