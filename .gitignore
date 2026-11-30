@@ -6,3 +6,6 @@ supabase/.temp/
 data/
 extension/shared/
 web/shared/
+*.zip
+.env.test
+.env.beta
