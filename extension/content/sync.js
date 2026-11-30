@@ -1,4 +1,4 @@
-import { api, rpc } from '../lib/api.js';
+import { api, rpc, getProfile } from '../lib/api.js';
 import { readMe, readProfile } from '../lib/discogs-dom.js';
 
 const DAY = 86400000;
@@ -7,19 +7,17 @@ const DAY = 86400000;
 async function syncProfile() {
   const { data: { session } } = await api().auth.getSession();
   if (!session) return;
-  const { syncedAt = 0 } = await chrome.storage.local.get('syncedAt');
-  if (Date.now() - syncedAt < DAY) return;
-  const username = readMe(document);
-  if (!username) return;
-  // Ancienneté et avis ne sont que sur la page profil : on la lit, quelle que soit la page courante.
-  const html = await (await fetch(`/user/${encodeURIComponent(username)}`, { credentials: 'include' })).text();
-  const since = readProfile(new DOMParser().parseFromString(html, 'text/html'));
-  await rpc('upsert_profile', { p: {
-    discogs_username: username,
-    ...(since.since ? { discogs_since: since.since } : {}),
-    ...(since.rating != null ? { rating: since.rating, rating_count: since.ratingCount } : {}),
-  } });
-  await chrome.storage.local.set({ syncedAt: Date.now() });
+  const me = readMe(document);
+  if (!me) return;
+  const { lastProfileSync = 0 } = await chrome.storage.local.get('lastProfileSync');
+  const profile = await getProfile();
+  if (profile?.discogs_username === me && Date.now() - lastProfileSync < DAY) return;
+  const html = await (await fetch(`/user/${encodeURIComponent(me)}`, { credentials: 'include' })).text();
+  const p = readProfile(new DOMParser().parseFromString(html, 'text/html'));
+  // ponytail: valeurs déclarées par l'extension, falsifiables par un utilisateur technique ;
+  // le participant les vérifie sur le profil Discogs une fois le pseudo révélé. OAuth Discogs si accord écrit.
+  await rpc('upsert_profile', { p: { discogs_username: me, discogs_since: p.since, rating: p.rating, rating_count: p.ratingCount } });
+  await chrome.storage.local.set({ lastProfileSync: Date.now() });
 }
 
 export async function start() {

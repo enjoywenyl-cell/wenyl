@@ -2,14 +2,14 @@
 <html><head><meta charset="utf-8">
 <link rel="stylesheet" href="../ui.css">
 <style>
-body{margin:0;width:340px;font:14px/1.45 Inter,system-ui,sans-serif;color:#101318;background:#fff}
-main{padding:12px;display:flex;flex-direction:column;gap:12px}
-section{display:flex;flex-direction:column;gap:8px}
-h2{font-size:14px;margin:0}
-.pm{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center}
-.pm input[type=text]{grid-column:2 / 4}
-footer{font-size:11px;color:#8A919B;padding:8px 12px;border-top:1px solid #DCDFE5}
-[hidden]{display:none!important}
+  body{margin:0;width:340px;font:14px/1.45 Inter,system-ui,sans-serif;color:#101318;background:#fff}
+  main{padding:12px;display:flex;flex-direction:column;gap:12px}
+  section{display:flex;flex-direction:column;gap:8px}
+  h2{font-size:14px;margin:0}
+  .pm{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center}
+  .pm input[type=text]{grid-column:2 / 4}
+  footer{font-size:11px;color:#8A919B;padding:8px 12px;border-top:1px solid #DCDFE5}
+  [hidden]{display:none!important}
 </style>
 </head><body class="wy">
 <main>
@@ -21,23 +21,27 @@ footer{font-size:11px;color:#8A919B;padding:8px 12px;border-top:1px solid #DCDFE
     <button class="wy-btn" id="verify" hidden data-i18n="verify"></button>
     <p class="wy-muted" id="authMsg"></p>
   </section>
-  <section id="profile" hidden>
+
+  <section id="where" hidden>
     <h2 data-i18n="whereTitle"></h2>
     <button class="wy-btn sec" id="geo" data-i18n="useMyLocation"></button>
     <div class="wy-row">
       <label style="width:110px"><span data-i18n="country"></span>
         <select id="country"><option>FR</option><option>DE</option><option>ES</option><option>GB</option></select></label>
-      <label style="flex:1"><span data-i18n="postcode"></span><input id="postcode"></label>
+      <label style="flex:1"><span data-i18n="postcode"></span><input type="text" id="postcode"></label>
     </div>
     <label><span><span data-i18n="radius"></span> <b id="radiusOut"></b></span>
       <input type="range" id="radius" min="1" max="50" value="10"></label>
     <p class="wy-muted" id="whereSum"></p>
     <p class="wy-muted" data-i18n="locationPrivacy"></p>
-    <label><span data-i18n="phone"></span><input id="phone" autocomplete="tel"></label>
+  </section>
+
+  <section id="pay" hidden>
+    <label><span data-i18n="phone"></span><input type="text" id="phone" autocomplete="tel"></label>
     <h2 data-i18n="paymentMethods"></h2>
-    <div class="pm" id="pm-wero"><span>Wero</span><label><input type="radio" name="pref" value="wero"><span data-i18n="preferred"></span></label><input type="checkbox" id="on-wero"><input type="text" id="h-wero"></div>
-    <div class="pm" id="pm-revolut"><span>Revolut</span><label><input type="radio" name="pref" value="revolut"><span data-i18n="preferred"></span></label><input type="checkbox" id="on-revolut"><input type="text" id="h-revolut"></div>
-    <div class="pm" id="pm-paypal"><span>PayPal</span><label><input type="radio" name="pref" value="paypal"><span data-i18n="preferred"></span></label><input type="checkbox" id="on-paypal"><input type="text" id="h-paypal"></div>
+    <div class="pm"><input type="checkbox" id="pm-wero"><span>Wero</span><label><input type="radio" name="pref" value="wero"></label><input type="text" id="h-wero"></div>
+    <div class="pm"><input type="checkbox" id="pm-revolut"><span>Revolut</span><label><input type="radio" name="pref" value="revolut"></label><input type="text" id="h-revolut"></div>
+    <div class="pm"><input type="checkbox" id="pm-paypal"><span>PayPal</span><label><input type="radio" name="pref" value="paypal"></label><input type="text" id="h-paypal"></div>
     <button class="wy-btn" id="save" data-i18n="save"></button>
     <button class="wy-btn sec" id="signout" data-i18n="signOut"></button>
   </section>
