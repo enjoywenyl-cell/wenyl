@@ -17,8 +17,10 @@ select upsert_profile('{"discogs_username":"member_test","discogs_since":"2020-0
 
 -- 1. un membre ne lit aucune table directement
 do $$ begin
-  if (select count(*) from open_orders) <> 0 then raise exception 'FAIL: lecture directe de open_orders'; end if;
   if (select count(*) from profiles) <> 1 then raise exception 'FAIL: un membre voit d''autres profils'; end if;
+  perform count(*) from open_orders;
+  raise exception 'FAIL: lecture directe de open_orders';
+exception when insufficient_privilege then null;
 end $$;
 
 -- 2. avant demande : pas de pseudo ni de téléphone de l'organisateur
@@ -46,7 +48,9 @@ end $$;
 
 -- b. la table des codes de remise est illisible en direct
 do $$ begin
-  if (select count(*) from handover_codes) <> 0 then raise exception 'FAIL: lecture directe de handover_codes'; end if;
+  perform count(*) from handover_codes;
+  raise exception 'FAIL: lecture directe de handover_codes';
+exception when insufficient_privilege then null;
 end $$;
 
 -- 5. l'organisateur accepte ; aucun code de remise dans ce qu'il reçoit
