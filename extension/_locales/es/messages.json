@@ -52,13 +52,15 @@
   "obNext": {"message": "Siguiente"},
   "obSkip": {"message": "Saltar"},
   "obStart": {"message": "Empezar"},
-  "obWhyTitle": {"message": "El envío, compartido."},
+  "obWhyTitle": {"message": "Creado por un digger, para diggers."},
   "obWhy1": {"message": "1 paquete · 4 coleccionistas · ¼ del envío cada uno"},
   "obWhy2": {"message": "Conoce a diggers cerca de ti"},
-  "obWhy3": {"message": "Un paquete en vez de cuatro: menos trayectos"},
+  "obWhy3": {"message": "Un paquete en vez de cuatro: menos trayectos, menos embalaje"},
   "obHowTitle": {"message": "Cómo funciona"},
   "obStep1": {"message": "Un coleccionista cerca de ti abre un pedido con un vendedor"},
   "obStep2": {"message": "Añades discos de ese vendedor"},
   "obStep3": {"message": "Él pide · tú pagas tus discos + tu parte del envío"},
-  "obStep4": {"message": "Recoges tus discos con tu código de entrega"}
+  "obStep4": {"message": "Recoges tus discos con tu código de entrega"},
+  "obStory": {"message": "Estaba harto de que el envío me costara hasta la mitad de mis pedidos en Discogs."},
+  "obMission": {"message": "Nuestra misión: que ese dinero acabe en discos."}
 }

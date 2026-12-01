@@ -52,13 +52,15 @@
   "obNext": {"message": "Next"},
   "obSkip": {"message": "Skip"},
   "obStart": {"message": "Get started"},
-  "obWhyTitle": {"message": "Shipping, shared."},
+  "obWhyTitle": {"message": "Made by a digger, for diggers."},
   "obWhy1": {"message": "1 parcel · 4 collectors · ¼ of the shipping each"},
   "obWhy2": {"message": "Meet diggers near you"},
-  "obWhy3": {"message": "One parcel instead of four: fewer trips"},
+  "obWhy3": {"message": "One parcel instead of four: fewer trips, less packaging"},
   "obHowTitle": {"message": "How it works"},
   "obStep1": {"message": "A collector near you opens an order with a seller"},
   "obStep2": {"message": "You add records from that seller"},
   "obStep3": {"message": "They order · you pay your records + your share of shipping"},
-  "obStep4": {"message": "You pick up with your handover code"}
+  "obStep4": {"message": "You pick up with your handover code"},
+  "obStory": {"message": "I was tired of shipping eating up to half of my Discogs orders."},
+  "obMission": {"message": "Our mission: put that money back into records."}
 }

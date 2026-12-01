@@ -52,13 +52,15 @@
   "obNext": {"message": "Suivant"},
   "obSkip": {"message": "Passer"},
   "obStart": {"message": "C'est parti"},
-  "obWhyTitle": {"message": "Le port, partagé."},
+  "obWhyTitle": {"message": "Créé par un digger, pour les diggers."},
   "obWhy1": {"message": "1 colis · 4 collectionneurs · ¼ du port chacun"},
   "obWhy2": {"message": "Rencontrez des diggers près de chez vous"},
-  "obWhy3": {"message": "Un colis au lieu de quatre : moins de trajets"},
+  "obWhy3": {"message": "Un colis au lieu de quatre : moins de trajets, moins d'emballages"},
   "obHowTitle": {"message": "Comment ça marche"},
   "obStep1": {"message": "Un collectionneur près de chez vous ouvre une commande chez un vendeur"},
   "obStep2": {"message": "Vous ajoutez des disques de ce vendeur"},
   "obStep3": {"message": "Il commande · vous payez vos disques + votre part du port"},
-  "obStep4": {"message": "Vous récupérez vos disques avec votre code de remise"}
+  "obStep4": {"message": "Vous récupérez vos disques avec votre code de remise"},
+  "obStory": {"message": "J'en avais marre que le port me coûte jusqu'à la moitié de mes commandes Discogs."},
+  "obMission": {"message": "Notre mission : que cet argent finisse en disques."}
 }

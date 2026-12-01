@@ -52,13 +52,15 @@
   "obNext": {"message": "Weiter"},
   "obSkip": {"message": "Überspringen"},
   "obStart": {"message": "Los geht's"},
-  "obWhyTitle": {"message": "Versand, geteilt."},
+  "obWhyTitle": {"message": "Von einem Digger, für Digger."},
   "obWhy1": {"message": "1 Paket · 4 Sammler · je ¼ der Versandkosten"},
   "obWhy2": {"message": "Triff Digger in deiner Nähe"},
-  "obWhy3": {"message": "Ein Paket statt vier: weniger Fahrten"},
+  "obWhy3": {"message": "Ein Paket statt vier: weniger Fahrten, weniger Verpackung"},
   "obHowTitle": {"message": "So funktioniert's"},
   "obStep1": {"message": "Ein Sammler in deiner Nähe eröffnet eine Bestellung bei einem Verkäufer"},
   "obStep2": {"message": "Du fügst Platten dieses Verkäufers hinzu"},
   "obStep3": {"message": "Er bestellt · du zahlst deine Platten + deinen Versandanteil"},
-  "obStep4": {"message": "Du holst deine Platten mit deinem Übergabecode ab"}
+  "obStep4": {"message": "Du holst deine Platten mit deinem Übergabecode ab"},
+  "obStory": {"message": "Ich hatte es satt, dass der Versand bis zur Hälfte meiner Discogs-Bestellungen kostet."},
+  "obMission": {"message": "Unsere Mission: dieses Geld zurück in Platten stecken."}
 }
