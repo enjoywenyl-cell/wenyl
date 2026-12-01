@@ -16,7 +16,7 @@
   "alertsWithin": {"message": "Alertas a menos de $KM$ km de $PC$", "placeholders": {"km": {"content": "$1"}, "pc": {"content": "$2"}}},
   "locationPrivacy": {"message": "Redondeado a 1 km · nunca visible"},
   "phone": {"message": "Teléfono"},
-  "paymentMethods": {"message": "Métodos de pago"},
+  "paymentMethods": {"message": "Cómo te pagan los miembros"},
   "save": {"message": "Guardar"},
   "saved": {"message": "Guardado"},
   "freeFrom": {"message": "Envío gratis desde $AMOUNT$", "placeholders": {"amount": {"content": "$1"}}},
@@ -63,5 +63,18 @@
   "obStep4": {"message": "Recoges tus discos con tu código de entrega"},
   "obStory": {"message": "Estaba harto de que el envío me costara hasta la mitad de mis pedidos en Discogs."},
   "obMission": {"message": "Nuestra misión: que ese dinero acabe en discos."},
-  "codeInvalid": {"message": "Código incorrecto o caducado · usa el último email o reenvía"}
+  "codeInvalid": {"message": "Código incorrecto o caducado · usa el último email o reenvía"},
+  "p2pNote": {"message": "Pago directo entre miembros · Wenyl nunca toca el dinero"},
+  "preferred": {"message": "Preferido"},
+  "ph_wero": {"message": "Teléfono o email"},
+  "ph_revolut": {"message": "@revtag"},
+  "ph_paypal": {"message": "Email o paypal.me/…"},
+  "doneTitle": {"message": "Listo ✓"},
+  "doneHint": {"message": "Abre tu carrito de Discogs: Wenyl muestra allí los pedidos abiertos cerca de ti"},
+  "openCart": {"message": "Abrir mi carrito de Discogs"},
+  "edit": {"message": "Editar"},
+  "geoOk": {"message": "Ubicación encontrada ✓"},
+  "geoDenied": {"message": "Ubicación rechazada · introduce tu código postal"},
+  "geoOff": {"message": "Ubicación desactivada para Chrome (Ajustes del Sistema › Privacidad › Localización) · introduce tu código postal"},
+  "geoTimeout": {"message": "Ubicación demasiado lenta · introduce tu código postal"}
 }

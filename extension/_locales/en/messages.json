@@ -16,7 +16,7 @@
   "alertsWithin": {"message": "Alerts within $KM$ km of $PC$", "placeholders": {"km": {"content": "$1"}, "pc": {"content": "$2"}}},
   "locationPrivacy": {"message": "Rounded to 1 km · never shown"},
   "phone": {"message": "Phone"},
-  "paymentMethods": {"message": "Payment methods"},
+  "paymentMethods": {"message": "How members pay you"},
   "save": {"message": "Save"},
   "saved": {"message": "Saved"},
   "freeFrom": {"message": "Free shipping from $AMOUNT$", "placeholders": {"amount": {"content": "$1"}}},
@@ -63,5 +63,18 @@
   "obStep4": {"message": "You pick up with your handover code"},
   "obStory": {"message": "I was tired of shipping eating up to half of my Discogs orders."},
   "obMission": {"message": "Our mission: put that money back into records."},
-  "codeInvalid": {"message": "Wrong or expired code · use the latest email or resend"}
+  "codeInvalid": {"message": "Wrong or expired code · use the latest email or resend"},
+  "p2pNote": {"message": "Paid directly between members · Wenyl never touches the money"},
+  "preferred": {"message": "Preferred"},
+  "ph_wero": {"message": "Phone or email"},
+  "ph_revolut": {"message": "@revtag"},
+  "ph_paypal": {"message": "Email or paypal.me/…"},
+  "doneTitle": {"message": "All set ✓"},
+  "doneHint": {"message": "Open your Discogs cart: Wenyl shows open orders near you"},
+  "openCart": {"message": "Open my Discogs cart"},
+  "edit": {"message": "Edit"},
+  "geoOk": {"message": "Location found ✓"},
+  "geoDenied": {"message": "Location refused · enter your postcode"},
+  "geoOff": {"message": "Location off for Chrome (System Settings › Privacy › Location) · enter your postcode"},
+  "geoTimeout": {"message": "Location too slow · enter your postcode"}
 }

@@ -16,8 +16,14 @@
   .wy input[type=email],.wy select{font:inherit;border:1px solid #C4C9D2;border-radius:8px;padding:8px 10px;width:100%;background:#fff}
   .wy input:focus,.wy select:focus{outline:2px solid #1660D8;outline-offset:-1px}
   #code{font-size:22px;letter-spacing:.35em;text-align:center}
-  .pm{display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:center}
-  .pm input[type=text]{grid-column:2 / 4}
+  .pm{display:grid;grid-template-columns:72px 1fr auto;gap:8px;align-items:center}
+  .pm b{font-size:13.5px}
+  .star{cursor:pointer;display:flex}
+  .star input{position:absolute;opacity:0;pointer-events:none}
+  .star span{font-size:12px;font-weight:600;padding:5px 8px;border-radius:999px;border:1px solid #DCDFE5;color:#8A919B;white-space:nowrap}
+  .star input:checked+span{background:#EAF1FD;border-color:#1660D8;color:#1660D8}
+  .star input:focus-visible+span{outline:2px solid #1660D8}
+  .p2p{margin:0;font-size:12.5px;color:#0D7A4E;background:#E7F5EE;border-radius:8px;padding:8px 10px}
   footer{font-size:11px;color:#8A919B;padding:4px 16px 12px}
   .ob h1{font-size:22px;line-height:1.2;margin:4px 0 0;letter-spacing:-.02em}
   .langs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -30,6 +36,7 @@
   .dots i{width:6px;height:6px;border-radius:50%;background:#C4C9D2}
   .dots i.on{background:#1660D8;width:18px;border-radius:3px}
   .skip{appearance:none;border:0;background:none;color:#5D6570;font:inherit;font-size:12.5px;cursor:pointer;align-self:center}
+  section p{margin:0}
   p:empty{display:none}
   .story{margin:0;color:#5D6570}
   .mission{margin:0 0 4px;font-weight:600;border-left:3px solid #1660D8;padding-left:10px}
@@ -80,6 +87,15 @@
     <p class="wy-muted" id="authMsg"></p>
   </section>
 
+  <section id="done" hidden>
+    <h2 data-i18n="doneTitle"></h2>
+    <p class="wy-muted" id="doneSum"></p>
+    <p class="wy-muted" data-i18n="doneHint"></p>
+    <button type="button" class="wy-btn" id="openCart" data-i18n="openCart"></button>
+    <button type="button" class="wy-btn sec" id="edit" data-i18n="edit"></button>
+    <button type="button" class="skip" id="signout2" data-i18n="signOut"></button>
+  </section>
+
   <section id="where" hidden>
     <h2 data-i18n="whereTitle"></h2>
     <button class="wy-btn sec" id="geo" data-i18n="useMyLocation"></button>
@@ -90,6 +106,7 @@
     </div>
     <label><span><span data-i18n="radius"></span> <b id="radiusOut"></b></span>
       <input type="range" id="radius" min="1" max="50" value="10"></label>
+    <p class="wy-muted" id="geoMsg"></p>
     <p class="wy-muted" id="whereSum"></p>
     <p class="wy-muted" data-i18n="locationPrivacy"></p>
   </section>
@@ -97,9 +114,10 @@
   <section id="pay" hidden>
     <label><span data-i18n="phone"></span><input type="text" id="phone" autocomplete="tel"></label>
     <h2 data-i18n="paymentMethods"></h2>
-    <div class="pm"><input type="checkbox" id="pm-wero"><span>Wero</span><label><input type="radio" name="pref" value="wero"></label><input type="text" id="h-wero"></div>
-    <div class="pm"><input type="checkbox" id="pm-revolut"><span>Revolut</span><label><input type="radio" name="pref" value="revolut"></label><input type="text" id="h-revolut"></div>
-    <div class="pm"><input type="checkbox" id="pm-paypal"><span>PayPal</span><label><input type="radio" name="pref" value="paypal"></label><input type="text" id="h-paypal"></div>
+    <p class="p2p" data-i18n="p2pNote"></p>
+    <div class="pm"><b>Wero</b><input type="text" id="h-wero" data-ph="ph_wero"><label class="star"><input type="radio" name="pref" value="wero"><span data-i18n="preferred"></span></label></div>
+    <div class="pm"><b>Revolut</b><input type="text" id="h-revolut" data-ph="ph_revolut"><label class="star"><input type="radio" name="pref" value="revolut"><span data-i18n="preferred"></span></label></div>
+    <div class="pm"><b>PayPal</b><input type="text" id="h-paypal" data-ph="ph_paypal"><label class="star"><input type="radio" name="pref" value="paypal"><span data-i18n="preferred"></span></label></div>
     <button class="wy-btn" id="save" data-i18n="save"></button>
     <button class="wy-btn sec" id="signout" data-i18n="signOut"></button>
   </section>

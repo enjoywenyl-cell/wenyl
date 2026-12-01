@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
 const en = JSON.parse(read('../_locales/en/messages.json'));
 const keys = [
-  ...read('../popup/popup.html').matchAll(/data-i18n="([^"]+)"/g),
+  ...read('../popup/popup.html').matchAll(/data-(?:i18n|ph)="([^"]+)"/g),
   ...read('../popup/popup.js').matchAll(/\bt\('([^']+)'/g),
 ].map(m => m[1]);
 

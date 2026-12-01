@@ -3,6 +3,7 @@ import { t, uiLang } from '../lib/format.js';
 
 const $ = id => document.getElementById(id);
 document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+document.querySelectorAll('[data-ph]').forEach(el => { el.placeholder = t(el.dataset.ph); });
 const METHODS = ['wero', 'revolut', 'paypal'];
 let point = null; // { lat, lng } arrondi au km
 
@@ -31,6 +32,7 @@ $('obSkip').onclick = finishOnboarding;
 async function show() {
   const { data: { session } } = await api().auth.getSession();
   $('signin').hidden = !!session;
+  $('done').hidden = true;
   $('where').hidden = $('pay').hidden = !session;
   if (!session) {
     // Code valable 1 h côté Supabase.
@@ -45,12 +47,23 @@ async function show() {
   $('phone').value = p.phone ?? '';
   for (const m of METHODS) {
     const pm = (p.payment_methods ?? []).find(x => x.type === m);
-    $('pm-' + m).checked = !!pm;
     $('h-' + m).value = pm?.handle ?? '';
     if (pm?.preferred) document.querySelector(`input[name=pref][value=${m}]`).checked = true;
   }
   summary();
+  // Profil complet : écran « prêt » plutôt que le formulaire.
+  if (p.location && !editing) done();
 }
+
+let editing = false;
+function done() {
+  $('where').hidden = $('pay').hidden = true;
+  $('done').hidden = false;
+  $('doneSum').textContent = t('alertsWithin', $('radius').value, $('postcode').value || '📍');
+}
+$('openCart').onclick = () => chrome.tabs.create({ url: 'https://www.discogs.com/sell/cart/' });
+$('edit').onclick = () => { editing = true; $('done').hidden = true; $('where').hidden = $('pay').hidden = false; };
+$('signout2').onclick = () => $('signout').click();
 
 function summary() {
   $('radiusOut').textContent = $('radius').value + ' km';
@@ -91,10 +104,19 @@ $('signout').onclick = async () => { await api().auth.signOut(); show(); };
 
 $('radius').oninput = summary;
 $('postcode').oninput = () => { point = null; summary(); };
-$('geo').onclick = () => navigator.geolocation.getCurrentPosition(
-  pos => { point = { lat: +pos.coords.latitude.toFixed(2), lng: +pos.coords.longitude.toFixed(2) }; $('postcode').placeholder = '✓'; },
-  err => { $('whereSum').textContent = t('genericError'); console.warn('[wenyl] geo', err.message); },
-);
+// Erreur 1 : refusé ; 2 : localisation coupée (souvent macOS → Chrome) ; 3 : délai dépassé. Repli : code postal.
+$('geo').onclick = () => {
+  $('geoMsg').textContent = '…';
+  navigator.geolocation.getCurrentPosition(
+    pos => { point = { lat: +pos.coords.latitude.toFixed(2), lng: +pos.coords.longitude.toFixed(2) }; $('geoMsg').textContent = t('geoOk'); },
+    err => {
+      $('geoMsg').textContent = t(err.code === 1 ? 'geoDenied' : err.code === 2 ? 'geoOff' : 'geoTimeout');
+      $('postcode').focus();
+      console.warn('[wenyl] geo', err.code, err.message);
+    },
+    { timeout: 10000, maximumAge: 600000 },
+  );
+};
 
 $('save').onclick = async () => { try {
   let where = point;
@@ -103,15 +125,17 @@ $('save').onclick = async () => { try {
     if (!row) { $('whereSum').textContent = t('postcodeUnknown'); return; }
     where = { lat: +row.lat.toFixed(2), lng: +row.lng.toFixed(2) };
   }
-  const pref = document.querySelector('input[name=pref]:checked')?.value;
-  const payment_methods = METHODS.filter(m => $('pm-' + m).checked && $('h-' + m).value.trim())
+  // Préféré par défaut : le premier moyen renseigné.
+  const pref = document.querySelector('input[name=pref]:checked')?.value ?? METHODS.find(m => $('h-' + m).value.trim());
+  const payment_methods = METHODS.filter(m => $('h-' + m).value.trim())
     .map(m => ({ type: m, handle: $('h-' + m).value.trim(), preferred: m === pref }));
   await rpc('upsert_profile', { p: {
     country: $('country').value, postcode: $('postcode').value.replace(/\s/g, '').toUpperCase(),
     ...(where ?? {}), radius_km: +$('radius').value, phone: $('phone').value.trim() || null,
     payment_methods, lang: uiLang(),
   } });
-  $('save').textContent = t('saved');
+  editing = false;
+  done();
 } catch (e) { $('whereSum').textContent = t('saveFailed'); console.warn('[wenyl] save', e.message); } };
 
 if (onboarded) show();
