@@ -1,6 +1,13 @@
 const LOCALES = { en: 'en-GB', de: 'de-DE', es: 'es-ES', fr: 'fr-FR' };
 
+// Langue choisie dans l'accueil (chrome.storage) ; sinon celle du navigateur via chrome.i18n.
+const { lang: chosen } = await chrome.storage.local.get('lang');
+const dict = LOCALES[chosen]
+  ? await (await fetch(chrome.runtime.getURL(`_locales/${chosen}/messages.json`))).json()
+  : null;
+
 export function uiLang() {
+  if (dict) return chosen;
   const l = chrome.i18n.getUILanguage().slice(0, 2);
   return LOCALES[l] ? l : 'en';
 }
@@ -10,4 +17,13 @@ export function money(cents, currency, lang = uiLang()) {
     .format(cents / 100);
 }
 
-export const t = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String));
+// Même résultat que chrome.i18n.getMessage : $NOM$ → contenu du placeholder ($1…) → valeur.
+function fromDict(key, subs) {
+  const e = dict[key];
+  if (!e) return '';
+  let m = e.message;
+  for (const [name, { content }] of Object.entries(e.placeholders ?? {})) m = m.replaceAll(`$${name.toUpperCase()}$`, content);
+  return m.replace(/\$(\d)/g, (_, i) => subs[i - 1] ?? '');
+}
+
+export const t = (key, ...subs) => dict ? fromDict(key, subs.map(String)) : chrome.i18n.getMessage(key, subs.map(String));

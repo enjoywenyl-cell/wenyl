@@ -19,12 +19,54 @@
   .pm{display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:center}
   .pm input[type=text]{grid-column:2 / 4}
   footer{font-size:11px;color:#8A919B;padding:4px 16px 12px}
+  .ob h1{font-size:22px;line-height:1.2;margin:4px 0 0;letter-spacing:-.02em}
+  .langs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .langs button{appearance:none;font:600 14px inherit;padding:12px;border:1px solid #C4C9D2;border-radius:10px;background:#fff;cursor:pointer}
+  .langs button[aria-pressed=true]{border-color:#1660D8;background:#EAF1FD;color:#1660D8}
+  .ob ul,.ob ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+  .ob li{display:flex;gap:10px;align-items:flex-start}
+  .ob li b{flex:none;width:24px;height:24px;border-radius:50%;background:#EAF1FD;color:#1660D8;display:grid;place-items:center;font-size:13px}
+  .dots{display:flex;gap:6px;justify-content:center}
+  .dots i{width:6px;height:6px;border-radius:50%;background:#C4C9D2}
+  .dots i.on{background:#1660D8;width:18px;border-radius:3px}
+  .skip{appearance:none;border:0;background:none;color:#5D6570;font:inherit;font-size:12.5px;cursor:pointer;align-self:center}
+  p:empty{display:none}
   [hidden]{display:none!important}
 </style>
 </head><body>
 <div class="wy pop">
 <div class="top"><i></i><b>Wenyl</b></div>
 <main>
+  <section class="ob" data-step="0" hidden>
+    <h2 data-i18n="obLang"></h2>
+    <div class="langs">
+      <button type="button" data-lang="en">English</button><button type="button" data-lang="de">Deutsch</button>
+      <button type="button" data-lang="es">Español</button><button type="button" data-lang="fr">Français</button>
+    </div>
+  </section>
+  <section class="ob" data-step="1" hidden>
+    <h1 data-i18n="obWhyTitle"></h1>
+    <ul>
+      <li><b>€</b><span data-i18n="obWhy1"></span></li>
+      <li><b>♫</b><span data-i18n="obWhy2"></span></li>
+      <li><b>↺</b><span data-i18n="obWhy3"></span></li>
+    </ul>
+  </section>
+  <section class="ob" data-step="2" hidden>
+    <h2 data-i18n="obHowTitle"></h2>
+    <ol>
+      <li><b>1</b><span data-i18n="obStep1"></span></li>
+      <li><b>2</b><span data-i18n="obStep2"></span></li>
+      <li><b>3</b><span data-i18n="obStep3"></span></li>
+      <li><b>4</b><span data-i18n="obStep4"></span></li>
+    </ol>
+  </section>
+  <div id="obNav" hidden style="display:flex;flex-direction:column;gap:10px">
+    <button type="button" class="wy-btn" id="obNext" data-i18n="obNext"></button>
+    <div class="dots"><i></i><i></i><i></i></div>
+    <button type="button" class="skip" id="obSkip" data-i18n="obSkip"></button>
+  </div>
+
   <section id="signin">
     <h2 data-i18n="signIn"></h2>
     <label><span data-i18n="email"></span><input type="email" id="email" autocomplete="email"></label>

@@ -16,6 +16,6 @@
     }
   ],
   "web_accessible_resources": [
-    { "resources": ["lib/*.js", "content/*.js", "shared/*.js"], "matches": ["https://www.discogs.com/*"] }
+    { "resources": ["lib/*.js", "content/*.js", "shared/*.js", "_locales/*/messages.json"], "matches": ["https://www.discogs.com/*"] }
   ]
 }

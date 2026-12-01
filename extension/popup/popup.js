@@ -6,6 +6,28 @@ document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.d
 const METHODS = ['wero', 'revolut', 'paypal'];
 let point = null; // { lat, lng } arrondi au km
 
+// Accueil : langue → pourquoi → comment, une seule fois (chrome.storage).
+const obSteps = [...document.querySelectorAll('.ob')];
+const { lang: chosenLang, onboarded } = await chrome.storage.local.get(['lang', 'onboarded']);
+let step = chosenLang ? 1 : 0;
+document.querySelectorAll('[data-lang]').forEach(b => {
+  b.setAttribute('aria-pressed', String(b.dataset.lang === uiLang()));
+  b.onclick = async () => { await chrome.storage.local.set({ lang: b.dataset.lang }); location.reload(); };
+});
+function onboard() {
+  obSteps.forEach((el, i) => { el.hidden = i !== step; });
+  document.querySelectorAll('.dots i').forEach((d, i) => d.classList.toggle('on', i === step));
+  $('obNext').textContent = t(step === obSteps.length - 1 ? 'obStart' : 'obNext');
+}
+async function finishOnboarding() {
+  await chrome.storage.local.set({ onboarded: true, lang: uiLang() });
+  obSteps.forEach(el => { el.hidden = true; });
+  $('obNav').hidden = true;
+  show();
+}
+$('obNext').onclick = () => (step < obSteps.length - 1 ? (step++, onboard()) : finishOnboarding());
+$('obSkip').onclick = finishOnboarding;
+
 async function show() {
   const { data: { session } } = await api().auth.getSession();
   $('signin').hidden = !!session;
@@ -72,4 +94,5 @@ $('save').onclick = async () => { try {
   $('save').textContent = t('saved');
 } catch (e) { $('whereSum').textContent = t('saveFailed'); console.warn('[wenyl] save', e.message); } };
 
-show();
+if (onboarded) show();
+else { $('signin').hidden = true; $('obNav').hidden = false; onboard(); }
