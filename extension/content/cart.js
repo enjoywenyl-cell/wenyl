@@ -1,6 +1,6 @@
 import { readCart } from '../lib/discogs-dom.js';
 import { rpc, getProfile, api } from '../lib/api.js';
-import { money, t } from '../lib/format.js';
+import { money, t, uiLang } from '../lib/format.js';
 import { shares, freeShippingLeft, closeMembers, missingMembers } from '../shared/split.js';
 import { WEB_URL } from '../lib/config.js';
 
@@ -41,7 +41,7 @@ function formPanel(sc, profile) {
   const p = el(`<form class="wy" novalidate><div class="wy-h"><b>Wenyl</b><span>${esc(sc.seller)} · <span data-n>1</span>/3</span></div><div class="wy-b">
     <fieldset data-step="1" class="wy-step">
       <b>${t('placeTitle')}</b>
-      <input type="text" name="place" minlength="4" placeholder="${esc(t('placePh'))}">
+      <div class="wy-ac"><input type="text" name="place" minlength="4" autocomplete="off" placeholder="${esc(t('placePh'))}"><ul hidden></ul></div>
       <span class="wy-muted">${t('placeHint')}</span>
     </fieldset>
     <fieldset data-step="2" class="wy-step" hidden>
@@ -62,6 +62,7 @@ function formPanel(sc, profile) {
     </div>
     <span class="wy-muted">${t('closeFree')}</span></div></form>`);
   let step = 1;
+  suggest(p.querySelector('.wy-ac'), profile);
   const err = msg => { p.querySelector('[data-err]').textContent = msg; };
   const go = n => {
     step = n;
@@ -100,6 +101,56 @@ function formPanel(sc, profile) {
   };
   return p;
 }
+
+// Suggestions de lieu de remise : rues et stations proches (Photon, données OpenStreetMap, sans clé).
+// ponytail: service public à usage raisonnable ; héberger Photon ou passer à un service payant si le volume grandit.
+const PLACE_ICON = { railway: 'Ⓜ', public_transport: 'Ⓜ', highway: '⌖', place: '⌖' };
+function suggest(box, profile) {
+  const input = box.querySelector('input'), list = box.querySelector('ul');
+  let timer, items = [], active = -1;
+  const close = () => { list.hidden = true; active = -1; };
+  const pick = i => { input.value = items[i].label; close(); input.focus(); };
+  const render = () => {
+    list.innerHTML = items.map((it, i) => `<li data-i="${i}" class="${i === active ? 'on' : ''}">
+      <i>${PLACE_ICON[it.kind] ?? '⌖'}</i><span><b>${esc(it.name)}</b><small>${esc(it.where)}</small></span></li>`).join('');
+    list.hidden = !items.length;
+  };
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    const q = input.value.trim();
+    if (q.length < 3) { items = []; return close(); }
+    timer = setTimeout(async () => {
+      try {
+        const [lng, lat] = profileLngLat(profile);
+        const url = 'https://photon.komoot.io/api/?' + new URLSearchParams({ q, lat, lon: lng, limit: 10, lang: photonLang() })
+          + '&osm_tag=highway&osm_tag=railway&osm_tag=public_transport';
+        const { features = [] } = await (await fetch(url)).json();
+        const seen = new Set();
+        items = features.map(f => f.properties)
+          .filter(p => p.name && !['bus_stop', 'platform'].includes(p.osm_value))
+          .map(p => ({ name: p.name, kind: p.osm_key, where: [p.postcode, p.city ?? p.county].filter(Boolean).join(' ') }))
+          .map(it => ({ ...it, label: it.where ? `${it.name}, ${it.where}` : it.name }))
+          .filter(it => !seen.has(it.label) && seen.add(it.label))
+          .slice(0, 5);
+        active = -1;
+        render();
+      } catch (e) { console.warn('[wenyl] suggest', e.message); close(); }
+    }, 250);
+  });
+  input.addEventListener('keydown', e => {
+    if (list.hidden) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+      render();
+    } else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pick(active); }
+    else if (e.key === 'Escape') close();
+  });
+  list.addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); pick(+li.dataset.i); } });
+  input.addEventListener('blur', () => setTimeout(close, 100));
+}
+// Photon ne connaît que en, de, fr ; sinon noms locaux.
+const photonLang = () => (['en', 'de', 'fr'].includes(uiLang()) ? uiLang() : 'default');
 
 // La position du profil est stockée en geography ; on la relit en texte via PostgREST.
 function profileLngLat(profile) {
@@ -174,6 +225,10 @@ export async function start() {
   for (const sc of readCart(document)) {
     const mine = open.find(o => o.seller === sc.seller);
     const panel = mine ? await managePanel(sc, mine.code) : openPanel(sc, profile);
-    sc.block.after(panel);
+    const host = document.createElement('div');
+    const root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = `<link rel="stylesheet" href="${chrome.runtime.getURL('ui.css')}">`;
+    root.append(panel);
+    sc.block.after(host);
   }
 }

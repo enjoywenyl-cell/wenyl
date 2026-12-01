@@ -28,9 +28,6 @@
         "vendor/supabase.js",
         "content/boot.js"
       ],
-      "css": [
-        "ui.css"
-      ],
       "run_at": "document_idle"
     }
   ],
@@ -40,7 +37,8 @@
         "lib/*.js",
         "content/*.js",
         "shared/*.js",
-        "_locales/*/messages.json"
+        "_locales/*/messages.json",
+        "ui.css"
       ],
       "matches": [
         "https://www.discogs.com/*"
