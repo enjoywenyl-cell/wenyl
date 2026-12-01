@@ -2,20 +2,32 @@
 <html><head><meta charset="utf-8">
 <link rel="stylesheet" href="../ui.css">
 <style>
-  body{margin:0;width:340px;font:14px/1.45 Inter,system-ui,sans-serif;color:#101318;background:#fff}
-  main{padding:12px;display:flex;flex-direction:column;gap:12px}
-  section{display:flex;flex-direction:column;gap:8px}
-  h2{font-size:14px;margin:0}
-  .pm{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center}
+  /* .wy fait all:revert (prévu pour les panneaux injectés dans Discogs) : ne pas le mettre sur body. */
+  html,body{margin:0}
+  body{width:360px;font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#101318;background:#F6F7F9}
+  .pop{margin:0;border:0;border-radius:0;background:#F6F7F9}
+  .top{display:flex;align-items:center;gap:8px;padding:14px 16px;background:#101318;color:#fff}
+  .top b{font-size:17px;letter-spacing:-.01em}
+  .top i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#fff 0 3px,#101318 3.5px 5px,#1660D8 5.5px);flex:none}
+  main{padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+  section{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid #DCDFE5;border-radius:10px;padding:14px}
+  h2{font-size:15px;margin:0}
+  .wy-btn{width:100%;padding:11px 14px;font-size:14px}
+  .wy input[type=email],.wy select{font:inherit;border:1px solid #C4C9D2;border-radius:8px;padding:8px 10px;width:100%;background:#fff}
+  .wy input:focus,.wy select:focus{outline:2px solid #1660D8;outline-offset:-1px}
+  #code{font-size:22px;letter-spacing:.35em;text-align:center}
+  .pm{display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:center}
   .pm input[type=text]{grid-column:2 / 4}
-  footer{font-size:11px;color:#8A919B;padding:8px 12px;border-top:1px solid #DCDFE5}
+  footer{font-size:11px;color:#8A919B;padding:4px 16px 12px}
   [hidden]{display:none!important}
 </style>
-</head><body class="wy">
+</head><body>
+<div class="wy pop">
+<div class="top"><i></i><b>Wenyl</b></div>
 <main>
   <section id="signin">
     <h2 data-i18n="signIn"></h2>
-    <label><span data-i18n="email"></span><input type="text" id="email" autocomplete="email"></label>
+    <label><span data-i18n="email"></span><input type="email" id="email" autocomplete="email"></label>
     <button class="wy-btn" id="send" data-i18n="sendCode"></button>
     <label hidden id="codeRow"><span data-i18n="code"></span><input type="text" id="code" inputmode="numeric" maxlength="6"></label>
     <button class="wy-btn" id="verify" hidden data-i18n="verify"></button>
@@ -47,6 +59,7 @@
   </section>
 </main>
 <footer data-i18n="notAffiliated"></footer>
+</div>
 <script src="../vendor/supabase.js"></script>
 <script type="module" src="popup.js"></script>
 </body></html>
