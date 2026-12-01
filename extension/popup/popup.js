@@ -32,7 +32,12 @@ async function show() {
   const { data: { session } } = await api().auth.getSession();
   $('signin').hidden = !!session;
   $('where').hidden = $('pay').hidden = !session;
-  if (!session) return;
+  if (!session) {
+    // Code valable 1 h côté Supabase.
+    const { pendingEmail, pendingAt } = await chrome.storage.local.get(['pendingEmail', 'pendingAt']);
+    if (pendingEmail && Date.now() - pendingAt < 3600e3) { $('email').value = pendingEmail; askCode(); }
+    return;
+  }
   const p = (await getProfile()) ?? {};
   $('country').value = p.country ?? 'FR';
   $('postcode').value = p.postcode ?? '';
@@ -60,13 +65,23 @@ function authError(error) {
 $('send').onclick = async () => {
   const { error } = await api().auth.signInWithOtp({ email: $('email').value.trim(), options: { shouldCreateUser: true } });
   authError(error);
-  if (!error) { $('codeRow').hidden = false; $('verify').hidden = false; }
+  if (!error) {
+    // La fenêtre se ferme quand on va lire l'email : on garde l'adresse pour rouvrir sur le code.
+    await chrome.storage.local.set({ pendingEmail: $('email').value.trim(), pendingAt: Date.now() });
+    askCode();
+  }
 };
+function askCode() {
+  $('codeRow').hidden = false; $('verify').hidden = false;
+  $('send').classList.add('sec');
+  $('code').focus();
+}
 $('verify').onclick = async () => {
   const { error } = await api().auth.verifyOtp({ email: $('email').value.trim(), token: $('code').value.trim(), type: 'email' });
   authError(error);
-  if (!error) show();
+  if (!error) { await chrome.storage.local.remove(['pendingEmail', 'pendingAt']); show(); }
 };
+$('code').oninput = () => { if (/^\d{6}$/.test($('code').value.trim())) $('verify').click(); };
 $('signout').onclick = async () => { await api().auth.signOut(); show(); };
 
 $('radius').oninput = summary;
