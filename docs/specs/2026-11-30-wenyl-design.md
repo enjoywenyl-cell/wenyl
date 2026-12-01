@@ -68,7 +68,7 @@ On peut rejoindre depuis la page web sans installer l'extension. Dans ce cas, pa
 
 ### Protection du participant
 
-- Seuls peuvent organiser les comptes Discogs d'au moins 1 an, 10 évaluations et 98 %.
+- Seuls peuvent organiser les comptes Discogs d'au moins 1 an, 10 évaluations et 90 %.
 - Plafond de 60 € par participant, port compris, pour les 3 premières commandes d'un organisateur.
 - Chaque étape est horodatée sur la page de groupe (paiement reçu, numéro de commande, colis arrivé).
 - Si la remise en main propre bloque : envoi postal suivi aux frais du participant, le numéro de suivi vaut remise.
@@ -91,7 +91,7 @@ On peut rejoindre depuis la page web sans installer l'extension. Dans ce cas, pa
 | Délai de paiement après la clôture | 6 h |
 | Écart de taxes absorbé par l'organisateur | 2 € |
 | Plafond participant (3 premières commandes) | 60 € |
-| Seuils organisateur | 1 an, 10 évaluations, 98 % |
+| Seuils organisateur | 1 an, 10 évaluations, 90 % |
 | Délai de retrait | 30 jours |
 | Participation offerte | 1 par compte Discogs (la première) |
 | Prix du pass | 10 € pour 12 mois |

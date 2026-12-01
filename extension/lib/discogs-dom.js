@@ -10,6 +10,7 @@ export const SEL = {
   cartFreeShipping: '.order_free_shipping',
   profileSellerFeedback: 'a[href*="/sell/seller_feedback/"]',
   profileBuyerFeedback: 'a[href*="/sell/buyer_feedback/"]',
+  sellerForSale: 'li.menu-item.current .link_text', // « 91,163 For Sale » (relevé le 01/12/2026)
 };
 
 const SYMBOLS = { '€': 'EUR', '£': 'GBP', 'CA$': 'CAD', 'A$': 'AUD', 'MX$': 'MXN', '$': 'USD', '¥': 'JPY', 'CHF': 'CHF' };
@@ -75,4 +76,10 @@ export function readProfile(doc) {
     ratingCount: count(doc.querySelector(SEL.profileSellerFeedback)) + count(doc.querySelector(SEL.profileBuyerFeedback)),
     rating: pct ? Number(pct.replace('%', '')) : null,
   };
+}
+
+// Page /seller/<nom>/profile : nombre d'annonces en vente et d'avis vendeur.
+export function readSellerStats(doc) {
+  const n = el => (el ? Number(el.textContent.replace(/[^\d]/g, '')) : null);
+  return { itemsForSale: n(doc.querySelector(SEL.sellerForSale)), sellerRatings: n(doc.querySelector(SEL.profileSellerFeedback)) };
 }

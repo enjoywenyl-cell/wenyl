@@ -29,7 +29,7 @@
   "closed": {"message": "Clôturée"},
   "addingToCart": {"message": "Ajout au panier"},
   "addFailed": {"message": "Absent de votre panier (vendu ?) : $NAMES$", "placeholders": {"names": {"content": "$1"}}},
-  "notEligibleOrganiser": {"message": "Organiser demande un compte Discogs ≥ 1 an, ≥ 10 avis, ≥ 98 %"},
+  "notEligibleOrganiser": {"message": "Organiser demande un compte Discogs ≥ 1 an, ≥ 10 avis, ≥ 90 %"},
   "postcodeUnknown": {"message": "Code postal inconnu"},
   "saveFailed": {"message": "Non enregistré · réessayez"},
   "setPostcodeFirst": {"message": "Renseignez d'abord votre code postal dans Wenyl"},
@@ -87,5 +87,8 @@
   "groupSkip": {"message": "Pas de groupe ? Les membres acceptés voient votre téléphone"},
   "back": {"message": "Retour"},
   "next": {"message": "Suivant"},
-  "yourAccount": {"message": "Votre compte : depuis $Y$ · $N$ avis · $R$ %", "placeholders": {"y": {"content": "$1"}, "n": {"content": "$2"}, "r": {"content": "$3"}}}
+  "yourAccount": {"message": "Votre compte : depuis $Y$ · $N$ avis · $R$ %", "placeholders": {"y": {"content": "$1"}, "n": {"content": "$2"}, "r": {"content": "$3"}}},
+  "groupOrderAt": {"message": "Commande groupée chez"},
+  "potential": {"message": "Potentiel du groupe"},
+  "potentialWhy": {"message": "$I$ disques en vente · $R$ avis vendeur", "placeholders": {"i": {"content": "$1"}, "r": {"content": "$2"}}}
 }

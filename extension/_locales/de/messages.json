@@ -29,7 +29,7 @@
   "closed": {"message": "Abgeschlossen"},
   "addingToCart": {"message": "Wird in den Warenkorb gelegt"},
   "addFailed": {"message": "Nicht im Warenkorb (verkauft?): $NAMES$", "placeholders": {"names": {"content": "$1"}}},
-  "notEligibleOrganiser": {"message": "Organisieren erfordert ein Discogs-Konto ≥ 1 Jahr, ≥ 10 Bewertungen, ≥ 98 %"},
+  "notEligibleOrganiser": {"message": "Organisieren erfordert ein Discogs-Konto ≥ 1 Jahr, ≥ 10 Bewertungen, ≥ 90 %"},
   "postcodeUnknown": {"message": "Unbekannte PLZ"},
   "saveFailed": {"message": "Nicht gespeichert · erneut versuchen"},
   "setPostcodeFirst": {"message": "Trage zuerst deine PLZ in Wenyl ein"},
@@ -87,5 +87,8 @@
   "groupSkip": {"message": "Keine Gruppe? Angenommene Mitglieder sehen deine Telefonnummer"},
   "back": {"message": "Zurück"},
   "next": {"message": "Weiter"},
-  "yourAccount": {"message": "Dein Konto: seit $Y$ · $N$ Bewertungen · $R$ %", "placeholders": {"y": {"content": "$1"}, "n": {"content": "$2"}, "r": {"content": "$3"}}}
+  "yourAccount": {"message": "Dein Konto: seit $Y$ · $N$ Bewertungen · $R$ %", "placeholders": {"y": {"content": "$1"}, "n": {"content": "$2"}, "r": {"content": "$3"}}},
+  "groupOrderAt": {"message": "Sammelbestellung bei"},
+  "potential": {"message": "Gruppenpotenzial"},
+  "potentialWhy": {"message": "$I$ Artikel im Angebot · $R$ Verkäuferbewertungen", "placeholders": {"i": {"content": "$1"}, "r": {"content": "$2"}}}
 }

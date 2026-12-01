@@ -7,7 +7,7 @@
    expéditeur = la même adresse que le secret `EMAIL_FROM` (domaine vérifié chez Resend).
 2. **Code à 6 chiffres** — Authentication → Emails → Templates : dans *Magic Link* et *Confirm signup*,
    ajouter `{{ .Token }}` au corps du message (l'extension et la page web demandent ce code, pas le lien).
-3. **Schéma** — SQL Editor : exécuter `migrations/0001_init.sql`, puis `0002_location_text.sql`, `0004_grants.sql`, `0005_close_order_alias.sql`, `0006_notify_webhooks.sql`, `0007_postcode_from_location.sql`
+3. **Schéma** — SQL Editor : exécuter `migrations/0001_init.sql`, puis `0002_location_text.sql`, `0004_grants.sql`, `0005_close_order_alias.sql`, `0006_notify_webhooks.sql`, `0007_postcode_from_location.sql`, `0008_organiser_90.sql`
    (`0003_notify.sql` ne contient que la note sur les webhooks). Charger les codes postaux :
    `node scripts/load-postcodes.mjs`.
 4. **Test RLS** — exécuter `tests/0001_rls.sql` dans le SQL Editor : il doit finir par

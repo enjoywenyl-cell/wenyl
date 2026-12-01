@@ -1,7 +1,8 @@
-import { readCart } from '../lib/discogs-dom.js';
+import { readCart, readSellerStats } from '../lib/discogs-dom.js';
 import { rpc, getProfile, api } from '../lib/api.js';
 import { money, t, uiLang } from '../lib/format.js';
 import { shares, freeShippingLeft, closeMembers, missingMembers } from '../shared/split.js';
+import { groupPotential } from '../shared/score.js';
 import { WEB_URL } from '../lib/config.js';
 
 const el = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
@@ -14,6 +15,25 @@ const errText = err => t(ERRORS[err?.message] ?? 'genericError');
 // Port lu dans le bloc vendeur ; s'il n'est pas affiché mais que la livraison offerte est atteinte, il vaut 0.
 const shipOf = sc => sc.shippingCents
   ?? (freeShippingLeft({ goodsCents: goods(sc.records), thresholdCents: sc.thresholdCents }) === 0 ? 0 : null);
+
+// En-tête : le vendeur au premier plan, Wenyl en petit.
+const head = (seller, extra = '') => `<div class="wy-h"><b>Wenyl</b>${extra ? `<span>${extra}</span>` : ''}</div>
+  <div class="wy-seller"><small>${t('groupOrderAt')}</small><b>${esc(seller)}</b></div>`;
+
+// Potentiel du groupe, d'après la page publique du vendeur (annonces en vente, avis).
+async function potential(box, seller) {
+  try {
+    const html = await (await fetch(`/seller/${encodeURIComponent(seller)}/profile`)).text();
+    const st = readSellerStats(new DOMParser().parseFromString(html, 'text/html'));
+    if (st.itemsForSale == null && st.sellerRatings == null) return;
+    const score = groupPotential(st);
+    const nf = new Intl.NumberFormat(uiLang());
+    box.innerHTML = `<div class="wy-row"><span>${t('potential')}</span><b>${score}/100</b></div>
+      <div class="wy-bar"><i style="width:${score}%;background:${score >= 60 ? '#0D7A4E' : score >= 30 ? '#C77700' : '#B42318'}"></i></div>
+      <span class="wy-muted">${t('potentialWhy', nf.format(st.itemsForSale ?? 0), nf.format(st.sellerRatings ?? 0))}</span>`;
+    box.hidden = false;
+  } catch (e) { console.warn('[wenyl] potential', e.message); }
+}
 
 function gauge(sellerCart) {
   const left = freeShippingLeft({ goodsCents: goods(sellerCart.records), thresholdCents: sellerCart.thresholdCents });
@@ -29,15 +49,16 @@ function openPanel(sc, profile) {
   // Mêmes critères que open_order (SQL) : on prévient avant le formulaire plutôt qu'au clic sur Publier.
   const since = profile.discogs_since && new Date(profile.discogs_since);
   const eligible = since && Date.now() - since >= 365 * 864e5
-    && (profile.rating_count ?? 0) >= 10 && (profile.rating ?? 0) >= 98;
+    && (profile.rating_count ?? 0) >= 10 && (profile.rating ?? 0) >= 90;
   const action = !profile.location_text
     ? `<span class="wy-muted">${t('setPostcodeFirst')}</span>`
     : !eligible
       ? `<p class="wy-err">${t('notEligibleOrganiser')}<br><small>${t('yourAccount',
           since ? since.getFullYear() : '?', profile.rating_count ?? 0, profile.rating ?? '?')}</small></p>`
       : `<button class="wy-btn" type="button" data-act="form">${t('openOrder')}</button>`;
-  const p = el(`<div class="wy"><div class="wy-h"><b>Wenyl</b><span>${esc(sc.seller)}</span></div>
-    <div class="wy-b">${gauge(sc)}${action}</div></div>`);
+  const p = el(`<div class="wy">${head(sc.seller)}
+    <div class="wy-b"><div class="wy-pot" hidden></div>${gauge(sc)}${action}</div></div>`);
+  potential(p.querySelector('.wy-pot'), sc.seller);
   const btn = p.querySelector('[data-act=form]');
   if (btn) btn.onclick = () => p.replaceWith(formPanel(sc, profile));
   return p;
@@ -45,7 +66,7 @@ function openPanel(sc, profile) {
 
 // Ouverture en 3 étapes : lieu de remise, créneaux, groupe de discussion (facultatif).
 function formPanel(sc, profile) {
-  const p = el(`<form class="wy" novalidate><div class="wy-h"><b>Wenyl</b><span>${esc(sc.seller)} · <span data-n>1</span>/3</span></div><div class="wy-b">
+  const p = el(`<form class="wy" novalidate>${head(sc.seller, '<span data-n>1</span>/3')}<div class="wy-b">
     <fieldset data-step="1" class="wy-step">
       <b>${t('placeTitle')}</b>
       <div class="wy-ac"><input type="text" name="place" minlength="4" autocomplete="off" placeholder="${esc(t('placePh'))}"><ul hidden></ul></div>
@@ -171,7 +192,7 @@ async function managePanel(sc, code) {
   const accepted = (v.members ?? []).filter(m => m.status === 'accepted');
   const rows = (v.members ?? []).map(m => `<div><span>${esc(m.username)}${m.is_organiser ? ' ★' : ''}</span>
     <span>${m.records.length} · ${m.status === 'accepted' && !m.cart_added_at ? t('addingToCart') : t(m.status === 'handed' ? 'handedOver' : m.status)}</span></div>`).join('');
-  const p = el(`<div class="wy"><div class="wy-h"><b>Wenyl</b><span>${esc(sc.seller)} · ${esc(code)}</span></div><div class="wy-b">
+  const p = el(`<div class="wy">${head(sc.seller, esc(code))}<div class="wy-b">
     ${gauge(sc)}
     <div class="wy-row"><span>${t('members')}</span><b>${accepted.length}</b></div>
     <div class="wy-list">${rows}</div>

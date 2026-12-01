@@ -29,7 +29,7 @@
   "closed": {"message": "Closed"},
   "addingToCart": {"message": "Adding to cart"},
   "addFailed": {"message": "Not in your cart (sold?): $NAMES$", "placeholders": {"names": {"content": "$1"}}},
-  "notEligibleOrganiser": {"message": "Organising needs a Discogs account ≥ 1 year, ≥ 10 ratings, ≥ 98%"},
+  "notEligibleOrganiser": {"message": "Organising needs a Discogs account ≥ 1 year, ≥ 10 ratings, ≥ 90%"},
   "postcodeUnknown": {"message": "Unknown postcode"},
   "saveFailed": {"message": "Not saved · try again"},
   "setPostcodeFirst": {"message": "Set your postcode in Wenyl settings first"},
@@ -87,5 +87,8 @@
   "groupSkip": {"message": "No group? Accepted members see your phone"},
   "back": {"message": "Back"},
   "next": {"message": "Next"},
-  "yourAccount": {"message": "Your account: since $Y$ · $N$ ratings · $R$%", "placeholders": {"y": {"content": "$1"}, "n": {"content": "$2"}, "r": {"content": "$3"}}}
+  "yourAccount": {"message": "Your account: since $Y$ · $N$ ratings · $R$%", "placeholders": {"y": {"content": "$1"}, "n": {"content": "$2"}, "r": {"content": "$3"}}},
+  "groupOrderAt": {"message": "Group order from"},
+  "potential": {"message": "Group potential"},
+  "potentialWhy": {"message": "$I$ items for sale · $R$ seller ratings", "placeholders": {"i": {"content": "$1"}, "r": {"content": "$2"}}}
 }

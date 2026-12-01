@@ -44,3 +44,7 @@ a.wy-btn{text-align:center;text-decoration:none;display:block}
 .wy-ac li small{color:#5D6570;font-size:12px}
 .wy-err{margin:0;padding:10px 12px;border-radius:10px;background:#FDECEC;color:#B42318;font-size:13px}
 .wy-err small{color:#7A271A}
+.wy-seller{padding:14px 16px 0;display:flex;flex-direction:column;gap:2px}
+.wy-seller small{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#5D6570}
+.wy-seller b{font-size:22px;line-height:1.15;letter-spacing:-.02em;word-break:break-word}
+.wy-pot{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:10px;background:#F6F7F9}

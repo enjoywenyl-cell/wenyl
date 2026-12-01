@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
-import { readCart, parseMoney, readProfile, readMe } from '../lib/discogs-dom.js';
+import { readCart, parseMoney, readProfile, readMe, readSellerStats } from '../lib/discogs-dom.js';
 
 const load = f => parseHTML(readFileSync(new URL(`fixtures/${f}`, import.meta.url), 'utf8')).document;
 
@@ -38,4 +38,8 @@ test('profil', () => {
 
 test('pseudo depuis le dataLayer', () => {
   assert.equal(readMe(load('page-with-datalayer.html')), 'example-user');
+});
+
+test('page vendeur : annonces et avis', () => {
+  assert.deepEqual(readSellerStats(load('seller.html')), { itemsForSale: 1234, sellerRatings: 567 });
 });
