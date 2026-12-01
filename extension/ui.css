@@ -17,3 +17,9 @@
 .wy-list{border:1px solid #DCDFE5;border-radius:8px}
 .wy-list>div{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid #DCDFE5;font-size:13px}
 .wy-list>div:last-child{border-bottom:0}
+
+.wy-step{all:unset;display:flex;flex-direction:column;gap:8px}
+.wy-step[hidden]{display:none}
+.wy input[type=url]{font:inherit;border:1px solid #C4C9D2;border-radius:8px;padding:7px 9px;width:100%}
+.wy-ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+a.wy-btn{text-align:center;text-decoration:none;display:block}

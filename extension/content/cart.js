@@ -36,32 +36,66 @@ function openPanel(sc, profile) {
   return p;
 }
 
+// Ouverture en 3 étapes : lieu de remise, créneaux, groupe de discussion (facultatif).
 function formPanel(sc, profile) {
-  const p = el(`<form class="wy"><div class="wy-h"><b>Wenyl</b><span>${esc(sc.seller)}</span></div><div class="wy-b">
-    <label>${t('handoverPlace')}<input type="text" name="place" value="${esc(profile.postcode)}">
-      <span class="wy-muted">${t('publicPostcodeOnly')}</span></label>
-    <label>${t('slots')}<input type="text" name="slots"></label>
-    <label>${t('groupLink')}<input type="url" name="group" placeholder="https://"></label>
-    <button class="wy-btn" type="submit">${t('publish')}</button>
-    <span class="wy-muted">${t('closeFree')}</span><span class="wy-muted" data-err></span></div></form>`);
+  const p = el(`<form class="wy" novalidate><div class="wy-h"><b>Wenyl</b><span>${esc(sc.seller)} · <span data-n>1</span>/3</span></div><div class="wy-b">
+    <fieldset data-step="1" class="wy-step">
+      <b>${t('placeTitle')}</b>
+      <input type="text" name="place" minlength="4" placeholder="${esc(t('placePh'))}">
+      <span class="wy-muted">${t('placeHint')}</span>
+    </fieldset>
+    <fieldset data-step="2" class="wy-step" hidden>
+      <b>${t('whenTitle')}</b>
+      <input type="text" name="slots" placeholder="${esc(t('slotsPh'))}">
+    </fieldset>
+    <fieldset data-step="3" class="wy-step" hidden>
+      <b>${t('groupTitle')}</b>
+      <ol class="wy-muted wy-ol"><li>${t('groupHow1')}</li><li>${t('groupHow2')}</li><li>${t('groupHow3')}</li></ol>
+      <a class="wy-btn sec" href="https://web.whatsapp.com/" target="_blank" rel="noopener">${t('groupOpenWa')}</a>
+      <input type="url" name="group" placeholder="https://chat.whatsapp.com/…">
+      <span class="wy-muted">${t('groupSkip')}</span>
+    </fieldset>
+    <span class="wy-muted" data-err></span>
+    <div class="wy-row">
+      <button class="wy-btn sec" type="button" data-back hidden>${t('back')}</button>
+      <button class="wy-btn" type="submit" data-next style="flex:1">${t('next')}</button>
+    </div>
+    <span class="wy-muted">${t('closeFree')}</span></div></form>`);
+  let step = 1;
+  const err = msg => { p.querySelector('[data-err]').textContent = msg; };
+  const go = n => {
+    step = n;
+    p.querySelectorAll('[data-step]').forEach(f => { f.hidden = +f.dataset.step !== n; });
+    p.querySelector('[data-n]').textContent = n;
+    p.querySelector('[data-back]').hidden = n === 1;
+    p.querySelector('[data-next]').textContent = t(n === 3 ? 'publish' : 'next');
+    p.querySelector(`[data-step="${n}"] input`)?.focus();
+    err('');
+  };
+  p.querySelector('[data-back]').onclick = () => go(step - 1);
   p.onsubmit = async e => {
     e.preventDefault();
     const f = new FormData(p);
+    if (step === 1 && String(f.get('place') ?? '').trim().length < 4) return err(t('placeRequired'));
+    if (step < 3) return go(step + 1);
     const group = String(f.get('group') ?? '').trim();
-    if (group && !group.startsWith('https://')) { p.querySelector('[data-err]').textContent = t('httpsOnly'); return; }
+    if (group && !group.startsWith('https://')) return err(t('httpsOnly'));
+    const btn = p.querySelector('[data-next]');
+    btn.disabled = true;
     try {
       const [lng, lat] = profileLngLat(profile);
       const o = await rpc('open_order', { p: {
         seller: sc.seller, postcode: profile.postcode, lat, lng,
-        handover_details: [f.get('place'), f.get('slots')].filter(Boolean).join(' · '),
+        handover_details: [f.get('place'), f.get('slots')].map(v => String(v ?? '').trim()).filter(Boolean).join(' · '),
         group_link: group || null, free_shipping_threshold_cents: sc.thresholdCents, currency: sc.currency,
         records: sc.records.map(toRecord),
       } });
       const link = `${WEB_URL}/o/${o.code}`;
       await navigator.clipboard.writeText(link).catch(() => {});
       p.replaceWith(await managePanel(sc, o.code));
-    } catch (err) {
-      p.querySelector('[data-err]').textContent = errText(err);
+    } catch (e2) {
+      btn.disabled = false;
+      err(errText(e2));
     }
   };
   return p;
