@@ -62,5 +62,6 @@
   "obStep3": {"message": "Er bestellt · du zahlst deine Platten + deinen Versandanteil"},
   "obStep4": {"message": "Du holst deine Platten mit deinem Übergabecode ab"},
   "obStory": {"message": "Ich hatte es satt, dass der Versand bis zur Hälfte meiner Discogs-Bestellungen kostet."},
-  "obMission": {"message": "Unsere Mission: dieses Geld zurück in Platten stecken."}
+  "obMission": {"message": "Unsere Mission: dieses Geld zurück in Platten stecken."},
+  "codeInvalid": {"message": "Falscher oder abgelaufener Code · nimm die neueste E-Mail oder sende erneut"}
 }

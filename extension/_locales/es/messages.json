@@ -62,5 +62,6 @@
   "obStep3": {"message": "Él pide · tú pagas tus discos + tu parte del envío"},
   "obStep4": {"message": "Recoges tus discos con tu código de entrega"},
   "obStory": {"message": "Estaba harto de que el envío me costara hasta la mitad de mis pedidos en Discogs."},
-  "obMission": {"message": "Nuestra misión: que ese dinero acabe en discos."}
+  "obMission": {"message": "Nuestra misión: que ese dinero acabe en discos."},
+  "codeInvalid": {"message": "Código incorrecto o caducado · usa el último email o reenvía"}
 }

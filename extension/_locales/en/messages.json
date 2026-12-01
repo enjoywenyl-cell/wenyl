@@ -62,5 +62,6 @@
   "obStep3": {"message": "They order · you pay your records + your share of shipping"},
   "obStep4": {"message": "You pick up with your handover code"},
   "obStory": {"message": "I was tired of shipping eating up to half of my Discogs orders."},
-  "obMission": {"message": "Our mission: put that money back into records."}
+  "obMission": {"message": "Our mission: put that money back into records."},
+  "codeInvalid": {"message": "Wrong or expired code · use the latest email or resend"}
 }

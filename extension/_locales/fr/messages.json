@@ -62,5 +62,6 @@
   "obStep3": {"message": "Il commande · vous payez vos disques + votre part du port"},
   "obStep4": {"message": "Vous récupérez vos disques avec votre code de remise"},
   "obStory": {"message": "J'en avais marre que le port me coûte jusqu'à la moitié de mes commandes Discogs."},
-  "obMission": {"message": "Notre mission : que cet argent finisse en disques."}
+  "obMission": {"message": "Notre mission : que cet argent finisse en disques."},
+  "codeInvalid": {"message": "Code erroné ou expiré · utilisez le dernier email reçu ou renvoyez un code"}
 }

@@ -77,11 +77,16 @@ function askCode() {
   $('code').focus();
 }
 $('verify').onclick = async () => {
-  const { error } = await api().auth.verifyOtp({ email: $('email').value.trim(), token: $('code').value.trim(), type: 'email' });
+  // Longueur du code réglable dans Supabase (6 à 8 chiffres) : on garde tous les chiffres saisis.
+  const token = $('code').value.replace(/\D/g, '');
+  $('verify').disabled = true;
+  const { error } = await api().auth.verifyOtp({ email: $('email').value.trim(), token, type: 'email' });
+  $('verify').disabled = false;
   authError(error);
+  if (error?.code === 'otp_expired') $('authMsg').textContent = t('codeInvalid');
   if (!error) { await chrome.storage.local.remove(['pendingEmail', 'pendingAt']); show(); }
 };
-$('code').oninput = () => { if (/^\d{6}$/.test($('code').value.trim())) $('verify').click(); };
+$('code').onkeydown = e => { if (e.key === 'Enter') $('verify').click(); };
 $('signout').onclick = async () => { await api().auth.signOut(); show(); };
 
 $('radius').oninput = summary;
