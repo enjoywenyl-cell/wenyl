@@ -86,5 +86,6 @@
   "groupOpenWa": {"message": "Open WhatsApp"},
   "groupSkip": {"message": "No group? Accepted members see your phone"},
   "back": {"message": "Back"},
-  "next": {"message": "Next"}
+  "next": {"message": "Next"},
+  "yourAccount": {"message": "Your account: since $Y$ · $N$ ratings · $R$%", "placeholders": {"y": {"content": "$1"}, "n": {"content": "$2"}, "r": {"content": "$3"}}}
 }

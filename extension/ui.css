@@ -42,3 +42,5 @@ a.wy-btn{text-align:center;text-decoration:none;display:block}
 .wy-ac li i{font-style:normal;width:22px;height:22px;flex:none;border-radius:6px;background:#F1F3F6;display:grid;place-items:center;font-size:13px}
 .wy-ac li span{display:flex;flex-direction:column}
 .wy-ac li small{color:#5D6570;font-size:12px}
+.wy-err{margin:0;padding:10px 12px;border-radius:10px;background:#FDECEC;color:#B42318;font-size:13px}
+.wy-err small{color:#7A271A}

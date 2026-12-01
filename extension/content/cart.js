@@ -26,9 +26,16 @@ function gauge(sellerCart) {
 }
 
 function openPanel(sc, profile) {
-  const action = profile.location_text
-    ? `<button class="wy-btn" type="button" data-act="form">${t('openOrder')}</button>`
-    : `<span class="wy-muted">${t('setPostcodeFirst')}</span>`;
+  // Mêmes critères que open_order (SQL) : on prévient avant le formulaire plutôt qu'au clic sur Publier.
+  const since = profile.discogs_since && new Date(profile.discogs_since);
+  const eligible = since && Date.now() - since >= 365 * 864e5
+    && (profile.rating_count ?? 0) >= 10 && (profile.rating ?? 0) >= 98;
+  const action = !profile.location_text
+    ? `<span class="wy-muted">${t('setPostcodeFirst')}</span>`
+    : !eligible
+      ? `<p class="wy-err">${t('notEligibleOrganiser')}<br><small>${t('yourAccount',
+          since ? since.getFullYear() : '?', profile.rating_count ?? 0, profile.rating ?? '?')}</small></p>`
+      : `<button class="wy-btn" type="button" data-act="form">${t('openOrder')}</button>`;
   const p = el(`<div class="wy"><div class="wy-h"><b>Wenyl</b><span>${esc(sc.seller)}</span></div>
     <div class="wy-b">${gauge(sc)}${action}</div></div>`);
   const btn = p.querySelector('[data-act=form]');
@@ -55,7 +62,7 @@ function formPanel(sc, profile) {
       <input type="url" name="group" placeholder="https://chat.whatsapp.com/…">
       <span class="wy-muted">${t('groupSkip')}</span>
     </fieldset>
-    <span class="wy-muted" data-err></span>
+    <p class="wy-err" data-err hidden></p>
     <div class="wy-row">
       <button class="wy-btn sec" type="button" data-back hidden>${t('back')}</button>
       <button class="wy-btn" type="submit" data-next style="flex:1">${t('next')}</button>
@@ -63,7 +70,7 @@ function formPanel(sc, profile) {
     <span class="wy-muted">${t('closeFree')}</span></div></form>`);
   let step = 1;
   suggest(p.querySelector('.wy-ac'), profile);
-  const err = msg => { p.querySelector('[data-err]').textContent = msg; };
+  const err = msg => { const e = p.querySelector('[data-err]'); e.textContent = msg; e.hidden = !msg; };
   const go = n => {
     step = n;
     p.querySelectorAll('[data-step]').forEach(f => { f.hidden = +f.dataset.step !== n; });
