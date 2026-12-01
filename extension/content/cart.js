@@ -25,15 +25,20 @@ async function potential(box, seller) {
   try {
     const html = await (await fetch(`/seller/${encodeURIComponent(seller)}/profile`)).text();
     const st = readSellerStats(new DOMParser().parseFromString(html, 'text/html'));
-    if (st.itemsForSale == null && st.sellerRatings == null) return;
+    if (st.itemsForSale == null && st.sellerRatings == null) return st;
     const score = groupPotential(st);
     const nf = new Intl.NumberFormat(uiLang());
     box.innerHTML = `<div class="wy-row"><span>${t('potential')}</span><b>${score}/100</b></div>
       <div class="wy-bar"><i style="width:${score}%;background:${score >= 60 ? '#0D7A4E' : score >= 30 ? '#C77700' : '#B42318'}"></i></div>
       <span class="wy-muted">${t('potentialWhy', nf.format(st.itemsForSale ?? 0), nf.format(st.sellerRatings ?? 0))}</span>`;
     box.hidden = false;
+    return st;
   } catch (e) { console.warn('[wenyl] potential', e.message); }
 }
+
+// Seuls les vendeurs à ≥ 99 % d'avis positifs : moins d'annulations et de litiges sur une commande à plusieurs.
+// ponytail: contrôle côté extension seulement (le serveur ne lit pas Discogs) ; si la note est illisible, on laisse passer.
+const SELLER_MIN_PCT = 99;
 
 function gauge(sellerCart) {
   const left = freeShippingLeft({ goodsCents: goods(sellerCart.records), thresholdCents: sellerCart.thresholdCents });
@@ -58,8 +63,14 @@ function openPanel(sc, profile) {
       : `<button class="wy-btn" type="button" data-act="form">${t('openOrder')}</button>`;
   const p = el(`<div class="wy">${head(sc.seller)}
     <div class="wy-b"><div class="wy-pot" hidden></div>${gauge(sc)}${action}</div></div>`);
-  potential(p.querySelector('.wy-pot'), sc.seller);
   const btn = p.querySelector('[data-act=form]');
+  if (btn) btn.disabled = true;
+  potential(p.querySelector('.wy-pot'), sc.seller).then(st => {
+    if (!btn) return;
+    if (st?.sellerPct != null && st.sellerPct < SELLER_MIN_PCT) {
+      btn.replaceWith(el(`<p class="wy-err">${t('sellerTooLow', st.sellerPct, SELLER_MIN_PCT)}</p>`));
+    } else btn.disabled = false;
+  });
   if (btn) btn.onclick = () => p.replaceWith(formPanel(sc, profile));
   return p;
 }

@@ -81,5 +81,7 @@ export function readProfile(doc) {
 // Page /seller/<nom>/profile : nombre d'annonces en vente et d'avis vendeur.
 export function readSellerStats(doc) {
   const n = el => (el ? Number(el.textContent.replace(/[^\d]/g, '')) : null);
-  return { itemsForSale: n(doc.querySelector(SEL.sellerForSale)), sellerRatings: n(doc.querySelector(SEL.profileSellerFeedback)) };
+  const pct = (doc.querySelector('.profile_username strong')?.textContent ?? '').match(/(\d{1,3}(?:\.\d+)?)%/);
+  return { itemsForSale: n(doc.querySelector(SEL.sellerForSale)), sellerRatings: n(doc.querySelector(SEL.profileSellerFeedback)),
+    sellerPct: pct ? Number(pct[1]) : null };
 }

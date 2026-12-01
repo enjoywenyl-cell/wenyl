@@ -90,5 +90,6 @@
   "yourAccount": {"message": "Dein Konto: seit $Y$ · $N$ Bewertungen · $R$ %", "placeholders": {"y": {"content": "$1"}, "n": {"content": "$2"}, "r": {"content": "$3"}}},
   "groupOrderAt": {"message": "Sammelbestellung bei"},
   "potential": {"message": "Gruppenpotenzial"},
-  "potentialWhy": {"message": "$I$ Artikel im Angebot · $R$ Verkäuferbewertungen", "placeholders": {"i": {"content": "$1"}, "r": {"content": "$2"}}}
+  "potentialWhy": {"message": "Berechnet aus Angebot und Verkäuferbewertungen: $I$ Artikel · $R$ Bewertungen", "placeholders": {"i": {"content": "$1"}, "r": {"content": "$2"}}},
+  "sellerTooLow": {"message": "Dieser Verkäufer hat $P$ % positive Bewertungen · Sammelbestellungen brauchen ≥ $M$ %, um Stornierungen zu vermeiden", "placeholders": {"p": {"content": "$1"}, "m": {"content": "$2"}}}
 }

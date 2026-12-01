@@ -41,5 +41,5 @@ test('pseudo depuis le dataLayer', () => {
 });
 
 test('page vendeur : annonces et avis', () => {
-  assert.deepEqual(readSellerStats(load('seller.html')), { itemsForSale: 1234, sellerRatings: 567 });
+  assert.deepEqual(readSellerStats(load('seller.html')), { itemsForSale: 1234, sellerRatings: 567, sellerPct: 99.5 });
 });

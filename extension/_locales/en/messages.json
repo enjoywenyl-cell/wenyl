@@ -90,5 +90,6 @@
   "yourAccount": {"message": "Your account: since $Y$ · $N$ ratings · $R$%", "placeholders": {"y": {"content": "$1"}, "n": {"content": "$2"}, "r": {"content": "$3"}}},
   "groupOrderAt": {"message": "Group order from"},
   "potential": {"message": "Group potential"},
-  "potentialWhy": {"message": "$I$ items for sale · $R$ seller ratings", "placeholders": {"i": {"content": "$1"}, "r": {"content": "$2"}}}
+  "potentialWhy": {"message": "Based on items for sale and seller ratings: $I$ items · $R$ ratings", "placeholders": {"i": {"content": "$1"}, "r": {"content": "$2"}}},
+  "sellerTooLow": {"message": "This seller has $P$% positive ratings · group orders need ≥ $M$% to limit cancellations", "placeholders": {"p": {"content": "$1"}, "m": {"content": "$2"}}}
 }

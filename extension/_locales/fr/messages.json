@@ -90,5 +90,6 @@
   "yourAccount": {"message": "Votre compte : depuis $Y$ · $N$ avis · $R$ %", "placeholders": {"y": {"content": "$1"}, "n": {"content": "$2"}, "r": {"content": "$3"}}},
   "groupOrderAt": {"message": "Commande groupée chez"},
   "potential": {"message": "Potentiel du groupe"},
-  "potentialWhy": {"message": "$I$ disques en vente · $R$ avis vendeur", "placeholders": {"i": {"content": "$1"}, "r": {"content": "$2"}}}
+  "potentialWhy": {"message": "Calculé sur le nombre de disques en vente et d’avis du vendeur : $I$ disques · $R$ avis", "placeholders": {"i": {"content": "$1"}, "r": {"content": "$2"}}},
+  "sellerTooLow": {"message": "Ce vendeur a $P$ % d’avis positifs · il faut ≥ $M$ % pour un achat groupé, afin de limiter les annulations", "placeholders": {"p": {"content": "$1"}, "m": {"content": "$2"}}}
 }

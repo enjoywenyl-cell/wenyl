@@ -90,5 +90,6 @@
   "yourAccount": {"message": "Tu cuenta: desde $Y$ · $N$ valoraciones · $R$ %", "placeholders": {"y": {"content": "$1"}, "n": {"content": "$2"}, "r": {"content": "$3"}}},
   "groupOrderAt": {"message": "Pedido conjunto a"},
   "potential": {"message": "Potencial del grupo"},
-  "potentialWhy": {"message": "$I$ artículos en venta · $R$ valoraciones del vendedor", "placeholders": {"i": {"content": "$1"}, "r": {"content": "$2"}}}
+  "potentialWhy": {"message": "Calculado con los artículos en venta y las valoraciones del vendedor: $I$ artículos · $R$ valoraciones", "placeholders": {"i": {"content": "$1"}, "r": {"content": "$2"}}},
+  "sellerTooLow": {"message": "Este vendedor tiene un $P$ % de valoraciones positivas · los pedidos conjuntos requieren ≥ $M$ % para limitar cancelaciones", "placeholders": {"p": {"content": "$1"}, "m": {"content": "$2"}}}
 }
