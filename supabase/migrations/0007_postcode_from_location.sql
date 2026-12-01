@@ -4,7 +4,7 @@ create function fill_postcode() returns trigger
 language plpgsql set search_path = public, extensions as $$
 begin
   if coalesce(new.postcode, '') = '' and new.location is not null then
-    select country, postcode into new.country, new.postcode from postcodes
+    select country, postcode into new.country, new.postcode from postcodes where postcode not like '%CEDEX%'
     order by (lat - st_y(new.location::geometry))^2 + (lng - st_x(new.location::geometry))^2 limit 1;
   end if;
   return new;
