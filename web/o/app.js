@@ -198,7 +198,7 @@ async function render() {
   const head = `<h1>${esc(v.seller)} · ${v.counts.records}</h1>`;
   if (v.status === 'cancelled') { app.innerHTML = `${head}<div class="card"><span>${t('cancelled')}</span></div>`; return; }
   app.innerHTML = `${head}
-    <span class="muted">${v.organiser.username ? t('organisedBy', { name: esc(v.organiser.username) }) + ' · ' : ''}${t('membersCount', { n: v.counts.members })}</span>
+    <span class="muted">${v.organiser.username ? t('organisedBy', { name: esc(v.organiser.username) }) + ' · ' : ''}${(v.counts.members === 1 ? t('membersOne') : t('membersCount', { n: v.counts.members }))}</span>
     ${tabs(v.status)}${placeCard(v)}${v.status === 'open' ? gauge(v) : ''}${v.is_organiser ? organiserView(v) : memberView(v)}
     ${matchMedia('(pointer: fine)').matches ? `<button class="sec" id="phone">${t('continueOnPhone')}</button><div id="qr" class="card" hidden></div>` : ''}`;
   bind(v);

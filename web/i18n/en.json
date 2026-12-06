@@ -67,5 +67,6 @@
   "directions": "Directions",
   "copyAmount": "Copy amount",
   "continueOnPhone": "Continue on my phone",
-  "scanHint": "Scan with your phone camera, then sign in with the link from your email"
+  "scanHint": "Scan with your phone camera, then sign in with the link from your email",
+  "membersOne": "1 member"
 }

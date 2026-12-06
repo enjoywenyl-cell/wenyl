@@ -208,6 +208,15 @@ function profileLngLat(profile) {
 }
 
 // Chip à côté de chaque disque du panier : à qui il revient et où en est son paiement.
+// Discogs refait le rendu des lignes du panier après le chargement : on repose les chips à chaque changement.
+function keepChips(seller, v) {
+  const apply = () => { const sc = readCart(document).find(c => c.seller === seller); if (sc) chips(sc, v); };
+  apply();
+  let timer;
+  new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(apply, 200); })
+    .observe(document.body, { childList: true, subtree: true });
+}
+
 function chips(sc, v) {
   const STATUS = { requested: ['requested', 'wait'], accepted: [v.status === 'open' ? 'accepted' : 'toPay', 'wait'],
     paid: ['paid', 'ok'], handed: ['handedOver', 'ok'] };
@@ -220,14 +229,13 @@ function chips(sc, v) {
       host.className = 'wy-chip-host';
       host.attachShadow({ mode: 'open' }).innerHTML = `<link rel="stylesheet" href="${chrome.runtime.getURL('ui.css')}">
         <span class="wy-chip ${tone}">${m.is_organiser ? t('me') : `${esc(m.username)} · ${t(key)}`}</span>`;
-      (row.querySelector('td.item_description') ?? row.querySelector('td') ?? row).append(host);
-    }
+      (row.querySelector('td.order-item-info') ?? row.querySelector('td.item_description') ?? row.querySelector('td') ?? row).append(host);    }
   }
 }
 
 async function managePanel(sc, code) {
   const v = await rpc('order_view', { p_code: code });
-  chips(sc, v);
+  keepChips(sc.seller, v);
   const accepted = (v.members ?? []).filter(m => m.status === 'accepted');
   const rows = (v.members ?? []).map(m => `<div><span>${esc(m.username)}${m.is_organiser ? ' ★' : ''}</span>
     <span>${m.records.length} · ${m.status === 'accepted' && !m.cart_added_at ? t('addingToCart') : t(m.status === 'handed' ? 'handedOver' : m.status)}</span></div>`).join('');

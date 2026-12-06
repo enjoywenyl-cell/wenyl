@@ -67,5 +67,6 @@
   "directions": "Cómo llegar",
   "copyAmount": "Copiar importe",
   "continueOnPhone": "Seguir en mi móvil",
-  "scanHint": "Escanea con la cámara del móvil e inicia sesión con el enlace del correo"
+  "scanHint": "Escanea con la cámara del móvil e inicia sesión con el enlace del correo",
+  "membersOne": "1 miembro"
 }

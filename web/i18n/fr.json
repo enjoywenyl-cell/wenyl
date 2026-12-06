@@ -67,5 +67,6 @@
   "directions": "Itinéraire",
   "copyAmount": "Copier le montant",
   "continueOnPhone": "Continuer sur mon téléphone",
-  "scanHint": "Scanne avec l’appareil photo de ton téléphone, puis connecte-toi avec le lien reçu par e-mail"
+  "scanHint": "Scanne avec l’appareil photo de ton téléphone, puis connecte-toi avec le lien reçu par e-mail",
+  "membersOne": "1 membre"
 }
