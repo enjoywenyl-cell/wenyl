@@ -40,7 +40,7 @@ function signIn() {
   app.innerHTML = `<div class="card"><h1>${t('signIn')}</h1>
     <input id="email" type="email" placeholder="${t('email')}" autocomplete="email">
     <button id="send">${t('sendCode')}</button>
-    <input id="otp" inputmode="numeric" maxlength="6" placeholder="${t('code')}" hidden>
+    <input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="${t('code')}" hidden>
     <button id="verify" hidden>${t('verify')}</button></div>`;
   const $ = id => document.getElementById(id);
   $('send').onclick = async () => {

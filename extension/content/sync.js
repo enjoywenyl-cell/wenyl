@@ -1,5 +1,5 @@
 import { api, rpc, getProfile } from '../lib/api.js';
-import { readMe, readProfile, readCart } from '../lib/discogs-dom.js';
+import { readMe, readProfile, readCart, isCartPath } from '../lib/discogs-dom.js';
 import { inCart } from '../shared/split.js';
 
 const DAY = 86400000;
@@ -12,7 +12,7 @@ async function syncProfile() {
   if (!me) return;
   const { lastProfileSync = 0 } = await chrome.storage.local.get('lastProfileSync');
   const profile = await getProfile();
-  if (profile?.discogs_username === me && Date.now() - lastProfileSync < DAY) return;
+  if (profile?.discogs_username === me && profile.discogs_since && Date.now() - lastProfileSync < DAY) return;
   const html = await (await fetch(`/user/${encodeURIComponent(me)}`, { credentials: 'include' })).text();
   const p = readProfile(new DOMParser().parseFromString(html, 'text/html'));
   // ponytail: valeurs déclarées par l'extension, falsifiables par un utilisateur technique ;
@@ -63,7 +63,7 @@ async function syncCart() {
         changed++;
       }
     }
-    if (changed && location.pathname.startsWith('/sell/cart')) location.reload();
+    if (changed && isCartPath(location.pathname)) location.reload();
   });
 }
 

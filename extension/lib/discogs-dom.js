@@ -1,5 +1,5 @@
 // Seul fichier qui connaît la structure des pages Discogs (relevée le 30/11/2026,
-// docs/validation-lot0.md). Aucun repère textuel sauf « Joined on », voir readProfile.
+// docs/validation-lot0.md). Seul repère textuel : la date d’inscription, lue dans toutes les langues (parseJoined).
 export const SEL = {
   cartBlock: 'div.order_container[id^="cart-order-"]',
   cartSellerLink: '.user_thumbnail_with_username a[href*="/seller/"]',
@@ -65,14 +65,43 @@ export function readMe(doc) {
 
 const count = el => (el ? Number(el.textContent.replace(/[^\d]/g, '')) || 0 : 0);
 
+// Discogs préfixe ses URL par la langue du compte (/fr/sell/cart, /de/user/…).
+export const isCartPath = path => /^\/(?:[a-z]{2}(?:-[a-z]{2,4})?\/)?sell\/cart(?:\/|$)/i.test(path);
+
+// Noms de mois des langues de Discogs (formes simple et « 6 décembre » / « 6 декабря »), pour lire la date d'inscription.
+const MONTHS = new Map();
+for (const loc of ['en', 'fr', 'de', 'es', 'it', 'pt', 'nl', 'pl', 'sv', 'ru']) {
+  for (let m = 0; m < 12; m++) {
+    const d = Date.UTC(2000, m, 15);
+    for (const o of [{ month: 'long' }, { month: 'short' }, { day: 'numeric', month: 'long' }, { day: 'numeric', month: 'short' }]) {
+      const part = new Intl.DateTimeFormat(loc, { ...o, timeZone: 'UTC' }).formatToParts(d).find(x => x.type === 'month');
+      if (part) MONTHS.set(part.value.toLowerCase().replace(/\.$/, ''), m);
+    }
+  }
+}
+
+// « Joined on September 8, 2018 », « Inscrit(e) le 6 décembre 2026 », « 2026年12月6日 » → 'AAAA-MM-JJ' ou null.
+export function parseJoined(text) {
+  const s = String(text ?? '').toLowerCase();
+  const cjk = s.match(/(\d{4})\s*[年년]\s*(\d{1,2})\s*[月월]\s*(\d{1,2})/);
+  let y, m, d;
+  if (cjk) [y, m, d] = [+cjk[1], +cjk[2] - 1, +cjk[3]];
+  else {
+    const year = s.match(/\b(19|20)\d{2}\b/);
+    m = s.match(/\p{L}+/gu)?.map(w => MONTHS.get(w)).find(v => v !== undefined);
+    d = Number(s.replace(year?.[0] ?? '', ' ').match(/\b\d{1,2}\b/)?.[0]);
+    y = year && +year[0];
+  }
+  if (!y || m === undefined || !d) return null;
+  return new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+}
+
 export function readProfile(doc) {
-  // ponytail: « Joined on <date> » n'existe qu'en anglais ; dans une autre langue, since = null
-  // et l'organisateur est refusé (message). Chercher un attribut daté si Discogs en ajoute un.
-  const joined = [...doc.querySelectorAll('li')].map(li => li.textContent.trim()).find(t => /^Joined on /.test(t));
-  const ts = joined ? Date.parse(joined.replace(/^Joined on /, '') + ' UTC') : NaN;
+  const bio = [...doc.querySelectorAll('ul.profile_bio li')];
+  const since = (bio.length ? bio : [...doc.querySelectorAll('li')]).map(li => parseJoined(li.textContent)).find(Boolean) ?? null;
   const pct = [...doc.querySelectorAll('strong')].map(e => e.textContent.trim()).find(t => /^\d{1,3}(?:\.\d+)?%$/.test(t));
   return {
-    since: Number.isNaN(ts) ? null : new Date(ts).toISOString().slice(0, 10),
+    since,
     ratingCount: count(doc.querySelector(SEL.profileSellerFeedback)) + count(doc.querySelector(SEL.profileBuyerFeedback)),
     rating: pct ? Number(pct.replace('%', '')) : null,
   };
