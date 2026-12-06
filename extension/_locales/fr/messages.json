@@ -1,95 +1,340 @@
 {
-  "extName": {"message": "Wenyl"},
-  "extDescription": {"message": "Partagez les frais de port Discogs avec des collectionneurs près de chez vous."},
-  "notAffiliated": {"message": "Wenyl n'est pas affilié à Discogs. « Discogs » est une marque de Zink Media, LLC."},
-  "signIn": {"message": "Connexion"},
-  "email": {"message": "Email"},
-  "sendCode": {"message": "Recevoir le code"},
-  "code": {"message": "Code"},
-  "verify": {"message": "Valider"},
-  "signOut": {"message": "Déconnexion"},
-  "whereTitle": {"message": "Où récupérez-vous vos disques ?"},
-  "useMyLocation": {"message": "Utiliser ma position"},
-  "country": {"message": "Pays"},
-  "postcode": {"message": "Code postal"},
-  "radius": {"message": "Jusqu'à"},
-  "alertsWithin": {"message": "Alertes à moins de $KM$ km de $PC$", "placeholders": {"km": {"content": "$1"}, "pc": {"content": "$2"}}},
-  "locationPrivacy": {"message": "Arrondi à 1 km · jamais affiché"},
-  "phone": {"message": "Téléphone"},
-  "paymentMethods": {"message": "Comment les membres vous paient"},
-  "save": {"message": "Enregistrer"},
-  "saved": {"message": "Enregistré"},
-  "freeFrom": {"message": "Port offert dès $AMOUNT$", "placeholders": {"amount": {"content": "$1"}}},
-  "missing": {"message": "Encore $AMOUNT$", "placeholders": {"amount": {"content": "$1"}}},
-  "openOrder": {"message": "Ouvrir ma commande"},
-  "publish": {"message": "Publier"},
-  "closeFree": {"message": "Clôture quand vous voulez"},
-  "members": {"message": "Membres"},
-  "closeOrder": {"message": "Clôturer"},
-  "closed": {"message": "Clôturée"},
-  "addingToCart": {"message": "Ajout au panier"},
-  "addFailed": {"message": "Absent de votre panier (vendu ?) : $NAMES$", "placeholders": {"names": {"content": "$1"}}},
-  "notEligibleOrganiser": {"message": "Organiser demande un compte Discogs ≥ 1 an, ≥ 10 avis, ≥ 90 %"},
-  "postcodeUnknown": {"message": "Code postal inconnu"},
-  "saveFailed": {"message": "Non enregistré · réessayez"},
-  "setPostcodeFirst": {"message": "Renseignez d'abord votre code postal dans Wenyl"},
-  "overCap": {"message": "Un membre dépasse le plafond de 60 € · retirez quelqu'un sur la page de la commande"},
-  "notAllowed": {"message": "Action impossible"},
-  "genericError": {"message": "Une erreur est survenue · réessayez"},
-  "httpsOnly": {"message": "Le lien doit commencer par https://"},
-  "requested": {"message": "Demandé"},
-  "accepted": {"message": "Accepté"},
-  "paid": {"message": "Payé"},
-  "handedOver": {"message": "Remis"},
-  "withdrawn": {"message": "Désisté"},
-  "removed": {"message": "Retiré"},
-  "not_collected": {"message": "Non récupéré"},
-  "obLang": {"message": "Langue"},
-  "obNext": {"message": "Suivant"},
-  "obSkip": {"message": "Passer"},
-  "obStart": {"message": "C'est parti"},
-  "obWhyTitle": {"message": "Créé par un digger, pour les diggers."},
-  "obWhy1": {"message": "1 colis · 4 collectionneurs · ¼ du port chacun"},
-  "obWhy2": {"message": "Rencontrez des diggers près de chez vous"},
-  "obWhy3": {"message": "Un colis au lieu de quatre : moins de trajets, moins d'emballages"},
-  "obHowTitle": {"message": "Comment ça marche"},
-  "obStep1": {"message": "Un collectionneur près de chez vous ouvre une commande chez un vendeur"},
-  "obStep2": {"message": "Vous ajoutez des disques de ce vendeur"},
-  "obStep3": {"message": "Il commande · vous payez vos disques + votre part du port"},
-  "obStep4": {"message": "Vous récupérez vos disques avec votre code de remise"},
-  "obStory": {"message": "J'en avais marre que le port me coûte jusqu'à la moitié de mes commandes Discogs."},
-  "obMission": {"message": "Notre mission : que cet argent finisse en disques."},
-  "codeInvalid": {"message": "Code erroné ou expiré · utilisez le dernier email reçu ou renvoyez un code"},
-  "p2pNote": {"message": "Paiement direct entre membres · Wenyl ne touche jamais l'argent"},
-  "preferred": {"message": "Préféré"},
-  "ph_wero": {"message": "Téléphone ou email"},
-  "ph_revolut": {"message": "@revtag"},
-  "ph_paypal": {"message": "Email ou paypal.me/…"},
-  "doneTitle": {"message": "C'est prêt ✓"},
-  "doneHint": {"message": "Ouvrez votre panier Discogs : Wenyl y affiche les commandes ouvertes près de chez vous"},
-  "openCart": {"message": "Ouvrir mon panier Discogs"},
-  "edit": {"message": "Modifier"},
-  "geoOk": {"message": "Position trouvée ✓"},
-  "geoDenied": {"message": "Position refusée · entrez votre code postal"},
-  "geoOff": {"message": "Localisation coupée pour Chrome (Réglages Système › Confidentialité › Service de localisation) · entrez votre code postal"},
-  "geoTimeout": {"message": "Position trop lente · entrez votre code postal"},
-  "placeTitle": {"message": "Où remettez-vous les disques ?"},
-  "placePh": {"message": "Ex. sortie métro Oberkampf, 12 rue Saint-Maur"},
-  "placeHint": {"message": "Une rue ou une station de métro · visible seulement par les membres acceptés (public : code postal)"},
-  "placeRequired": {"message": "Indiquez une rue ou une station de métro"},
-  "whenTitle": {"message": "Quand êtes-vous disponible ?"},
-  "slotsPh": {"message": "Ex. soirs de semaine après 19 h, samedi matin"},
-  "groupTitle": {"message": "Groupe de discussion (facultatif)"},
-  "groupHow1": {"message": "Créez un groupe WhatsApp (seul, c’est possible)"},
-  "groupHow2": {"message": "Infos du groupe › Inviter via un lien › Copier le lien"},
-  "groupHow3": {"message": "Collez le lien ci-dessous · les membres le reçoivent une fois acceptés"},
-  "groupOpenWa": {"message": "Ouvrir WhatsApp"},
-  "groupSkip": {"message": "Pas de groupe ? Les membres acceptés voient votre téléphone"},
-  "back": {"message": "Retour"},
-  "next": {"message": "Suivant"},
-  "yourAccount": {"message": "Votre compte : depuis $Y$ · $N$ avis · $R$ %", "placeholders": {"y": {"content": "$1"}, "n": {"content": "$2"}, "r": {"content": "$3"}}},
-  "groupOrderAt": {"message": "Commande groupée chez"},
-  "potential": {"message": "Potentiel du groupe"},
-  "potentialWhy": {"message": "Calculé sur le nombre de disques en vente et d’avis du vendeur : $I$ disques · $R$ avis", "placeholders": {"i": {"content": "$1"}, "r": {"content": "$2"}}},
-  "sellerTooLow": {"message": "Ce vendeur a $P$ % d’avis positifs · il faut ≥ $M$ % pour un achat groupé, afin de limiter les annulations", "placeholders": {"p": {"content": "$1"}, "m": {"content": "$2"}}}
+  "extName": {
+    "message": "Wenyl"
+  },
+  "extDescription": {
+    "message": "Partagez les frais de port Discogs avec des collectionneurs près de chez vous."
+  },
+  "notAffiliated": {
+    "message": "Wenyl n'est pas affilié à Discogs. « Discogs » est une marque de Zink Media, LLC."
+  },
+  "signIn": {
+    "message": "Connexion"
+  },
+  "email": {
+    "message": "Email"
+  },
+  "sendCode": {
+    "message": "Recevoir le code"
+  },
+  "code": {
+    "message": "Code"
+  },
+  "verify": {
+    "message": "Valider"
+  },
+  "signOut": {
+    "message": "Déconnexion"
+  },
+  "whereTitle": {
+    "message": "Où récupérez-vous vos disques ?"
+  },
+  "useMyLocation": {
+    "message": "Utiliser ma position"
+  },
+  "country": {
+    "message": "Pays"
+  },
+  "postcode": {
+    "message": "Code postal"
+  },
+  "radius": {
+    "message": "Jusqu'à"
+  },
+  "alertsWithin": {
+    "message": "Alertes à moins de $KM$ km de $PC$",
+    "placeholders": {
+      "km": {
+        "content": "$1"
+      },
+      "pc": {
+        "content": "$2"
+      }
+    }
+  },
+  "locationPrivacy": {
+    "message": "Arrondi à 1 km · jamais affiché"
+  },
+  "phone": {
+    "message": "Téléphone"
+  },
+  "paymentMethods": {
+    "message": "Comment les membres vous paient"
+  },
+  "save": {
+    "message": "Enregistrer"
+  },
+  "saved": {
+    "message": "Enregistré"
+  },
+  "freeFrom": {
+    "message": "Port offert dès $AMOUNT$",
+    "placeholders": {
+      "amount": {
+        "content": "$1"
+      }
+    }
+  },
+  "missing": {
+    "message": "Encore $AMOUNT$",
+    "placeholders": {
+      "amount": {
+        "content": "$1"
+      }
+    }
+  },
+  "openOrder": {
+    "message": "Ouvrir ma commande"
+  },
+  "publish": {
+    "message": "Publier"
+  },
+  "closeFree": {
+    "message": "Clôture quand vous voulez"
+  },
+  "members": {
+    "message": "Membres"
+  },
+  "closeOrder": {
+    "message": "Clôturer"
+  },
+  "closed": {
+    "message": "Clôturée"
+  },
+  "addingToCart": {
+    "message": "Ajout au panier"
+  },
+  "addFailed": {
+    "message": "Absent de votre panier (vendu ?) : $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "notEligibleOrganiser": {
+    "message": "Organiser demande un compte Discogs ≥ 1 an, ≥ 10 avis, ≥ 90 %"
+  },
+  "postcodeUnknown": {
+    "message": "Code postal inconnu"
+  },
+  "saveFailed": {
+    "message": "Non enregistré · réessayez"
+  },
+  "setPostcodeFirst": {
+    "message": "Renseignez d'abord votre code postal dans Wenyl"
+  },
+  "overCap": {
+    "message": "Un membre dépasse le plafond de 60 € · retirez quelqu'un sur la page de la commande"
+  },
+  "notAllowed": {
+    "message": "Action impossible"
+  },
+  "genericError": {
+    "message": "Une erreur est survenue · réessayez"
+  },
+  "httpsOnly": {
+    "message": "Le lien doit commencer par https://"
+  },
+  "requested": {
+    "message": "Demandé"
+  },
+  "accepted": {
+    "message": "Accepté"
+  },
+  "paid": {
+    "message": "Payé"
+  },
+  "handedOver": {
+    "message": "Remis"
+  },
+  "withdrawn": {
+    "message": "Désisté"
+  },
+  "removed": {
+    "message": "Retiré"
+  },
+  "not_collected": {
+    "message": "Non récupéré"
+  },
+  "obLang": {
+    "message": "Langue"
+  },
+  "obNext": {
+    "message": "Suivant"
+  },
+  "obSkip": {
+    "message": "Passer"
+  },
+  "obStart": {
+    "message": "C'est parti"
+  },
+  "obWhyTitle": {
+    "message": "Créé par un digger, pour les diggers."
+  },
+  "obWhy1": {
+    "message": "1 colis · 4 collectionneurs · ¼ du port chacun"
+  },
+  "obWhy2": {
+    "message": "Rencontrez des diggers près de chez vous"
+  },
+  "obWhy3": {
+    "message": "Un colis au lieu de quatre : moins de trajets, moins d'emballages"
+  },
+  "obHowTitle": {
+    "message": "Comment ça marche"
+  },
+  "obStep1": {
+    "message": "Un collectionneur près de chez vous ouvre une commande chez un vendeur"
+  },
+  "obStep2": {
+    "message": "Vous ajoutez des disques de ce vendeur"
+  },
+  "obStep3": {
+    "message": "Il commande · vous payez vos disques + votre part du port"
+  },
+  "obStep4": {
+    "message": "Vous récupérez vos disques avec votre code de remise"
+  },
+  "obStory": {
+    "message": "J'en avais marre que le port me coûte jusqu'à la moitié de mes commandes Discogs."
+  },
+  "obMission": {
+    "message": "Notre mission : que cet argent finisse en disques."
+  },
+  "codeInvalid": {
+    "message": "Code erroné ou expiré · utilisez le dernier email reçu ou renvoyez un code"
+  },
+  "p2pNote": {
+    "message": "Paiement direct entre membres · Wenyl ne touche jamais l'argent"
+  },
+  "preferred": {
+    "message": "Préféré"
+  },
+  "ph_wero": {
+    "message": "Téléphone ou email"
+  },
+  "ph_revolut": {
+    "message": "@revtag"
+  },
+  "ph_paypal": {
+    "message": "Email ou paypal.me/…"
+  },
+  "doneTitle": {
+    "message": "C'est prêt ✓"
+  },
+  "doneHint": {
+    "message": "Ouvrez votre panier Discogs : Wenyl y affiche les commandes ouvertes près de chez vous"
+  },
+  "openCart": {
+    "message": "Ouvrir mon panier Discogs"
+  },
+  "edit": {
+    "message": "Modifier"
+  },
+  "geoOk": {
+    "message": "Position trouvée ✓"
+  },
+  "geoDenied": {
+    "message": "Position refusée · entrez votre code postal"
+  },
+  "geoOff": {
+    "message": "Localisation coupée pour Chrome (Réglages Système › Confidentialité › Service de localisation) · entrez votre code postal"
+  },
+  "geoTimeout": {
+    "message": "Position trop lente · entrez votre code postal"
+  },
+  "placeTitle": {
+    "message": "Dans quelle station remets-tu les disques ?"
+  },
+  "placePh": {
+    "message": "Tape le nom d’une station de métro, tram, RER ou train"
+  },
+  "placeHint": {
+    "message": "Choisis une station dans la liste · visible de tous"
+  },
+  "placeRequired": {
+    "message": "Choisis une station dans la liste"
+  },
+  "whenTitle": {
+    "message": "Quand êtes-vous disponible ?"
+  },
+  "slotsPh": {
+    "message": "Ex. soirs de semaine après 19 h, samedi matin"
+  },
+  "groupTitle": {
+    "message": "Groupe de discussion (facultatif)"
+  },
+  "groupHow1": {
+    "message": "Créez un groupe WhatsApp (seul, c’est possible)"
+  },
+  "groupHow2": {
+    "message": "Infos du groupe › Inviter via un lien › Copier le lien"
+  },
+  "groupHow3": {
+    "message": "Collez le lien ci-dessous · les membres le reçoivent une fois acceptés"
+  },
+  "groupOpenWa": {
+    "message": "Ouvrir WhatsApp"
+  },
+  "groupSkip": {
+    "message": "Pas de groupe ? Les membres acceptés voient votre téléphone"
+  },
+  "back": {
+    "message": "Retour"
+  },
+  "next": {
+    "message": "Suivant"
+  },
+  "yourAccount": {
+    "message": "Votre compte : depuis $Y$ · $N$ avis · $R$ %",
+    "placeholders": {
+      "y": {
+        "content": "$1"
+      },
+      "n": {
+        "content": "$2"
+      },
+      "r": {
+        "content": "$3"
+      }
+    }
+  },
+  "groupOrderAt": {
+    "message": "Commande groupée chez"
+  },
+  "potential": {
+    "message": "Potentiel du groupe"
+  },
+  "potentialWhy": {
+    "message": "Calculé sur le nombre de disques en vente et d’avis du vendeur : $I$ disques · $R$ avis",
+    "placeholders": {
+      "i": {
+        "content": "$1"
+      },
+      "r": {
+        "content": "$2"
+      }
+    }
+  },
+  "sellerTooLow": {
+    "message": "Ce vendeur a $P$ % d’avis positifs · il faut ≥ $M$ % pour un achat groupé, afin de limiter les annulations",
+    "placeholders": {
+      "p": {
+        "content": "$1"
+      },
+      "m": {
+        "content": "$2"
+      }
+    }
+  },
+  "spotPh": {
+    "message": "Point de rendez-vous (facultatif, membres seulement) : sortie 2, devant le kiosque"
+  },
+  "me": {
+    "message": "moi"
+  },
+  "toPay": {
+    "message": "à payer"
+  }
 }

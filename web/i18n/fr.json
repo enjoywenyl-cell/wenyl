@@ -61,5 +61,11 @@
   "phone": "Téléphone",
   "newCode": "Nouveau code",
   "codeLocked": "Trop de codes erronés",
-  "orderAfter": "Tu pourras la marquer commandée à partir de {time}"
+  "orderAfter": "Tu pourras la marquer commandée à partir de {time}",
+  "checkEmail": "Regarde tes e-mails : touche le lien pour revenir directement ici (ou tape le code)",
+  "handoverAt": "Remise à",
+  "directions": "Itinéraire",
+  "copyAmount": "Copier le montant",
+  "continueOnPhone": "Continuer sur mon téléphone",
+  "scanHint": "Scanne avec l’appareil photo de ton téléphone, puis connecte-toi avec le lien reçu par e-mail"
 }

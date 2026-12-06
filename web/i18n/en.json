@@ -61,5 +61,11 @@
   "phone": "Phone",
   "newCode": "New code",
   "codeLocked": "Too many wrong codes",
-  "orderAfter": "You can mark it ordered from {time}"
+  "orderAfter": "You can mark it ordered from {time}",
+  "checkEmail": "Check your email: tap the link to come straight back here (or type the code)",
+  "handoverAt": "Handover at",
+  "directions": "Directions",
+  "copyAmount": "Copy amount",
+  "continueOnPhone": "Continue on my phone",
+  "scanHint": "Scan with your phone camera, then sign in with the link from your email"
 }

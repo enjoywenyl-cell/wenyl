@@ -30,7 +30,7 @@ export function parseMoney(text) {
   return Number.isFinite(cents) ? { cents, currency: code ?? SYMBOLS[sym] } : null;
 }
 
-const listingId = a => a?.getAttribute('href')?.match(/\/sell\/item\/(\d+)/)?.[1] ?? null;
+export const listingId = a => a?.getAttribute('href')?.match(/\/sell\/item\/(\d+)/)?.[1] ?? null;
 
 export function readCart(doc) {
   return [...doc.querySelectorAll(SEL.cartBlock)].map(block => {
@@ -48,7 +48,8 @@ export function readCart(doc) {
       currency: records[0]?.currency ?? ship?.currency ?? 'EUR',
       shippingCents: ship?.cents ?? null,
       thresholdCents: free?.cents ?? null,
-      records: records.map(({ currency, ...r }) => r),
+      records: records.map(({ currency, row, ...r }) => r),
+      rows: new Map(records.map(r => [String(r.listingId), r.row])),
       block,
     };
   }).filter(b => b.seller);

@@ -61,5 +61,11 @@
   "phone": "Telefon",
   "newCode": "Neuer Code",
   "codeLocked": "Zu viele falsche Codes",
-  "orderAfter": "Du kannst sie ab {time} als bestellt markieren"
+  "orderAfter": "Du kannst sie ab {time} als bestellt markieren",
+  "checkEmail": "Schau in deine E-Mails: Tippe auf den Link, um direkt hierher zurückzukommen (oder gib den Code ein)",
+  "handoverAt": "Übergabe an",
+  "directions": "Route",
+  "copyAmount": "Betrag kopieren",
+  "continueOnPhone": "Auf dem Handy weitermachen",
+  "scanHint": "Mit der Handykamera scannen und dann über den Link aus der E-Mail anmelden"
 }

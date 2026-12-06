@@ -80,8 +80,9 @@ function formPanel(sc, profile) {
   const p = el(`<form class="wy" novalidate>${head(sc.seller, '<span data-n>1</span>/3')}<div class="wy-b">
     <fieldset data-step="1" class="wy-step">
       <b>${t('placeTitle')}</b>
-      <div class="wy-ac"><input type="text" name="place" minlength="4" autocomplete="off" placeholder="${esc(t('placePh'))}"><ul hidden></ul></div>
+      <div class="wy-ac"><input type="text" name="place" autocomplete="off" placeholder="${esc(t('placePh'))}"><ul hidden></ul></div>
       <span class="wy-muted">${t('placeHint')}</span>
+      <input type="text" name="spot" placeholder="${esc(t('spotPh'))}">
     </fieldset>
     <fieldset data-step="2" class="wy-step" hidden>
       <b>${t('whenTitle')}</b>
@@ -101,7 +102,7 @@ function formPanel(sc, profile) {
     </div>
     <span class="wy-muted">${t('closeFree')}</span></div></form>`);
   let step = 1;
-  suggest(p.querySelector('.wy-ac'), profile);
+  suggest(p.querySelector('.wy-ac'), profile, label => { if (label) p.dataset.station = label; else delete p.dataset.station; });
   const err = msg => { const e = p.querySelector('[data-err]'); e.textContent = msg; e.hidden = !msg; };
   const go = n => {
     step = n;
@@ -116,7 +117,8 @@ function formPanel(sc, profile) {
   p.onsubmit = async e => {
     e.preventDefault();
     const f = new FormData(p);
-    if (step === 1 && String(f.get('place') ?? '').trim().length < 4) return err(t('placeRequired'));
+    // Station obligatoire, choisie dans la liste (métro, tram, RER, train) : lieu public, connu de tous.
+    if (step === 1 && !p.dataset.station) return err(t('placeRequired'));
     if (step < 3) return go(step + 1);
     const group = String(f.get('group') ?? '').trim();
     if (group && !group.startsWith('https://')) return err(t('httpsOnly'));
@@ -126,7 +128,8 @@ function formPanel(sc, profile) {
       const [lng, lat] = profileLngLat(profile);
       const o = await rpc('open_order', { p: {
         seller: sc.seller, postcode: profile.postcode, lat, lng,
-        handover_details: [f.get('place'), f.get('slots')].map(v => String(v ?? '').trim()).filter(Boolean).join(' · '),
+        station: p.dataset.station, slots: String(f.get('slots') ?? '').trim(),
+        handover_details: String(f.get('spot') ?? '').trim(),
         group_link: group || null, free_shipping_threshold_cents: sc.thresholdCents, currency: sc.currency,
         records: sc.records.map(toRecord),
       } });
@@ -141,33 +144,39 @@ function formPanel(sc, profile) {
   return p;
 }
 
-// Suggestions de lieu de remise : rues et stations proches (Photon, données OpenStreetMap, sans clé).
+// Suggestions de station de remise (métro, tram, RER, train), les plus proches d'abord (Photon, OpenStreetMap, sans clé).
 // ponytail: service public à usage raisonnable ; héberger Photon ou passer à un service payant si le volume grandit.
-const PLACE_ICON = { railway: 'Ⓜ', public_transport: 'Ⓜ', highway: '⌖', place: '⌖' };
-function suggest(box, profile) {
+const PLACE_ICON = { tram_stop: '🚊', halt: '🚆' };
+const kmBetween = ([lo1, la1], [lo2, la2]) => {
+  const r = Math.PI / 180, x = (lo2 - lo1) * r * Math.cos(((la1 + la2) / 2) * r), y = (la2 - la1) * r;
+  return Math.hypot(x, y) * 6371;
+};
+function suggest(box, profile, onPick) {
   const input = box.querySelector('input'), list = box.querySelector('ul');
   let timer, items = [], active = -1;
   const close = () => { list.hidden = true; active = -1; };
-  const pick = i => { input.value = items[i].label; close(); input.focus(); };
+  const pick = i => { input.value = items[i].label; onPick(items[i].label); close(); input.focus(); };
   const render = () => {
     list.innerHTML = items.map((it, i) => `<li data-i="${i}" class="${i === active ? 'on' : ''}">
-      <i>${PLACE_ICON[it.kind] ?? '⌖'}</i><span><b>${esc(it.name)}</b><small>${esc(it.where)}</small></span></li>`).join('');
+      <i>${PLACE_ICON[it.kind] ?? 'Ⓜ'}</i><span><b>${esc(it.name)}</b><small>${esc(it.where)} · ${it.km.toFixed(1)} km</small></span></li>`).join('');
     list.hidden = !items.length;
   };
   input.addEventListener('input', () => {
+    onPick(null);
     clearTimeout(timer);
     const q = input.value.trim();
     if (q.length < 3) { items = []; return close(); }
     timer = setTimeout(async () => {
       try {
         const [lng, lat] = profileLngLat(profile);
-        const url = 'https://photon.komoot.io/api/?' + new URLSearchParams({ q, lat, lon: lng, limit: 10, lang: photonLang() })
-          + '&osm_tag=highway&osm_tag=railway&osm_tag=public_transport';
+        const url = 'https://photon.komoot.io/api/?' + new URLSearchParams({ q, lat, lon: lng, limit: 15, lang: photonLang() })
+          + '&osm_tag=railway:station&osm_tag=railway:halt&osm_tag=railway:tram_stop&osm_tag=public_transport:station';
         const { features = [] } = await (await fetch(url)).json();
         const seen = new Set();
-        items = features.map(f => f.properties)
-          .filter(p => p.name && !['bus_stop', 'platform'].includes(p.osm_value))
-          .map(p => ({ name: p.name, kind: p.osm_key, where: [p.postcode, p.city ?? p.county].filter(Boolean).join(' ') }))
+        items = features.filter(f => f.properties.name)
+          .map(f => ({ name: f.properties.name, kind: f.properties.osm_value, km: kmBetween([lng, lat], f.geometry.coordinates),
+            where: [f.properties.postcode, f.properties.city ?? f.properties.county].filter(Boolean).join(' ') }))
+          .sort((a, b) => a.km - b.km)
           .map(it => ({ ...it, label: it.where ? `${it.name}, ${it.where}` : it.name }))
           .filter(it => !seen.has(it.label) && seen.add(it.label))
           .slice(0, 5);
@@ -198,8 +207,27 @@ function profileLngLat(profile) {
   return [Number(m[1]), Number(m[2])];
 }
 
+// Chip à côté de chaque disque du panier : à qui il revient et où en est son paiement.
+function chips(sc, v) {
+  const STATUS = { requested: ['requested', 'wait'], accepted: [v.status === 'open' ? 'accepted' : 'toPay', 'wait'],
+    paid: ['paid', 'ok'], handed: ['handedOver', 'ok'] };
+  for (const m of v.members ?? []) {
+    const [key, tone] = m.is_organiser ? ['me', 'me'] : STATUS[m.status] ?? [m.status, 'wait'];
+    for (const r of m.records) {
+      const row = sc.rows?.get(String(r.listing_id));
+      if (!row || row.querySelector('.wy-chip-host')) continue;
+      const host = document.createElement('span');
+      host.className = 'wy-chip-host';
+      host.attachShadow({ mode: 'open' }).innerHTML = `<link rel="stylesheet" href="${chrome.runtime.getURL('ui.css')}">
+        <span class="wy-chip ${tone}">${m.is_organiser ? t('me') : `${esc(m.username)} · ${t(key)}`}</span>`;
+      (row.querySelector('td.item_description') ?? row.querySelector('td') ?? row).append(host);
+    }
+  }
+}
+
 async function managePanel(sc, code) {
   const v = await rpc('order_view', { p_code: code });
+  chips(sc, v);
   const accepted = (v.members ?? []).filter(m => m.status === 'accepted');
   const rows = (v.members ?? []).map(m => `<div><span>${esc(m.username)}${m.is_organiser ? ' ★' : ''}</span>
     <span>${m.records.length} · ${m.status === 'accepted' && !m.cart_added_at ? t('addingToCart') : t(m.status === 'handed' ? 'handedOver' : m.status)}</span></div>`).join('');

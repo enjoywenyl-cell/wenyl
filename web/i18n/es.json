@@ -61,5 +61,11 @@
   "phone": "Teléfono",
   "newCode": "Nuevo código",
   "codeLocked": "Demasiados códigos erróneos",
-  "orderAfter": "Podrás marcarlo como pedido a partir del {time}"
+  "orderAfter": "Podrás marcarlo como pedido a partir del {time}",
+  "checkEmail": "Mira tu correo: toca el enlace para volver directamente aquí (o escribe el código)",
+  "handoverAt": "Entrega en",
+  "directions": "Cómo llegar",
+  "copyAmount": "Copiar importe",
+  "continueOnPhone": "Seguir en mi móvil",
+  "scanHint": "Escanea con la cámara del móvil e inicia sesión con el enlace del correo"
 }

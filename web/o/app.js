@@ -44,9 +44,11 @@ function signIn() {
     <button id="verify" hidden>${t('verify')}</button></div>`;
   const $ = id => document.getElementById(id);
   $('send').onclick = async () => {
-    const { error } = await sb.auth.signInWithOtp({ email: $('email').value.trim() });
+    // Lien magique : l'email ramène directement sur cette commande, déjà connecté. Le code reste en secours (autre appareil).
+    const { error } = await sb.auth.signInWithOtp({ email: $('email').value.trim(), options: { emailRedirectTo: location.origin + location.pathname } });
     if (error) return say('genericError');
     $('otp').hidden = $('verify').hidden = false;
+    say('checkEmail');
   };
   $('verify').onclick = async () => {
     const { error } = await sb.auth.verifyOtp({ email: $('email').value.trim(), token: $('otp').value.trim(), type: 'email' });
@@ -74,6 +76,14 @@ const deadline = closedAt => new Date(new Date(closedAt).getTime() + 6 * 3600e3)
 const groupLink = v => v.group_link?.startsWith('https://')
   ? `<a href="${esc(v.group_link)}" target="_blank" rel="noopener">${t('groupChat')}</a>` : '';
 
+const mapsUrl = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+function placeCard(v) {
+  if (!v.station) return v.handover_details ? `<div class="card">${esc(v.handover_details)}</div>` : '';
+  return `<div class="card"><span class="muted">${t('handoverAt')}</span><b>Ⓜ ${esc(v.station)}</b>
+    ${v.slots ? `<span>${esc(v.slots)}</span>` : ''}${v.handover_details ? `<span>${esc(v.handover_details)}</span>` : ''}
+    <a href="${mapsUrl(v.station)}" target="_blank" rel="noopener">${t('directions')}</a></div>`;
+}
+
 function joinForm(v) {
   if (v.status !== 'open') return `<div class="card"><span>${t('orderNotOpen')}</span></div>`;
   // L'adhésion passe par l'extension, qui lit l'ancienneté du compte Discogs et crée le profil.
@@ -91,7 +101,9 @@ function payCard(v) {
   const phone = v.organiser.phone ? `<div class="kv"><span class="muted">${t('phone')}</span>
     <span><a href="tel:${esc(v.organiser.phone)}">${esc(v.organiser.phone)}</a></span></div>` : '';
   return `<div class="card em"><span class="muted">${t('payBefore', { name: esc(v.organiser.username), time: deadline(v.closed_at) })}</span>
-    <span class="big">${money(v.me.due_cents)}</span><span class="muted">${t('reference', { ref: 'WY-' + v.code })}</span></div>
+    <span class="big">${money(v.me.due_cents)}</span>
+    <div class="row"><button class="sec" data-copy="${(v.me.due_cents / 100).toFixed(2)}">${t('copyAmount')}</button>
+    <button class="sec" data-copy="WY-${esc(v.code)}">${t('reference', { ref: 'WY-' + esc(v.code) })}</button></div></div>
     <div class="card">${rows}${phone}</div>`;
 }
 
@@ -113,8 +125,7 @@ function memberView(v) {
       <div class="kv"><span>${t('shipping')}</span><span>${money(me.ship_cents)}</span></div>
       ${me.tax_cents ? `<div class="kv"><span>${t('tax')}</span><span>${money(me.tax_cents)}</span></div>` : ''}</div>${payCard(v)}`;
   } else if (['arrived'].includes(v.status) && me.status === 'paid') {
-    body = `<div class="card">${esc(v.handover_details)}</div>
-      <div class="card em"><span class="muted">${t('yourCode')}</span><span class="code">${esc(me.code)}</span>
+    body = `<div class="card em"><span class="muted">${t('yourCode')}</span><span class="code">${esc(me.code)}</span>
       ${me.code_locked ? `<span class="muted">${t('codeLocked')}</span><button class="sec" id="newcode">${t('newCode')}</button>` : ''}</div>`;
   } else {
     body = `<div class="card"><span>${t(me.status === 'handed' ? 'handedOver' : me.status === 'paid' ? 'paid' : me.status)}</span>
@@ -163,6 +174,14 @@ function bind(v) {
   on('#ordered', () => call('set_order_status', { p_order: v.id, p_status: 'ordered', p_discogs_order_id: document.getElementById('oid').value.trim() }));
   on('#arrived', () => call('set_order_status', { p_order: v.id, p_status: 'arrived' }));
   on('#cancel', async () => { if (confirm(t('cancelOrder') + ' ?')) await call('set_order_status', { p_order: v.id, p_status: 'cancelled' }); });
+  const ph = document.getElementById('phone');
+  if (ph) ph.onclick = async () => {
+    // QR = adresse de cette commande ; sur le téléphone, connexion par lien magique (pas de jeton dans le QR).
+    const { toDataURL } = await import('https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm');
+    const box = document.getElementById('qr');
+    box.innerHTML = `<img alt="" width="200" height="200" style="align-self:center" src="${await toDataURL(location.href, { width: 400, margin: 1 })}"><span class="muted">${t('scanHint')}</span>`;
+    box.hidden = false;
+  };
   on('#newcode', () => call('regenerate_handover_code', { p_participation: v.me.id }));
   on('[data-handover]', async b => {
     const ok = await call('confirm_handover', { p_participation: b.dataset.handover, p_code: app.querySelector(`[data-code-for="${b.dataset.handover}"]`).value.trim() });
@@ -179,8 +198,9 @@ async function render() {
   const head = `<h1>${esc(v.seller)} · ${v.counts.records}</h1>`;
   if (v.status === 'cancelled') { app.innerHTML = `${head}<div class="card"><span>${t('cancelled')}</span></div>`; return; }
   app.innerHTML = `${head}
-    <span class="muted">${v.organiser.username ? t('organisedBy', { name: esc(v.organiser.username) }) + ' · ' : ''}${esc(v.postcode)} · ${t('membersCount', { n: v.counts.members })}</span>
-    ${tabs(v.status)}${v.status === 'open' ? gauge(v) : ''}${v.is_organiser ? organiserView(v) : memberView(v)}`;
+    <span class="muted">${v.organiser.username ? t('organisedBy', { name: esc(v.organiser.username) }) + ' · ' : ''}${t('membersCount', { n: v.counts.members })}</span>
+    ${tabs(v.status)}${placeCard(v)}${v.status === 'open' ? gauge(v) : ''}${v.is_organiser ? organiserView(v) : memberView(v)}
+    ${matchMedia('(pointer: fine)').matches ? `<button class="sec" id="phone">${t('continueOnPhone')}</button><div id="qr" class="card" hidden></div>` : ''}`;
   bind(v);
 }
 

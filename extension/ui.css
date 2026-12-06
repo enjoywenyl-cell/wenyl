@@ -48,3 +48,6 @@ a.wy-btn{text-align:center;text-decoration:none;display:block}
 .wy-seller small{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#5D6570}
 .wy-seller b{font-size:22px;line-height:1.15;letter-spacing:-.02em;word-break:break-word}
 .wy-pot{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:10px;background:#F6F7F9}
+.wy-chip{display:inline-block;margin:4px 0 0;padding:2px 8px;border-radius:999px;font:600 11.5px/1.5 Inter,system-ui,sans-serif;background:#EEF0F3;color:#5D6570}
+.wy-chip.ok{background:#E4F4EC;color:#0D7A4E}
+.wy-chip.me{background:#EAF1FD;color:#1660D8}
