@@ -51,3 +51,4 @@ a.wy-btn{text-align:center;text-decoration:none;display:block}
 .wy-chip{display:inline-block;margin:4px 0 0;padding:2px 8px;border-radius:999px;font:600 11.5px/1.5 Inter,system-ui,sans-serif;background:#EEF0F3;color:#5D6570}
 .wy-chip.ok{background:#E4F4EC;color:#0D7A4E}
 .wy-chip.me{background:#EAF1FD;color:#1660D8}
+.wy-share{display:grid;grid-template-columns:1fr 1fr;gap:6px}

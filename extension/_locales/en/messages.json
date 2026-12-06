@@ -336,5 +336,39 @@
   },
   "toPay": {
     "message": "to pay"
+  },
+  "potHigh": {
+    "message": "Great seller to group on: lots of choice, trusted by buyers"
+  },
+  "potMid": {
+    "message": "Decent seller to group on"
+  },
+  "potLow": {
+    "message": "Few people likely to join with this seller"
+  },
+  "saveEstimate": {
+    "message": "Shipping alone: $SOLO$ · with 3 people, about $SHARE$ each",
+    "placeholders": {
+      "solo": {
+        "content": "$1"
+      },
+      "share": {
+        "content": "$2"
+      }
+    }
+  },
+  "copyLink": {
+    "message": "Copy link"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "shareText": {
+    "message": "I'm ordering from $SELLER$ on Discogs, join me to split shipping:",
+    "placeholders": {
+      "seller": {
+        "content": "$1"
+      }
+    }
   }
 }

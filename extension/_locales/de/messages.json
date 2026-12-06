@@ -336,5 +336,39 @@
   },
   "toPay": {
     "message": "zu zahlen"
+  },
+  "potHigh": {
+    "message": "Idealer Verkäufer zum Sammeln: große Auswahl, vertrauenswürdig"
+  },
+  "potMid": {
+    "message": "Ordentlicher Verkäufer zum Sammeln"
+  },
+  "potLow": {
+    "message": "Bei diesem Verkäufer machen wohl wenige mit"
+  },
+  "saveEstimate": {
+    "message": "Versand allein: $SOLO$ · zu dritt etwa $SHARE$ pro Person",
+    "placeholders": {
+      "solo": {
+        "content": "$1"
+      },
+      "share": {
+        "content": "$2"
+      }
+    }
+  },
+  "copyLink": {
+    "message": "Link kopieren"
+  },
+  "copied": {
+    "message": "Kopiert"
+  },
+  "shareText": {
+    "message": "Ich bestelle bei $SELLER$ auf Discogs, mach mit und teil dir den Versand mit mir:",
+    "placeholders": {
+      "seller": {
+        "content": "$1"
+      }
+    }
   }
 }

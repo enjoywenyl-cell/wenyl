@@ -28,7 +28,7 @@ async function potential(box, seller) {
     if (st.itemsForSale == null && st.sellerRatings == null) return st;
     const score = groupPotential(st);
     const nf = new Intl.NumberFormat(uiLang());
-    box.innerHTML = `<div class="wy-row"><span>${t('potential')}</span><b>${score}/100</b></div>
+    box.innerHTML = `<div class="wy-row"><b>${t(score >= 60 ? 'potHigh' : score >= 30 ? 'potMid' : 'potLow')}</b></div>
       <div class="wy-bar"><i style="width:${score}%;background:${score >= 60 ? '#0D7A4E' : score >= 30 ? '#C77700' : '#B42318'}"></i></div>
       <span class="wy-muted">${t('potentialWhy', nf.format(st.itemsForSale ?? 0), nf.format(st.sellerRatings ?? 0))}</span>`;
     box.hidden = false;
@@ -61,8 +61,10 @@ function openPanel(sc, profile) {
       ? `<p class="wy-err">${t('notEligibleOrganiser')}<br><small>${t('yourAccount',
           since ? since.getFullYear() : '?', profile.rating_count ?? 0, profile.rating ?? '?')}</small></p>`
       : `<button class="wy-btn" type="button" data-act="form">${t('openOrder')}</button>`;
+  const ship = shipOf(sc);
+  const save = ship > 0 ? `<p class="wy-good">${t('saveEstimate', money(ship, sc.currency), money(Math.ceil(ship / 3), sc.currency))}</p>` : '';
   const p = el(`<div class="wy">${head(sc.seller)}
-    <div class="wy-b"><div class="wy-pot" hidden></div>${gauge(sc)}${action}</div></div>`);
+    <div class="wy-b">${save}<div class="wy-pot" hidden></div>${gauge(sc)}${action}</div></div>`);
   const btn = p.querySelector('[data-act=form]');
   if (btn) btn.disabled = true;
   potential(p.querySelector('.wy-pot'), sc.seller).then(st => {
@@ -244,8 +246,12 @@ async function managePanel(sc, code) {
     <div class="wy-row"><span>${t('members')}</span><b>${accepted.length}</b></div>
     <div class="wy-list">${rows}</div>
     <div class="wy-row"><a href="${WEB_URL}/o/${esc(code)}" target="_blank" rel="noopener">${WEB_URL.replace(/^https:\/\//, '')}/o/${esc(code)}</a></div>
+    <div class="wy-share"><button class="wy-btn sec" type="button" data-act="copy">${t('copyLink')}</button>
+    <a class="wy-btn sec" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t('shareText', sc.seller) + ' ' + WEB_URL + '/o/' + code)}">WhatsApp</a></div>
     <button class="wy-btn" type="button" data-act="close" ${v.status !== 'open' || shipOf(sc) === null ? 'disabled' : ''}>${v.status === 'open' ? t('closeOrder') : t('closed')}</button>
     <span class="wy-muted" data-err></span></div></div>`);
+  const cp = p.querySelector('[data-act=copy]');
+  cp.onclick = async () => { await navigator.clipboard.writeText(`${WEB_URL}/o/${code}`).catch(() => {}); cp.textContent = t('copied'); };
   const btn = p.querySelector('[data-act=close]');
   const errEl = p.querySelector('[data-err]');
   const ids = list => list.map(m => m.id).sort().join();

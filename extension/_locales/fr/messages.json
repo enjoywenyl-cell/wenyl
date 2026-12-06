@@ -336,5 +336,39 @@
   },
   "toPay": {
     "message": "à payer"
+  },
+  "potHigh": {
+    "message": "Vendeur idéal pour grouper : beaucoup de choix, des acheteurs confiants"
+  },
+  "potMid": {
+    "message": "Vendeur correct pour grouper"
+  },
+  "potLow": {
+    "message": "Peu de chances de trouver des participants chez ce vendeur"
+  },
+  "saveEstimate": {
+    "message": "Port seul : $SOLO$ · à 3, environ $SHARE$ chacun",
+    "placeholders": {
+      "solo": {
+        "content": "$1"
+      },
+      "share": {
+        "content": "$2"
+      }
+    }
+  },
+  "copyLink": {
+    "message": "Copier le lien"
+  },
+  "copied": {
+    "message": "Copié"
+  },
+  "shareText": {
+    "message": "Je passe une commande chez $SELLER$ sur Discogs, rejoins-moi pour partager le port :",
+    "placeholders": {
+      "seller": {
+        "content": "$1"
+      }
+    }
   }
 }
