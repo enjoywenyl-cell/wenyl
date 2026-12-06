@@ -36,12 +36,12 @@ async function call(name, args) {
   return data;
 }
 
-function signIn() {
-  app.innerHTML = `<div class="card"><h1>${t('signIn')}</h1>
+const signInCard = () => `<div class="card em"><b>${t('signInToJoin')}</b>
     <input id="email" type="email" placeholder="${t('email')}" autocomplete="email">
     <button id="send">${t('sendCode')}</button>
     <input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="${t('code')}" hidden>
     <button id="verify" hidden>${t('verify')}</button></div>`;
+function bindSignIn() {
   const $ = id => document.getElementById(id);
   $('send').onclick = async () => {
     // Lien magique : l'email ramène directement sur cette commande, déjà connecté. Le code reste en secours (autre appareil).
@@ -82,6 +82,26 @@ function placeCard(v) {
   return `<div class="card"><span class="muted">${t('handoverAt')}</span><b>Ⓜ ${esc(v.station)}</b>
     ${v.slots ? `<span>${esc(v.slots)}</span>` : ''}${v.handover_details ? `<span>${esc(v.handover_details)}</span>` : ''}
     <a href="${mapsUrl(v.station)}" target="_blank" rel="noopener">${t('directions')}</a></div>`;
+}
+
+// Ce qui donne envie et rassure : qui organise, comment ça marche, ce qu'on risque (rien).
+function trust(v) {
+  const o = v.organiser, bits = [];
+  if (o.since) bits.push(t('trustSince', { year: new Date(o.since).getFullYear() }));
+  if (o.rating != null) bits.push(t('trustRating', { pct: o.rating, n: o.rating_count ?? 0 }));
+  if (o.handovers) bits.push(t(o.handovers === 1 ? 'trustHandoversOne' : 'trustHandovers', { n: o.handovers }));
+  if (!bits.length) return '';
+  return `<div class="card"><span class="muted">${t('organiser')}${o.username ? ' · <b>' + esc(o.username) + '</b>' : ''}</span>
+    <div class="chips">${bits.map(b => `<span class="chip">${b}</span>`).join('')}</div></div>`;
+}
+const how = () => `<div class="card"><b>${t('howTitle')}</b><ol class="steps">${[1, 2, 3].map(i => `<li>${t('how' + i)}</li>`).join('')}</ol>
+  <ul class="safe">${[1, 2, 3].map(i => `<li>${t('safe' + i)}</li>`).join('')}</ul></div>`;
+function share(v) {
+  const url = location.origin + location.pathname;
+  const text = t('shareText', { seller: v.seller }) + ' ' + url;
+  return `<div class="card"><b>${t('shareTitle')}</b><span class="muted">${t('pitch')}</span><div class="row">
+    <button data-copy="${esc(url)}">${t('copyLink')}</button>
+    <a class="btn sec" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${t('whatsapp')}</a></div></div>`;
 }
 
 function joinForm(v) {
@@ -151,8 +171,9 @@ function organiserView(v) {
     ? `<div class="card"><label class="muted" for="oid">${t('orderId')}</label><input id="oid"><button id="ordered">${t('saveOrderId')}</button></div>`
     : `<div class="card"><span class="muted">${t('orderAfter', { time: deadline(v.closed_at) })}</span></div>`;
   if (v.status === 'ordered') step = `<button id="arrived">${t('markArrived')}</button>`;
-  if (['open', 'closed'].includes(v.status)) step += `<button class="sec" id="cancel">${t('cancelOrder')}</button>`;
-  return list + step;
+  const sh = v.status === 'open' ? share(v) : '';
+  const empty = v.status === 'open' && !list ? `<div class="card"><span class="muted">${t('noMembersYet')}</span></div>` : '';
+  return sh + empty + list + step;
 }
 
 function bind(v) {
@@ -191,16 +212,26 @@ function bind(v) {
 
 async function render() {
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) return signIn();
+  // order_view est publique : on présente la commande avant même la connexion.
   const v = await call('order_view', { p_code: code });
   if (!v) { app.innerHTML = `<p class="muted">${t('notFound')}</p>`; return; }
   currency = v.currency;
-  const head = `<h1>${esc(v.seller)} · ${v.counts.records}</h1>`;
+  const n = v.counts.members;
+  const head = `<header class="hero"><span class="brand"><img src="/store/icon.png" alt="">Wenyl</span>
+    <span class="kicker">${t('groupOrder')}</span><h1>${esc(v.seller)}</h1>
+    <span class="muted">${n === 1 ? t('membersOne') : t('membersCount', { n })} · ${t(v.counts.records === 1 ? 'recordsOne' : 'recordsCount', { n: v.counts.records })}</span></header>`;
   if (v.status === 'cancelled') { app.innerHTML = `${head}<div class="card"><span>${t('cancelled')}</span></div>`; return; }
-  app.innerHTML = `${head}
-    <span class="muted">${v.organiser.username ? t('organisedBy', { name: esc(v.organiser.username) }) + ' · ' : ''}${(v.counts.members === 1 ? t('membersOne') : t('membersCount', { n: v.counts.members }))}</span>
-    ${tabs(v.status)}${placeCard(v)}${v.status === 'open' ? gauge(v) : ''}${v.is_organiser ? organiserView(v) : memberView(v)}
-    ${matchMedia('(pointer: fine)').matches ? `<button class="sec" id="phone">${t('continueOnPhone')}</button><div id="qr" class="card" hidden></div>` : ''}`;
+  const inside = v.is_organiser || ['requested', 'accepted', 'paid', 'handed', 'not_collected'].includes(v.me?.status);
+  const pitch = v.status === 'open' && !inside ? `<p class="pitch">${t('pitch')}</p>` : '';
+  const intro = v.status === 'open' && !inside ? how() : '';
+  if (!session) {
+    app.innerHTML = `${head}${pitch}${placeCard(v)}${trust(v)}${intro}${signInCard()}`;
+    return bindSignIn();
+  }
+  const cancel = v.is_organiser && ['open', 'closed'].includes(v.status) ? `<button class="link" id="cancel">${t('cancelOrder')}</button>` : '';
+  app.innerHTML = `${head}${pitch}${inside ? tabs(v.status) : ''}${placeCard(v)}${v.is_organiser ? '' : trust(v)}
+    ${v.status === 'open' ? gauge(v) : ''}${intro}${v.is_organiser ? organiserView(v) : memberView(v)}
+    ${matchMedia('(pointer: fine)').matches ? `<button class="sec" id="phone">${t('continueOnPhone')}</button><div id="qr" class="card" hidden></div>` : ''}${cancel}`;
   bind(v);
 }
 
