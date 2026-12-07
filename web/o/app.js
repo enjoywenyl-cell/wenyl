@@ -16,6 +16,7 @@ const code = location.pathname.split('/').pop();
 const app = document.getElementById('app');
 const msg = document.getElementById('msg');
 document.getElementById('foot').textContent = t('notAffiliated');
+document.body.insertAdjacentHTML('afterbegin', `<header class="topbar"><a href="/" class="mark">WENYL</a><span class="cat">CAT. WNL-001</span></header>`);
 document.documentElement.lang = lang;
 
 let currency = 'EUR';
@@ -218,21 +219,21 @@ async function render() {
   if (!v) { app.innerHTML = `<p class="muted">${t('notFound')}</p>`; return; }
   currency = v.currency;
   const n = v.counts.members;
-  const head = `<header class="hero"><a class="brand" href="/"><img src="/store/icon.png" alt="">Wenyl</a>
-    ${v.status === 'open' ? ART.hero : ''}<span class="kicker">${t('groupOrder')}</span><h1>${esc(v.seller)}</h1>
+  const head = `<header class="hero"><span class="kicker">${t('groupOrder')}</span><h1>${esc(v.seller)}</h1>
     <span class="muted">${n === 1 ? t('membersOne') : t('membersCount', { n })} · ${t(v.counts.records === 1 ? 'recordsOne' : 'recordsCount', { n: v.counts.records })}</span></header>`;
   if (v.status === 'cancelled') { app.innerHTML = `${head}<div class="card"><span>${t('cancelled')}</span></div>`; return; }
   const inside = v.is_organiser || ['requested', 'accepted', 'paid', 'handed', 'not_collected'].includes(v.me?.status);
   const pitch = v.status === 'open' && !inside ? `<p class="pitch">${t('pitch')}</p>` : '';
   const intro = v.status === 'open' && !inside ? how() : '';
   if (!session) {
-    app.innerHTML = `${head}${pitch}${placeCard(v)}${trust(v)}${intro}${signInCard()}`;
+    app.innerHTML = `${head}<div class="cols"><div class="col">${pitch}${placeCard(v)}${trust(v)}</div><div class="col">${intro}${signInCard()}</div></div>`;
     return bindSignIn();
   }
   const cancel = v.is_organiser && ['open', 'closed'].includes(v.status) ? `<button class="link" id="cancel">${t('cancelOrder')}</button>` : '';
-  app.innerHTML = `${head}${pitch}${inside ? tabs(v.status) : ''}${placeCard(v)}${v.is_organiser ? '' : trust(v)}
-    ${v.status === 'open' ? gauge(v) : ''}${intro}${v.is_organiser ? organiserView(v) : memberView(v)}
-    ${matchMedia('(pointer: fine)').matches ? `<button class="sec" id="phone">${t('continueOnPhone')}</button><div id="qr" class="card" hidden></div>` : ''}${cancel}`;
+  app.innerHTML = `${head}${inside ? tabs(v.status) : ''}<div class="cols">
+    <div class="col">${pitch}${placeCard(v)}${v.is_organiser ? '' : trust(v)}${v.status === 'open' ? gauge(v) : ''}
+      ${matchMedia('(pointer: fine)').matches ? `<button class="sec" id="phone">${t('continueOnPhone')}</button><div id="qr" class="card" hidden></div>` : ''}</div>
+    <div class="col">${intro}${v.is_organiser ? organiserView(v) : memberView(v)}${cancel}</div></div>`;
   bind(v);
 }
 

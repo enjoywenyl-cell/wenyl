@@ -168,3 +168,19 @@ body.home{overflow-x:hidden}
   .deck,.side,.hero2,.end{padding-left:18px;padding-right:18px}
 }
 @media (max-width:860px) and (min-width:641px){.topbar nav{gap:16px}.topbar nav a{font-size:11px}}
+
+/* Page commande pleine largeur : barre du haut, en-tête vendeur en bandeau, deux colonnes sur écran large */
+body.order .topbar{display:flex;gap:24px;align-items:center;padding:16px clamp(18px,4vw,56px);border-bottom:2px solid var(--ink);background:var(--paper)}
+body.order .topbar .mark{font-weight:900;font-size:22px;letter-spacing:-.04em;text-decoration:none}
+body.order .topbar .cat{font:11px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.15em;color:var(--grey)}
+body.order main{max-width:none;padding:0 0 56px;gap:0}
+body.order main>.hero{padding:clamp(28px,4vw,56px) clamp(18px,4vw,56px) clamp(20px,3vw,36px);border-bottom:2px solid var(--ink);gap:10px}
+body.order main>.hero h1{font-size:clamp(24px,7.6vw,96px);line-height:.9}
+body.order main>.tabs{margin:24px clamp(18px,4vw,56px) 0;font-size:11px}
+body.order main>.tabs span{padding:12px 4px}
+body.order .cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,40px);padding:24px clamp(18px,4vw,56px) 0;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+body.order main>p.muted{padding:40px clamp(18px,4vw,56px)}
+body.order .msg{max-width:none;margin:0;border-left:0;border-bottom:2px solid var(--ink);padding:12px clamp(18px,4vw,56px);background:var(--hot);color:#fff;font-weight:700}
+body.order>footer{max-width:none;padding:22px clamp(18px,4vw,56px);border-top:2px solid var(--ink)}
+@media (max-width:820px){body.order .cols{grid-template-columns:1fr}}
