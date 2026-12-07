@@ -121,5 +121,11 @@
   "h_faq3": "¿Y si el organizador no hace el pedido?|El número de pedido de Discogs aparece en la página del pedido en cuanto se realiza. Los organizadores están verificados y sus primeros pedidos limitados a 60 € por parte.",
   "h_faq4": "¿Tengo que instalar algo?|Sí, la extensión de Chrome Wenyl. Lee tu perfil público de Discogs para verificar tu cuenta y te ayuda a abrir o unirte a un pedido desde tu carrito. No pide tu contraseña de Discogs.",
   "h_faq5": "¿Qué datos guardáis?|Tu e-mail, tu usuario de Discogs, una posición redondeada a 1 km y tus pedidos. No se vende nada. Detalles en la política de privacidad.",
-  "h_pill": "envío compartido"
+  "h_sideA": "Cara A",
+  "h_sideB": "Cara B",
+  "h_notes": "Notas de portada",
+  "h_sleeve": "para todos",
+  "h_strip1": "Envío compartido entre vecinos",
+  "h_strip2": "Entrega en mano en el metro",
+  "h_strip3": "0 € antes del cierre"
 }

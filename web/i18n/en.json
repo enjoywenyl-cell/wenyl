@@ -121,5 +121,11 @@
   "h_faq3": "What if the organiser never orders?|The Discogs order number appears on the order page as soon as it's placed. Organisers are verified and their first orders are capped at €60 per share.",
   "h_faq4": "Do I need to install anything?|Yes, the Wenyl Chrome extension. It reads your public Discogs profile to verify your account and helps you open or join an order from your cart. No Discogs password needed.",
   "h_faq5": "What data do you keep?|Your email, Discogs username, a position rounded to about 1 km, and your orders. Nothing is sold. Details are in the privacy policy.",
-  "h_pill": "shared shipping"
+  "h_sideA": "Side A",
+  "h_sideB": "Side B",
+  "h_notes": "Liner notes",
+  "h_sleeve": "for everyone",
+  "h_strip1": "Shipping shared with neighbours",
+  "h_strip2": "Handed over at the metro",
+  "h_strip3": "€0 before closing"
 }

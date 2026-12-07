@@ -121,5 +121,11 @@
   "h_faq3": "Und wenn der Organisator nicht bestellt?|Die Discogs-Bestellnummer erscheint auf der Bestellseite, sobald bestellt wurde. Organisatoren sind geprüft, ihre ersten Bestellungen auf 60 € pro Anteil begrenzt.",
   "h_faq4": "Muss ich etwas installieren?|Ja, die Wenyl-Chrome-Erweiterung. Sie liest dein öffentliches Discogs-Profil zur Prüfung und hilft dir, aus dem Warenkorb eine Bestellung zu eröffnen oder beizutreten. Kein Discogs-Passwort nötig.",
   "h_faq5": "Welche Daten speichert ihr?|Deine E-Mail, deinen Discogs-Namen, eine auf ca. 1 km gerundete Position und deine Bestellungen. Nichts wird verkauft. Details in der Datenschutzerklärung.",
-  "h_pill": "geteilter Versand"
+  "h_sideA": "Seite A",
+  "h_sideB": "Seite B",
+  "h_notes": "Linernotes",
+  "h_sleeve": "für alle",
+  "h_strip1": "Versand mit Nachbarn geteilt",
+  "h_strip2": "Übergabe an der U-Bahn",
+  "h_strip3": "0 € vor dem Abschluss"
 }

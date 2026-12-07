@@ -121,5 +121,11 @@
   "h_faq3": "Et si l’organisateur ne commande pas ?|Le numéro de commande Discogs s’affiche sur la page de la commande dès qu’elle est passée. Les organisateurs sont vérifiés et leurs premières commandes plafonnées à 60 € par part.",
   "h_faq4": "Faut-il installer quelque chose ?|Oui, l’extension Chrome Wenyl. Elle lit ton profil Discogs public pour vérifier ton compte et t’aide à ouvrir ou rejoindre une commande depuis ton panier. Aucun mot de passe Discogs demandé.",
   "h_faq5": "Quelles données gardez-vous ?|Ton e-mail, ton pseudo Discogs, ta position arrondie à environ 1 km et tes commandes. Rien n’est revendu. Le détail est dans la politique de confidentialité.",
-  "h_pill": "partage de port"
+  "h_sideA": "Face A",
+  "h_sideB": "Face B",
+  "h_notes": "Notes de pochette",
+  "h_sleeve": "pour tout le monde",
+  "h_strip1": "Port partagé entre voisins",
+  "h_strip2": "Remise en main propre au métro",
+  "h_strip3": "0 € avant la clôture"
 }
