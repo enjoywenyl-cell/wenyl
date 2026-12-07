@@ -8,10 +8,10 @@ const LOCALES: Record<string, string> = { en: 'en-GB', de: 'de-DE', es: 'es-ES',
 
 // Libellés courts, une ligne par événement et par langue.
 const TXT: Record<string, Record<string, string>> = {
-  en: { request: 'New request · {seller}', accepted: 'Accepted · {seller}', closed: 'To pay · {seller}', arrived: 'Parcel arrived · {seller}', due: '{amount} to pay before {time}' },
-  de: { request: 'Neue Anfrage · {seller}', accepted: 'Angenommen · {seller}', closed: 'Zu zahlen · {seller}', arrived: 'Paket da · {seller}', due: '{amount} zahlen bis {time}' },
-  es: { request: 'Nueva solicitud · {seller}', accepted: 'Aceptado · {seller}', closed: 'A pagar · {seller}', arrived: 'Paquete llegado · {seller}', due: '{amount} a pagar antes de {time}' },
-  fr: { request: 'Nouvelle demande · {seller}', accepted: 'Accepté · {seller}', closed: 'À payer · {seller}', arrived: 'Colis arrivé · {seller}', due: '{amount} à payer avant {time}' },
+  en: { message: 'New message · {seller}', request: 'New request · {seller}', accepted: 'Accepted · {seller}', closed: 'To pay · {seller}', arrived: 'Parcel arrived · {seller}', due: '{amount} to pay before {time}' },
+  de: { message: 'Neue Nachricht · {seller}', request: 'Neue Anfrage · {seller}', accepted: 'Angenommen · {seller}', closed: 'Zu zahlen · {seller}', arrived: 'Paket da · {seller}', due: '{amount} zahlen bis {time}' },
+  es: { message: 'Nuevo mensaje · {seller}', request: 'Nueva solicitud · {seller}', accepted: 'Aceptado · {seller}', closed: 'A pagar · {seller}', arrived: 'Paquete llegado · {seller}', due: '{amount} a pagar antes de {time}' },
+  fr: { message: 'Nouveau message · {seller}', request: 'Nouvelle demande · {seller}', accepted: 'Accepté · {seller}', closed: 'À payer · {seller}', arrived: 'Colis arrivé · {seller}', due: '{amount} à payer avant {time}' },
 };
 
 type Order = { id: string; organiser: string; seller: string; code: string; currency: string; status: string; closed_at: string | null };
@@ -74,6 +74,15 @@ Deno.serve(async req => {
         if (requested) await sendAll([send(o.organiser, 'request', o)]);
         if (accepted) await sendAll([send(pa.member, 'accepted', o)]);
       }
+    }
+    // Nouveau message : à l'autre partie du fil, au plus un e-mail par 15 min et par fil (pas pendant une conversation).
+    if (table === 'messages' && type === 'INSERT') {
+      const { data: pa } = await sb.from('participations').select('member, order_id').eq('id', record.participation_id).single();
+      const o = pa && await orderById(pa.order_id);
+      const { count } = await sb.from('messages').select('id', { count: 'exact', head: true })
+        .eq('participation_id', record.participation_id).lt('id', record.id)
+        .gt('created_at', new Date(new Date(record.created_at).getTime() - 15 * 60e3).toISOString());
+      if (pa && o && !count) await sendAll([send(record.author === o.organiser ? pa.member : o.organiser, 'message', o)]);
     }
     if (table === 'open_orders' && type === 'UPDATE' && old_record?.status !== record.status && ['closed', 'arrived'].includes(record.status)) {
       const o = await orderById(record.id);

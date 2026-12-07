@@ -131,5 +131,12 @@
   "h_b3": "Organisateurs vérifiés|Compte Discogs d’au moins 1 an, 10 avis minimum et 90 % d’avis positifs.",
   "h_b4": "Vendeurs fiables|Uniquement des vendeurs Discogs à 99 % d’avis positifs ou plus.",
   "h_b5": "Montants plafonnés|60 € maximum par part tant qu’un organisateur n’a pas terminé 3 commandes.",
-  "h_b6": "Remise en main propre|Dans une station de métro, contre un code que toi seul connais."
+  "h_b6": "Remise en main propre|Dans une station de métro, contre un code que toi seul connais.",
+  "chatTitle": "Messages",
+  "chatEmpty": "Pas encore de message. Calez ici le point de rendez-vous.",
+  "chatQuick1": "J’arrive dans 5 min",
+  "chatQuick2": "Je suis là",
+  "chatQuick3": "J’ai du retard",
+  "chatPlaceholder": "Sortie, quai, heure…",
+  "send": "Envoyer"
 }

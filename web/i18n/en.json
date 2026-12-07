@@ -131,5 +131,12 @@
   "h_b3": "Verified organisers|Discogs account at least 1 year old, 10+ ratings and 90% positive feedback.",
   "h_b4": "Reliable sellers|Only Discogs sellers with 99% positive feedback or more.",
   "h_b5": "Capped amounts|€60 max per share until an organiser has completed 3 orders.",
-  "h_b6": "In-person handover|At a metro station, against a code only you know."
+  "h_b6": "In-person handover|At a metro station, against a code only you know.",
+  "chatTitle": "Messages",
+  "chatEmpty": "No messages yet. Agree on the exact meeting spot here.",
+  "chatQuick1": "Arriving in 5 min",
+  "chatQuick2": "I’m here",
+  "chatQuick3": "Running late",
+  "chatPlaceholder": "Exit, platform, time…",
+  "send": "Send"
 }

@@ -131,5 +131,12 @@
   "h_b3": "Geprüfte Organisatoren|Discogs-Konto seit mindestens 1 Jahr, 10+ Bewertungen und 90 % positiv.",
   "h_b4": "Zuverlässige Verkäufer|Nur Discogs-Verkäufer mit mindestens 99 % positiven Bewertungen.",
   "h_b5": "Begrenzte Beträge|Max. 60 € pro Anteil, bis ein Organisator 3 Bestellungen abgeschlossen hat.",
-  "h_b6": "Persönliche Übergabe|An einer U-Bahn-Station, gegen einen Code, den nur du kennst."
+  "h_b6": "Persönliche Übergabe|An einer U-Bahn-Station, gegen einen Code, den nur du kennst.",
+  "chatTitle": "Nachrichten",
+  "chatEmpty": "Noch keine Nachricht. Vereinbart hier den genauen Treffpunkt.",
+  "chatQuick1": "Bin in 5 Min da",
+  "chatQuick2": "Bin da",
+  "chatQuick3": "Ich verspäte mich",
+  "chatPlaceholder": "Ausgang, Gleis, Uhrzeit…",
+  "send": "Senden"
 }

@@ -10,7 +10,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
 select upsert_profile('{"discogs_username":"org_test","discogs_since":"2017-01-01","rating":99.6,"rating_count":214,"lat":48.8641,"lng":2.3780,"postcode":"75011","phone":"+33600000001","payment_methods":[{"type":"wero","handle":"+33600000001","preferred":true}]}');
 select set_config('t.code', code, true), set_config('t.oid', id::text, true)
-from open_order('{"seller":"brooklyn-wax","postcode":"75011","lat":48.86,"lng":2.37,"free_shipping_threshold_cents":15000,"group_link":"https://chat.example.org/wenyl","records":[{"listing_id":"1","title":"A","price_cents":2400}]}');
+from open_order('{"seller":"brooklyn-wax","station":"Oberkampf","postcode":"75011","lat":48.86,"lng":2.37,"free_shipping_threshold_cents":15000,"group_link":"https://chat.example.org/wenyl","records":[{"listing_id":"1","title":"A","price_cents":2400}]}');
 
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', true);
 select upsert_profile('{"discogs_username":"member_test","discogs_since":"2020-01-01","lat":48.85,"lng":2.36,"postcode":"75011"}');
@@ -68,6 +68,21 @@ do $$ begin
   if order_view(current_setting('t.code'))->'organiser'->>'phone' is distinct from '+33600000001' then
     raise exception 'FAIL: téléphone absent après acceptation';
   end if;
+end $$;
+
+-- m. fil de remise : le membre et l'organisateur écrivent et se lisent, un tiers ne voit rien
+insert into messages (participation_id, body) values (current_setting('t.pid')::uuid, 'Sortie 2');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+insert into messages (participation_id, body) values (current_setting('t.pid')::uuid, 'OK, 19h');
+do $$ begin
+  if (select count(*) from messages) <> 2 then raise exception 'FAIL: l''organisateur ne lit pas le fil'; end if;
+end $$;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', true);
+do $$ begin
+  if (select count(*) from messages) <> 0 then raise exception 'FAIL: un tiers lit le fil'; end if;
+  insert into messages (participation_id, body) values (current_setting('t.pid')::uuid, 'spam');
+  raise exception 'FAIL: un tiers écrit dans le fil';
+exception when insufficient_privilege then null;
 end $$;
 
 -- a. un tiers qui n'a rien demandé ne voit ni identité, ni moyens de paiement, ni lien de groupe

@@ -129,6 +129,65 @@ function payCard(v) {
     <div class="card">${rows}${phone}</div>`;
 }
 
+// Fil de remise : un par participant, entre lui et l'organisateur, en temps réel (table messages, RLS).
+const CHAT_OPEN = ['accepted', 'paid'];
+const chatOpen = (v, status) => CHAT_OPEN.includes(status) && !['done', 'cancelled'].includes(v.status);
+const seenKey = id => 'wy-seen-' + id;
+let myId = null, openThread = null, lastIds = {};
+const chatCard = (pid, who) => `<div class="card chat" data-thread="${pid}"><b>${t('chatTitle')}${who ? ' · ' + esc(who) : ''}</b>
+  <div class="log" aria-live="polite"><span class="muted">${t('chatEmpty')}</span></div>
+  <div class="row quick"><button class="sec" data-quick="chatQuick1">${t('chatQuick1')}</button>
+    <button class="sec" data-quick="chatQuick2">${t('chatQuick2')}</button><button class="sec" data-quick="chatQuick3">${t('chatQuick3')}</button></div>
+  <form class="row say"><input maxlength="500" placeholder="${t('chatPlaceholder')}" aria-label="${t('chatPlaceholder')}"><button>${t('send')}</button></form></div>`;
+function bubble(m) {
+  const time = new Date(m.created_at).toLocaleTimeString(LANGS[lang], { hour: '2-digit', minute: '2-digit' });
+  return `<p class="${m.author === myId ? 'me' : ''}">${esc(m.body)}<small>${time}</small></p>`;
+}
+async function mountChat(box) {
+  const pid = box.dataset.thread, log = box.querySelector('.log'), input = box.querySelector('input');
+  openThread = pid;
+  const { data } = await sb.from('messages').select('*').eq('participation_id', pid).order('id');
+  if (data?.length) { log.innerHTML = data.map(bubble).join(''); seen(pid, data.at(-1).id); }
+  log.scrollTop = log.scrollHeight;
+  const post = async body => {
+    if (!body.trim()) return;
+    const { error } = await sb.from('messages').insert({ participation_id: pid, body: body.trim() });
+    if (error) return say('genericError');
+    input.value = '';
+  };
+  box.querySelector('form').onsubmit = e => { e.preventDefault(); post(input.value); };
+  // « Je suis là » se complète (sortie, quai) ; les deux autres partent tout de suite.
+  box.querySelectorAll('[data-quick]').forEach(b => {
+    b.onclick = () => b.dataset.quick === 'chatQuick2' ? (input.value = t('chatQuick2') + ' — ', input.focus()) : post(t(b.dataset.quick));
+  });
+}
+function seen(pid, id) { localStorage.setItem(seenKey(pid), id); document.querySelector(`[data-chat="${pid}"]`)?.classList.remove('new'); }
+const unread = pid => (lastIds[pid] ?? 0) > +(localStorage.getItem(seenKey(pid)) ?? 0);
+function onMessage(m) {
+  lastIds[m.participation_id] = m.id;
+  const box = document.querySelector(`.chat[data-thread="${m.participation_id}"]`);
+  if (!box) return document.querySelector(`[data-chat="${m.participation_id}"]`)?.classList.add('new');
+  const log = box.querySelector('.log');
+  if (!log.querySelector('p')) log.innerHTML = '';
+  log.insertAdjacentHTML('beforeend', bubble(m));
+  log.scrollTop = log.scrollHeight;
+  seen(m.participation_id, m.id);
+}
+let channel = null;
+async function listen(v) {
+  myId ??= (await sb.auth.getUser()).data.user?.id;
+  if (v.is_organiser) {
+    const ids = v.members.filter(m => chatOpen(v, m.status)).map(m => m.id);
+    if (ids.length) {
+      const { data } = await sb.from('messages').select('participation_id, id').in('participation_id', ids).order('id');
+      (data ?? []).forEach(m => { lastIds[m.participation_id] = m.id; });
+      ids.forEach(id => document.querySelector(`[data-chat="${id}"]`)?.classList.toggle('new', unread(id)));
+    }
+  }
+  // La RLS de Realtime ne transmet que les fils dont on est partie.
+  channel ??= sb.channel('chat').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, p => onMessage(p.new)).subscribe();
+}
+
 function memberView(v) {
   const me = v.me;
   let body = '';
@@ -153,6 +212,7 @@ function memberView(v) {
     body = `<div class="card"><span>${t(me.status === 'handed' ? 'handedOver' : me.status === 'paid' ? 'paid' : me.status)}</span>
       ${v.discogs_order_id ? `<span class="muted">${t('orderNumber', { id: esc(v.discogs_order_id) })}</span>` : ''}</div>`;
   }
+  if (me && chatOpen(v, me.status)) body += chatCard(me.id, v.organiser.username);
   return body;
 }
 
@@ -163,8 +223,10 @@ function organiserView(v) {
     if (v.status === 'open' && m.status === 'accepted') act = `<button class="sec" data-remove="${m.id}">${t('remove')}</button>`;
     if (v.status === 'closed' && m.status === 'accepted') act = `<button data-paid="${m.id}">${t('markPaid')}</button>`;
     if (v.status === 'arrived' && m.status === 'paid') act = `<input data-code-for="${m.id}" inputmode="numeric" maxlength="4" placeholder="${t('enterCode')}" style="width:90px"><button data-handover="${m.id}">${t('confirmHandover')}</button>`;
+    if (chatOpen(v, m.status)) act += `<button class="sec dot" data-chat="${m.id}">${t('chatTitle')}</button>`;
     return `<div class="card"><div class="kv"><b>${esc(m.username)}</b><span>${m.records.length} · ${money(m.due_cents)}</span></div>
-      <span class="muted">${t(m.status === 'handed' ? 'handedOver' : m.status)}</span><div class="row">${act}</div></div>`;
+      <span class="muted">${t(m.status === 'handed' ? 'handedOver' : m.status)}</span><div class="row">${act}</div></div>
+      ${openThread === m.id ? chatCard(m.id, m.username) : ''}`;
   }).join('');
   let step = '';
   // « Commandé » seulement quand le serveur l'accepte : 6 h après la clôture, ou plus personne à attendre.
@@ -205,6 +267,9 @@ function bind(v) {
     box.innerHTML = `<img alt="" width="200" height="200" style="align-self:center" src="${await toDataURL(location.href, { width: 400, margin: 1 })}"><span class="muted">${t('scanHint')}</span>`;
     box.hidden = false;
   };
+  app.querySelectorAll('[data-chat]').forEach(b => { b.onclick = () => { openThread = openThread === b.dataset.chat ? null : b.dataset.chat; render(); }; });
+  app.querySelectorAll('.chat[data-thread]').forEach(mountChat);
+  listen(v);
   on('#newcode', () => call('regenerate_handover_code', { p_participation: v.me.id }));
   on('[data-handover]', async b => {
     const ok = await call('confirm_handover', { p_participation: b.dataset.handover, p_code: app.querySelector(`[data-code-for="${b.dataset.handover}"]`).value.trim() });

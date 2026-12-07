@@ -131,5 +131,12 @@
   "h_b3": "Organizadores verificados|Cuenta de Discogs de al menos 1 año, 10+ valoraciones y 90 % positivas.",
   "h_b4": "Vendedores fiables|Solo vendedores de Discogs con 99 % o más de valoraciones positivas.",
   "h_b5": "Importes limitados|60 € máx. por parte hasta que un organizador complete 3 pedidos.",
-  "h_b6": "Entrega en mano|En una estación de metro, a cambio de un código que solo tú conoces."
+  "h_b6": "Entrega en mano|En una estación de metro, a cambio de un código que solo tú conoces.",
+  "chatTitle": "Mensajes",
+  "chatEmpty": "Aún no hay mensajes. Acordad aquí el punto exacto.",
+  "chatQuick1": "Llego en 5 min",
+  "chatQuick2": "Ya estoy aquí",
+  "chatQuick3": "Voy con retraso",
+  "chatPlaceholder": "Salida, andén, hora…",
+  "send": "Enviar"
 }
