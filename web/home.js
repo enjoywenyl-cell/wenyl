@@ -19,44 +19,65 @@ const receipt = `<div class="receipt"><span>${t('h_exTitle')}</span><hr>
   <p><span>${t('h_exAlone')}</span><s>${eur(1800)}</s></p>
   <p><span>${t('h_exGroup')}</span><b>${eur(450)}</b></p><hr><small>${t('h_exNote')}</small></div>`;
 
-// Disque qui sort de sa pochette (SVG dessiné à la main, pas de banque d'images).
-const grooves = Array.from({ length: 9 }, (_, i) => `<circle cx="300" cy="200" r="${170 - i * 12}" fill="none" stroke="#2A2A2A" stroke-width="1"/>`).join('');
-// Le disque sort de la pochette, le bras se pose, le disque tourne (CSS). Tout en SVG.
-const sleeve = `<svg class="sleeve" viewBox="0 0 560 400" aria-hidden="true">
-  <g class="slide"><g class="spin">
-    <circle cx="300" cy="200" r="182" fill="#111"/>${grooves}
-    <path d="M300 40A160 160 0 0 1 438 120" fill="none" stroke="#fff" stroke-opacity=".10" stroke-width="18"/>
-    <circle cx="300" cy="200" r="56" fill="var(--hot)"/>
-    <text x="300" y="196" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#111" letter-spacing="2">WENYL</text>
-    <text x="300" y="212" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#111">WNL-001 · 33⅓</text>
-    <circle cx="300" cy="200" r="4" fill="var(--paper)"/></g></g>
-  <rect x="10" y="18" width="364" height="364" fill="var(--ink)"/>
-  <text x="34" y="300" font-family="Helvetica Neue,Arial,sans-serif" font-weight="800" font-size="92" fill="var(--paper)" letter-spacing="-4">1 PORT</text>
-  <text x="34" y="356" font-family="Georgia,serif" font-style="italic" font-size="44" fill="var(--hot)">${t('h_sleeve')}</text>
-  <text x="34" y="54" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="var(--paper)" letter-spacing="2">SIDE A · SIDE B</text>
-  <g class="arm"><circle cx="528" cy="44" r="20" fill="#CFC8BB" stroke="var(--ink)" stroke-width="2"/>
-    <path d="M528 44L520 200L452 262" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="436" y="254" width="26" height="16" rx="2" transform="rotate(-42 449 262)" fill="var(--ink)"/>
-    <circle cx="528" cy="44" r="6" fill="var(--ink)"/></g></svg>`;
+// Disque vu de dessus, deux faces : A = comment ça marche, B = pourquoi tu peux y aller. Clic = il se retourne.
+const grooves = Array.from({ length: 14 }, (_, i) => `<circle cx="200" cy="200" r="${188 - i * 9}" fill="none" stroke="#262626" stroke-width="1"/>`).join('');
+const face = (side, color, title) => `<svg class="face ${side}" viewBox="0 0 400 400" aria-hidden="true"><g class="spin">
+  <circle cx="200" cy="200" r="198" fill="#0E0E0E"/>${grooves}
+  <path d="M200 30A170 170 0 0 1 347 115" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="22"/>
+  <path d="M200 370A170 170 0 0 1 53 285" fill="none" stroke="#fff" stroke-opacity=".05" stroke-width="22"/>
+  <circle cx="200" cy="200" r="74" fill="${color}"/>
+  <text x="200" y="168" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="3" fill="#111">WENYL · WNL-001</text>
+  <text x="200" y="222" text-anchor="middle" font-family="Helvetica Neue,Arial,sans-serif" font-weight="900" font-size="58" fill="#111">${side.toUpperCase()}</text>
+  <text x="200" y="246" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="12" fill="#111">${title}</text>
+  <circle cx="200" cy="200" r="5" fill="var(--paper)"/></g></svg>`;
+const platter = `<div class="platter"><div class="disc"><div class="flip">
+    ${face('a', 'var(--hot)', t('h_howTitle'))}${face('b', '#1660D8', t('h_trustTitle'))}</div></div>
+  <svg class="arm" viewBox="0 0 120 300" aria-hidden="true"><circle cx="90" cy="30" r="22" fill="#CFC8BB" stroke="var(--ink)" stroke-width="2"/>
+    <path d="M90 30L84 210L40 262" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="22" y="252" width="28" height="17" rx="2" transform="rotate(-50 36 260)" fill="var(--ink)"/><circle cx="90" cy="30" r="7" fill="var(--ink)"/></svg>
+  <div class="sides" role="tablist"><button role="tab" data-side="a">${t('h_sideA')}</button><button role="tab" data-side="b">${t('h_sideB')}</button></div></div>`;
 
 const track = (n, h, d) => `<li data-no="${n}" data-tt="${h}"><span class="no">${n}<i class="eq"><b></b><b></b><b></b></i></span><span class="tt">${h}</span><span class="dd">${d}</span></li>`;
 const strip = list('h_strip', 3).join(' <i>●</i> ');
 
 document.getElementById('home').innerHTML = `
   <header class="topbar"><a href="/" class="mark">WENYL</a><span class="cat" id="np">CAT. WNL-001</span>
-    <nav><a href="#a">${t('h_sideA')}</a><a href="#b">${t('h_sideB')}</a><a href="#notes">${t('h_notes')}</a></nav></header>
-  <section class="hero">
-    <div><h1>${t('h_title')}</h1><p class="lead">${t('h_lead')}</p>${cta}<span class="note">${t('h_ctaNote')}</span></div>
-    <div class="art">${sleeve}${receipt}</div></section>
+    <nav><a href="#tracks" data-side="a">${t('h_sideA')}</a><a href="#tracks" data-side="b">${t('h_sideB')}</a><a href="#notes">${t('h_notes')}</a></nav></header>
   <div class="strip" aria-hidden="true"><div>${strip} <i>●</i> ${strip} <i>●</i> ${strip} <i>●</i> ${strip}</div></div>
-  <section class="side" id="a"><h2><em>${t('h_sideA')}</em>${t('h_howTitle')}</h2>
-    <ol class="tracks">${[1, 2, 3].map(i => track('A' + i, t('h_step' + i), t('h_step' + i + 'd'))).join('')}</ol></section>
-  <section class="side dark" id="b"><h2><em>${t('h_sideB')}</em>${t('h_trustTitle')}</h2>
-    <ol class="tracks">${list('h_trust', 6).map((x, i) => { const [h, d] = x.split('|'); return track('B' + (i + 1), h, d); }).join('')}</ol></section>
+  <div class="stage" data-side="a">
+    <div class="col">
+      <section class="hero"><h1>${t('h_title')}</h1><p class="lead">${t('h_lead')}</p>${cta}<span class="note">${t('h_ctaNote')}</span>${receipt}</section>
+      <section class="tl" id="tracks">
+        <div class="list a"><h2><em>${t('h_sideA')}</em>${t('h_howTitle')}</h2>
+          <ol class="tracks">${[1, 2, 3].map(i => track('A' + i, t('h_step' + i), t('h_step' + i + 'd'))).join('')}</ol>
+          <button class="turn" data-side="b">${t('h_turn')} ${t('h_sideB')} ↻</button></div>
+        <div class="list b"><h2><em>${t('h_sideB')}</em>${t('h_trustTitle')}</h2>
+          <ol class="tracks">${list('h_trust', 6).map((x, i) => { const [h, d] = x.split('|'); return track('B' + (i + 1), h, d); }).join('')}</ol>
+          <button class="turn" data-side="a">${t('h_turn')} ${t('h_sideA')} ↻</button></div>
+      </section></div>
+    ${platter}</div>
   <section class="side" id="notes"><h2><em>${t('h_notes')}</em>${t('h_faqTitle')}</h2>
     <div class="notes">${list('h_faq', 5).map(x => { const [q, a] = x.split('|'); return `<details><summary>${q}</summary><p>${a}</p></details>`; }).join('')}</div></section>
   <footer class="end"><span class="big">WENYL</span><div>${cta}<a href="mailto:enjoy.wenyl@gmail.com">enjoy.wenyl@gmail.com</a><a href="/privacy/">${t('h_privacy')}</a></div>
     <small>${t('notAffiliated')}</small></footer>`;
+
+// Retourner le disque : le bras se lève, le disque pivote, la liste change de face.
+const stage = document.querySelector('.stage');
+const sideBtns = document.querySelectorAll('.sides button');
+const setSide = (side, scroll) => {
+  sideBtns.forEach(b => b.setAttribute('aria-selected', b.dataset.side === side));
+  if (stage.dataset.side === side) return;
+  stage.classList.add('lift');
+  stage.dataset.side = side;
+  setTimeout(() => stage.classList.remove('lift'), 1100);
+  if (scroll) document.getElementById('tracks').scrollIntoView({ behavior: 'smooth' });
+};
+setSide('a');
+document.querySelectorAll('[data-side]').forEach(el => {
+  if (el === stage) return;
+  el.addEventListener('click', e => { e.preventDefault(); setSide(el.dataset.side, el.tagName === 'A' || el.classList.contains('turn')); });
+});
+document.querySelector('.disc').addEventListener('click', () => setSide(stage.dataset.side === 'a' ? 'b' : 'a'));
 
 // « En lecture » : la piste au milieu de l'écran s'allume et s'affiche dans la barre du haut.
 const np = document.getElementById('np');

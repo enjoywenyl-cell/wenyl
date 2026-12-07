@@ -128,5 +128,6 @@
   "h_strip1": "Shipping shared with neighbours",
   "h_strip2": "Handed over at the metro",
   "h_strip3": "€0 before closing",
-  "h_nowPlaying": "Now playing"
+  "h_nowPlaying": "Now playing",
+  "h_turn": "Flip to"
 }
