@@ -2,44 +2,45 @@
 <html><head><meta charset="utf-8">
 <link rel="stylesheet" href="../ui.css">
 <style>
-  /* .wy fait all:revert (prévu pour les panneaux injectés dans Discogs) : ne pas le mettre sur body. */
+  /* .wy fait all:revert (prévu pour les panneaux injectés dans Discogs) : ne pas le mettre sur body.
+     Même langage que wenyl-web : papier, encre, rouge, bleu Wenyl, angles droits, filets noirs. */
   html,body{margin:0}
-  body{width:360px;font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#101318;background:#F6F7F9}
-  .pop{margin:0;border:0;border-radius:0;background:#F6F7F9;box-shadow:none}
-  .top{display:flex;align-items:center;gap:8px;padding:14px 16px;background:#101318;color:#fff}
-  .top b{font-size:17px;letter-spacing:-.01em}
-  .top i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#fff 0 3px,#101318 3.5px 5px,#1660D8 5.5px);flex:none}
+  body{width:360px;font:14px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#141414;background:#F1ECE2}
+  .pop{margin:0;border:0;background:#F1ECE2;box-shadow:none}
+  .top{display:flex;align-items:center;gap:9px;padding:13px 16px;background:#F1ECE2;color:#141414;border-bottom:2px solid #141414}
+  .top b{font-size:20px;font-weight:900;letter-spacing:-.05em;text-transform:uppercase}
+  .top i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#F1ECE2 0 2px,#E8452C 2.5px 6px,#141414 6.5px);flex:none}
+  .top::after{content:"CAT. WNL-001";margin-left:auto;font:10px ui-monospace,Menlo,monospace;letter-spacing:.15em;color:#5E5A52}
   main{padding:14px 16px;display:flex;flex-direction:column;gap:14px}
-  section{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid #DCDFE5;border-radius:10px;padding:14px}
-  h2{font-size:15px;margin:0}
-  .wy-btn{width:100%;padding:11px 14px;font-size:14px}
-  .wy input[type=email],.wy select{font:inherit;border:1px solid #C4C9D2;border-radius:8px;padding:8px 10px;width:100%;background:#fff}
-  .wy input:focus,.wy select:focus{outline:2px solid #1660D8;outline-offset:-1px}
-  #code{font-size:22px;letter-spacing:.35em;text-align:center}
+  section{display:flex;flex-direction:column;gap:10px;background:#FFFDF8;border:2px solid #141414;padding:14px;box-shadow:4px 4px 0 #141414}
+  h2{font-size:15px;font-weight:900;letter-spacing:-.02em;text-transform:uppercase;margin:0}
+  .wy-btn{width:100%}
+  #code{font:700 22px ui-monospace,Menlo,monospace;letter-spacing:.35em;text-align:center}
   .pm{display:grid;grid-template-columns:72px 1fr auto;gap:8px;align-items:center}
-  .pm b{font-size:13.5px}
+  .pm b{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
   .star{cursor:pointer;display:flex}
   .star input{position:absolute;opacity:0;pointer-events:none}
-  .star span{font-size:12px;font-weight:600;padding:5px 8px;border-radius:999px;border:1px solid #DCDFE5;color:#8A919B;white-space:nowrap}
-  .star input:checked+span{background:#EAF1FD;border-color:#1660D8;color:#1660D8}
+  .star span{font:700 10.5px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border:1.5px solid #141414;color:#5E5A52;white-space:nowrap}
+  .star input:checked+span{background:#1660D8;border-color:#1660D8;color:#fff}
   .star input:focus-visible+span{outline:2px solid #1660D8}
-  .p2p{margin:0;font-size:12.5px;color:#0D7A4E;background:#E7F5EE;border-radius:8px;padding:8px 10px}
-  footer{font-size:11px;color:#8A919B;padding:4px 16px 12px}
-  .ob h1{font-size:22px;line-height:1.2;margin:4px 0 0;letter-spacing:-.02em}
+  .p2p{margin:0;font-size:12.5px;color:#141414;background:#F1ECE2;border-left:4px solid #1660D8;padding:8px 10px}
+  footer{font:10.5px/1.4 ui-monospace,Menlo,monospace;color:#5E5A52;padding:4px 16px 12px}
+  .ob h1{font-size:26px;line-height:.95;margin:4px 0 0;letter-spacing:-.045em;font-weight:900;text-transform:uppercase}
   .langs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .langs button{appearance:none;font:600 14px inherit;padding:12px;border:1px solid #C4C9D2;border-radius:10px;background:#fff;cursor:pointer}
-  .langs button[aria-pressed=true]{border-color:#1660D8;background:#EAF1FD;color:#1660D8}
-  .ob ul,.ob ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
-  .ob li{display:flex;gap:10px;align-items:flex-start}
-  .ob li b{flex:none;width:24px;height:24px;border-radius:50%;background:#EAF1FD;color:#1660D8;display:grid;place-items:center;font-size:13px}
+  .langs button{appearance:none;font:800 12.5px "Helvetica Neue",Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;padding:13px;border:2px solid #141414;background:transparent;color:#141414;cursor:pointer}
+  .langs button:hover{background:#F1ECE2}
+  .langs button[aria-pressed=true]{background:#141414;color:#F1ECE2}
+  .ob ul,.ob ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:0;border-top:2px solid #141414}
+  .ob li{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid #C9C1B2}
+  .ob li b{flex:none;width:26px;font:700 12px ui-monospace,Menlo,monospace;color:#E8452C}
   .dots{display:flex;gap:6px;justify-content:center}
-  .dots i{width:6px;height:6px;border-radius:50%;background:#C4C9D2}
-  .dots i.on{background:#1660D8;width:18px;border-radius:3px}
-  .skip{appearance:none;border:0;background:none;color:#5D6570;font:inherit;font-size:12.5px;cursor:pointer;align-self:center}
+  .dots i{width:8px;height:8px;border-radius:50%;background:#C9C1B2}
+  .dots i.on{background:#E8452C}
+  .skip{appearance:none;border:0;background:none;color:#5E5A52;font:11px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-decoration:underline;cursor:pointer;align-self:center}
   section p{margin:0}
   p:empty{display:none}
-  .story{margin:0;color:#5D6570}
-  .mission{margin:0 0 4px;font-weight:600;border-left:3px solid #1660D8;padding-left:10px}
+  .story{margin:0;color:#5E5A52;font-family:Georgia,serif;font-size:14px;line-height:1.45}
+  .mission{margin:0 0 4px;font-weight:800;border-left:4px solid #E8452C;padding-left:10px}
   [hidden]{display:none!important}
 </style>
 </head><body>

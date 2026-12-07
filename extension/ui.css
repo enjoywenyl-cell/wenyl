@@ -1,54 +1,61 @@
-/* Encadrés Wenyl dans Discogs (dans un shadow root : les styles de la page ne s'appliquent pas). */
+/* Encadrés Wenyl dans Discogs (dans un shadow root : les styles de la page ne s'appliquent pas).
+   Même langage que wenyl-web : papier, encre, rouge et bleu Wenyl, angles droits, filets noirs, ombre décalée. */
 :host{all:initial;display:block}
-.wy{font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#101318;background:#fff;
-  border:1px solid #DCDFE5;border-radius:12px;margin:14px 0;overflow:visible;font-variant-numeric:tabular-nums;
-  box-shadow:0 1px 2px rgba(16,19,24,.04),0 4px 16px rgba(16,19,24,.06)}
+:host,:root,.wy,.wy-chip{--paper:#F1ECE2;--ink:#141414;--hot:#E8452C;--blue:#1660D8;--grey:#5E5A52;--rule:#C9C1B2}
+.wy{  font:14px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--paper);
+  border:2px solid var(--ink);border-radius:0;margin:14px 0;overflow:visible;box-shadow:5px 5px 0 var(--ink)}
 .wy *{box-sizing:border-box}
 .wy [hidden]{display:none!important}
-.wy-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid #EEF0F3;
-  font-size:12.5px;color:#5D6570;border-radius:12px 12px 0 0}
-.wy-h b{color:#101318;font-size:14px;display:flex;align-items:center;gap:7px}
+.wy-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 14px;border-bottom:2px solid var(--ink);
+  font:11px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--grey)}
+.wy-h b{color:var(--ink);font:900 15px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.04em;display:flex;align-items:center;gap:7px}
 .wy-h b::before{content:"";width:16px;height:16px;border-radius:50%;
-  background:radial-gradient(circle,#fff 0 2px,#1660D8 2.5px 5px,#101318 5.5px)}
-.wy-b{padding:16px;display:flex;flex-direction:column;gap:12px}
-.wy-btn{appearance:none;border:1px solid #1660D8;border-radius:10px;background:#1660D8;color:#fff;
-  font:600 14px/1.2 inherit;padding:11px 16px;cursor:pointer;transition:background .15s}
-.wy-btn:hover{background:#1252BA}
-.wy-btn:disabled{opacity:.45;cursor:not-allowed}
-.wy-btn.sec{background:#fff;color:#101318;border-color:#C4C9D2}
-.wy-btn.sec:hover{background:#F6F7F9}
+  background:radial-gradient(circle,var(--paper) 0 1.5px,var(--hot) 2px 5px,var(--ink) 5.5px)}
+.wy-b{padding:14px;display:flex;flex-direction:column;gap:12px}
+.wy-btn{appearance:none;border:2px solid var(--ink);border-radius:0;background:var(--ink);color:var(--paper);
+  font:800 12.5px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;
+  padding:13px 16px;cursor:pointer;transition:background .15s,border-color .15s}
+.wy-btn:hover{background:var(--hot);border-color:var(--hot)}
+.wy-btn:disabled{opacity:.4;cursor:not-allowed;background:var(--ink);border-color:var(--ink)}
+.wy-btn.sec{background:transparent;color:var(--ink)}
+.wy-btn.sec:hover{background:var(--ink);color:var(--paper)}
 a.wy-btn{text-align:center;text-decoration:none;display:block}
-.wy-bar{height:8px;border-radius:4px;background:#EEF0F3;overflow:hidden}
-.wy-bar i{display:block;height:100%;background:#0D7A4E}
-.wy-good{color:#0D7A4E;font-weight:600}
-.wy-muted{color:#5D6570;font-size:12.5px}
+.wy a{color:var(--ink)}
+.wy-bar{height:10px;border:2px solid var(--ink);background:#fff;overflow:hidden}
+.wy-bar i{display:block;height:100%;background:var(--blue)}
+.wy-good{color:var(--blue);font-weight:800}
+.wy-muted{color:var(--grey);font:12.5px/1.4 Georgia,"Times New Roman",serif}
 .wy-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.wy input[type=text],.wy input[type=url]{font:inherit;color:inherit;border:1px solid #C4C9D2;border-radius:10px;
-  padding:10px 12px;width:100%;background:#fff;outline:none}
-.wy input:focus{border-color:#1660D8;box-shadow:0 0 0 3px #EAF1FD}
-.wy label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:500}
-.wy-list{border:1px solid #DCDFE5;border-radius:10px}
-.wy-list>div{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid #EEF0F3;font-size:13px}
-.wy-list>div:last-child{border-bottom:0}
+.wy-row b{font-weight:800}
+.wy input[type=text],.wy input[type=url],.wy input[type=email],.wy select{font:inherit;color:inherit;border:2px solid var(--ink);border-radius:0;
+  padding:9px 11px;width:100%;background:#FFFDF8;outline:none}
+.wy input:focus,.wy select:focus{border-color:var(--blue);box-shadow:3px 3px 0 var(--blue)}
+.wy label{display:flex;flex-direction:column;gap:5px;font:700 11px/1.2 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
+.wy-list{border-top:2px solid var(--ink)}
+.wy-list>div{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:13px}
+.wy-list>div span:first-child{font-weight:700}
 .wy-step{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:8px}
-.wy-step>b{font-size:16px;letter-spacing:-.01em}
+.wy-step>b{font:900 18px/1.05 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.03em;text-transform:uppercase}
 .wy-ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 /* Suggestions de lieu */
 .wy-ac{position:relative}
-.wy-ac ul{position:absolute;z-index:10;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:#fff;
-  border:1px solid #DCDFE5;border-radius:10px;box-shadow:0 8px 24px rgba(16,19,24,.12)}
-.wy-ac li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer}
-.wy-ac li:hover,.wy-ac li.on{background:#EAF1FD}
-.wy-ac li i{font-style:normal;width:22px;height:22px;flex:none;border-radius:6px;background:#F1F3F6;display:grid;place-items:center;font-size:13px}
+.wy-ac ul{position:absolute;z-index:10;left:0;right:0;top:calc(100% + 4px);margin:0;padding:0;list-style:none;background:#FFFDF8;
+  border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.wy-ac li{display:flex;gap:10px;align-items:center;padding:9px 10px;cursor:pointer;border-bottom:1px solid var(--rule)}
+.wy-ac li:last-child{border-bottom:0}
+.wy-ac li:hover,.wy-ac li.on{background:var(--paper)}
+.wy-ac li i{font-style:normal;width:22px;height:22px;flex:none;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
 .wy-ac li span{display:flex;flex-direction:column}
-.wy-ac li small{color:#5D6570;font-size:12px}
-.wy-err{margin:0;padding:10px 12px;border-radius:10px;background:#FDECEC;color:#B42318;font-size:13px}
+.wy-ac li small{color:var(--grey);font:11px ui-monospace,Menlo,monospace}
+.wy-err{margin:0;padding:10px 12px;border:2px solid var(--hot);background:#FCE9E4;color:#A8321E;font-size:13px}
 .wy-err small{color:#7A271A}
-.wy-seller{padding:14px 16px 0;display:flex;flex-direction:column;gap:2px}
-.wy-seller small{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#5D6570}
-.wy-seller b{font-size:22px;line-height:1.15;letter-spacing:-.02em;word-break:break-word}
-.wy-pot{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:10px;background:#F6F7F9}
-.wy-chip{display:inline-block;margin:4px 0 0;padding:2px 8px;border-radius:999px;font:600 11.5px/1.5 Inter,system-ui,sans-serif;background:#EEF0F3;color:#5D6570}
-.wy-chip.ok{background:#E4F4EC;color:#0D7A4E}
-.wy-chip.me{background:#EAF1FD;color:#1660D8}
-.wy-share{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.wy-seller{padding:14px 14px 0;display:flex;flex-direction:column;gap:4px}
+.wy-seller small{font:11px/1 ui-monospace,"SF Mono",Menlo,monospace;text-transform:uppercase;letter-spacing:.16em;color:var(--hot)}
+.wy-seller b{font:900 26px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.04em;text-transform:uppercase;word-break:break-word}
+.wy-pot{display:flex;flex-direction:column;gap:6px;padding:11px 12px;border:1px dashed var(--ink);background:#FFFDF8}
+.wy-chip{display:inline-block;margin:4px 0 0;padding:3px 8px;border:1.5px solid var(--ink);border-radius:0;
+  font:700 10.5px/1.4 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;background:var(--paper);color:var(--ink)}
+.wy-chip.ok{background:var(--blue);border-color:var(--blue);color:#fff}
+.wy-chip.me{background:var(--hot);border-color:var(--hot);color:#fff}
+.wy-share{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wy p.wy-good{margin:0;padding:10px 12px;background:#FFFDF8;border-left:4px solid var(--blue);font:700 13.5px/1.35 "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink)}
