@@ -133,9 +133,6 @@
   "genericError": {
     "message": "Une erreur est survenue · réessayez"
   },
-  "httpsOnly": {
-    "message": "Le lien doit commencer par https://"
-  },
   "requested": {
     "message": "Demandé"
   },
@@ -261,24 +258,6 @@
   },
   "slotsPh": {
     "message": "Ex. soirs de semaine après 19 h, samedi matin"
-  },
-  "groupTitle": {
-    "message": "Groupe de discussion (facultatif)"
-  },
-  "groupHow1": {
-    "message": "Créez un groupe WhatsApp (seul, c’est possible)"
-  },
-  "groupHow2": {
-    "message": "Infos du groupe › Inviter via un lien › Copier le lien"
-  },
-  "groupHow3": {
-    "message": "Collez le lien ci-dessous · les membres le reçoivent une fois acceptés"
-  },
-  "groupOpenWa": {
-    "message": "Ouvrir WhatsApp"
-  },
-  "groupSkip": {
-    "message": "Pas de groupe ? Les membres acceptés voient votre téléphone"
   },
   "back": {
     "message": "Retour"
@@ -450,5 +429,77 @@
   },
   "overCapShort": {
     "message": "Au-delà du plafond de 60 € pour cet organisateur."
+  },
+  "recordsOne": {
+    "message": "1 disque"
+  },
+  "recordsMany": {
+    "message": "$N$ disques",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "pendingAdds": {
+    "message": "+$N$ à valider",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "participantsOne": {
+    "message": "1 participant"
+  },
+  "participantsMany": {
+    "message": "$N$ participants",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "howShare": {
+    "message": "Partage le lien : les collectionneurs proches demandent à ajouter leurs disques."
+  },
+  "howAccept": {
+    "message": "Tu acceptes, et leurs disques arrivent tout seuls dans ton panier."
+  },
+  "howClose": {
+    "message": "Tu clôtures : chacun voit sa part exacte du port, et vous calez la remise dans le fil de discussion."
+  },
+  "manageOnWenyl": {
+    "message": "Gérer la commande sur Wenyl"
+  },
+  "joinFromCart": {
+    "message": "Une commande groupée part de chez ce vendeur à $N$ km : ajoute ces disques à son colis plutôt que de payer le port seul.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "joinFromCartShip": {
+    "message": "Seul : $N$ de port.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "joinWithRecords": {
+    "message": "Rejoindre avec ces $N$ disques",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSent": {
+    "message": "Demande envoyée ✓"
+  },
+  "dropFromCart": {
+    "message": "Les retirer de mon panier"
   }
 }

@@ -133,9 +133,6 @@
   "genericError": {
     "message": "Something went wrong · try again"
   },
-  "httpsOnly": {
-    "message": "Link must start with https://"
-  },
   "requested": {
     "message": "Requested"
   },
@@ -261,24 +258,6 @@
   },
   "slotsPh": {
     "message": "e.g. weekday evenings after 7 pm, Saturday morning"
-  },
-  "groupTitle": {
-    "message": "Group chat (optional)"
-  },
-  "groupHow1": {
-    "message": "Create a WhatsApp group (just you is fine)"
-  },
-  "groupHow2": {
-    "message": "Group info › Invite via link › Copy link"
-  },
-  "groupHow3": {
-    "message": "Paste the link below · members get it once accepted"
-  },
-  "groupOpenWa": {
-    "message": "Open WhatsApp"
-  },
-  "groupSkip": {
-    "message": "No group? Accepted members see your phone"
   },
   "back": {
     "message": "Back"
@@ -450,5 +429,77 @@
   },
   "overCapShort": {
     "message": "Over the €60 limit for this organiser."
+  },
+  "recordsOne": {
+    "message": "1 record"
+  },
+  "recordsMany": {
+    "message": "$N$ records",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "pendingAdds": {
+    "message": "+$N$ waiting for you",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "participantsOne": {
+    "message": "1 participant"
+  },
+  "participantsMany": {
+    "message": "$N$ participants",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "howShare": {
+    "message": "Share the link: collectors nearby ask to add their records."
+  },
+  "howAccept": {
+    "message": "You accept, and their records land in your cart automatically."
+  },
+  "howClose": {
+    "message": "You close: everyone sees their exact share of shipping, and you agree on the handover in the chat."
+  },
+  "manageOnWenyl": {
+    "message": "Manage the order on Wenyl"
+  },
+  "joinFromCart": {
+    "message": "A group order is leaving from this seller $N$ km from you: add these records to that parcel instead of paying shipping alone.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "joinFromCartShip": {
+    "message": "Alone: $N$ shipping.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "joinWithRecords": {
+    "message": "Join with these $N$ records",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSent": {
+    "message": "Request sent ✓"
+  },
+  "dropFromCart": {
+    "message": "Remove them from my cart"
   }
 }

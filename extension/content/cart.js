@@ -1,7 +1,7 @@
 import { readCart, readSellerStats } from '../lib/discogs-dom.js';
 import { rpc, getProfile, api } from '../lib/api.js';
 import { money, t, uiLang } from '../lib/format.js';
-import { shares, freeShippingLeft, closeMembers, missingMembers, soloShip } from '../shared/split.js';
+import { shares, freeShippingLeft, closeMembers, missingMembers, soloShip, confirmed } from '../shared/split.js';
 import { groupPotential } from '../shared/score.js';
 import { WEB_URL } from '../lib/config.js';
 
@@ -10,6 +10,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const goods = recs => recs.reduce((s, r) => s + r.priceCents, 0);
 const toRecord = r => ({ listing_id: r.listingId, title: r.title, price_cents: r.priceCents });
 const ERRORS = { over_cap: 'overCap', not_allowed: 'notAllowed', not_eligible_organiser: 'notEligibleOrganiser',
+  account_too_new: 'accountTooNewShort', order_not_open: 'orderNotOpenShort',
   location_missing: 'setPostcodeFirst' };
 const errText = err => t(ERRORS[err?.message] ?? 'genericError');
 // Port lu dans le bloc vendeur ; s'il n'est pas affiché mais que la livraison offerte est atteinte, il vaut 0.
@@ -77,9 +78,9 @@ function openPanel(sc, profile) {
   return p;
 }
 
-// Ouverture en 3 étapes : lieu de remise, créneaux, groupe de discussion (facultatif).
+// Ouverture en 2 étapes : lieu de remise, créneaux. La discussion se fait dans le fil de la web app.
 function formPanel(sc, profile) {
-  const p = el(`<form class="wy" novalidate>${head(sc.seller, '<span data-n>1</span>/3')}<div class="wy-b">
+  const p = el(`<form class="wy" novalidate>${head(sc.seller, '<span data-n>1</span>/2')}<div class="wy-b">
     <fieldset data-step="1" class="wy-step">
       <b>${t('placeTitle')}</b>
       <div class="wy-ac"><input type="text" name="place" autocomplete="off" placeholder="${esc(t('placePh'))}"><ul hidden></ul></div>
@@ -89,13 +90,6 @@ function formPanel(sc, profile) {
     <fieldset data-step="2" class="wy-step" hidden>
       <b>${t('whenTitle')}</b>
       <input type="text" name="slots" placeholder="${esc(t('slotsPh'))}">
-    </fieldset>
-    <fieldset data-step="3" class="wy-step" hidden>
-      <b>${t('groupTitle')}</b>
-      <ol class="wy-muted wy-ol"><li>${t('groupHow1')}</li><li>${t('groupHow2')}</li><li>${t('groupHow3')}</li></ol>
-      <a class="wy-btn sec" href="https://web.whatsapp.com/" target="_blank" rel="noopener">${t('groupOpenWa')}</a>
-      <input type="url" name="group" placeholder="https://chat.whatsapp.com/…">
-      <span class="wy-muted">${t('groupSkip')}</span>
     </fieldset>
     <p class="wy-err" data-err hidden></p>
     <div class="wy-row">
@@ -111,7 +105,7 @@ function formPanel(sc, profile) {
     p.querySelectorAll('[data-step]').forEach(f => { f.hidden = +f.dataset.step !== n; });
     p.querySelector('[data-n]').textContent = n;
     p.querySelector('[data-back]').hidden = n === 1;
-    p.querySelector('[data-next]').textContent = t(n === 3 ? 'publish' : 'next');
+    p.querySelector('[data-next]').textContent = t(n === 2 ? 'publish' : 'next');
     p.querySelector(`[data-step="${n}"] input`)?.focus();
     err('');
   };
@@ -121,9 +115,7 @@ function formPanel(sc, profile) {
     const f = new FormData(p);
     // Station obligatoire, choisie dans la liste (métro, tram, RER, train) : lieu public, connu de tous.
     if (step === 1 && !p.dataset.station) return err(t('placeRequired'));
-    if (step < 3) return go(step + 1);
-    const group = String(f.get('group') ?? '').trim();
-    if (group && !group.startsWith('https://')) return err(t('httpsOnly'));
+    if (step < 2) return go(step + 1);
     const btn = p.querySelector('[data-next]');
     btn.disabled = true;
     try {
@@ -132,7 +124,7 @@ function formPanel(sc, profile) {
         seller: sc.seller, postcode: profile.postcode, lat, lng,
         station: p.dataset.station, slots: String(f.get('slots') ?? '').trim(),
         handover_details: String(f.get('spot') ?? '').trim(),
-        group_link: group || null, free_shipping_threshold_cents: sc.thresholdCents, currency: sc.currency,
+        group_link: null, free_shipping_threshold_cents: sc.thresholdCents, currency: sc.currency,
         records: sc.records.map(toRecord), open_ship_cents: shipOf(sc),
       } });
       const link = `${WEB_URL}/o/${o.code}`;
@@ -224,7 +216,7 @@ function chips(sc, v) {
     paid: ['paid', 'ok'], handed: ['handedOver', 'ok'] };
   for (const m of v.members ?? []) {
     const [key, tone] = m.is_organiser ? ['me', 'me'] : STATUS[m.status] ?? [m.status, 'wait'];
-    for (const r of m.records) {
+    for (const r of confirmed(m.records)) {
       const row = sc.rows?.get(String(r.listing_id));
       if (!row || row.querySelector('.wy-chip-host')) continue;
       const host = document.createElement('span');
@@ -240,15 +232,22 @@ async function managePanel(sc, order) {
   const v = await rpc('order_view', { p_code: code });
   keepChips(sc.seller, v);
   const accepted = (v.members ?? []).filter(m => m.status === 'accepted');
-  const rows = (v.members ?? []).map(m => `<div><span>${esc(m.username)}${m.is_organiser ? ' ★' : ''}</span>
-    <span>${m.records.length} · ${m.status === 'accepted' && !m.cart_added_at ? t('addingToCart') : t(m.status === 'handed' ? 'handedOver' : m.status)}</span></div>`).join('');
+  const others = (v.members ?? []).filter(m => !m.is_organiser && ['requested', 'accepted', 'paid', 'handed'].includes(m.status));
+  const n = recs => recs.length === 1 ? t('recordsOne') : t('recordsMany', recs.length);
+  const state = m => m.is_organiser ? '' : ` · ${m.status === 'accepted' && !m.cart_added_at ? t('addingToCart') : t(m.status === 'handed' ? 'handedOver' : m.status)}`;
+  const rows = (v.members ?? []).filter(m => m.is_organiser || others.includes(m)).map(m => {
+    const wait = (m.records ?? []).filter(r => r.pending).length;
+    return `<div><span>${m.is_organiser ? t('me') : esc(m.username)}</span>
+    <span>${n(confirmed(m.records))}${state(m)}${wait ? ` · <b class="wy-hot">${t('pendingAdds', wait)}</b>` : ''}</span></div>`;
+  }).join('');
+  const url = `${WEB_URL}/o/${code}`;
   const p = el(`<div class="wy">${head(sc.seller, esc(code))}<div class="wy-b">
     ${gauge(sc)}
-    <div class="wy-row"><span>${t('members')}</span><b>${accepted.length}</b></div>
+    <div class="wy-row"><span>${others.length === 1 ? t('participantsOne') : t('participantsMany', others.length)}</span></div>
     <div class="wy-list">${rows}</div>
-    <div class="wy-row"><a href="${WEB_URL}/o/${esc(code)}" target="_blank" rel="noopener">${WEB_URL.replace(/^https:\/\//, '')}/o/${esc(code)}</a></div>
-    <div class="wy-share"><button class="wy-btn sec" type="button" data-act="copy">${t('copyLink')}</button>
-    <a class="wy-btn sec" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t('shareText', sc.seller) + ' ' + WEB_URL + '/o/' + code)}">WhatsApp</a></div>
+    <ol class="wy-muted wy-ol"><li>${t('howShare')}</li><li>${t('howAccept')}</li><li>${t('howClose')}</li></ol>
+    <a class="wy-btn" href="${url}" target="_blank" rel="noopener">${t('manageOnWenyl')}</a>
+    <button class="wy-btn sec" type="button" data-act="copy">${t('copyLink')}</button>
     <button class="wy-btn" type="button" data-act="close" ${v.status !== 'open' || shipOf(sc) === null ? 'disabled' : ''}>${v.status === 'open' ? t('closeOrder') : t('closed')}</button>
     <span class="wy-muted" data-err></span></div></div>`);
   const cp = p.querySelector('[data-act=copy]');
@@ -299,6 +298,37 @@ async function managePanel(sc, order) {
   return p;
 }
 
+// Panier d'un acheteur : disques d'un vendeur qui a une commande groupée près de chez lui. Proposer de les y ajouter
+// plutôt que de payer le port seul ; les retirer du panier seulement sur demande, après envoi de la demande.
+function joinPanel(sc, o) {
+  const ship = shipOf(sc);
+  const p = el(`<div class="wy">${head(sc.seller, `${o.station ? 'Ⓜ ' + esc(o.station) + ' · ' : ''}${o.km} km`)}<div class="wy-b">
+    <p class="wy-good">${t('joinFromCart', o.km)}${ship > 0 ? ' ' + t('joinFromCartShip', money(ship, sc.currency)) : ''}</p>
+    <button class="wy-btn" type="button" data-act="join">${t('joinWithRecords', sc.records.length)}</button>
+    <button class="wy-btn sec" type="button" data-act="drop" hidden>${t('dropFromCart')}</button>
+    <a class="wy-muted" href="${WEB_URL}/o/${esc(o.code)}" target="_blank" rel="noopener">${t('nearbyOpen')}</a>
+    <span class="wy-muted" data-err></span></div></div>`);
+  const join = p.querySelector('[data-act=join]'), drop = p.querySelector('[data-act=drop]'), errEl = p.querySelector('[data-err]');
+  join.onclick = async () => {
+    join.disabled = true;
+    try {
+      for (const r of sc.records) {
+        await rpc('add_record', { p_code: o.code, p_record: toRecord(r) })
+          .catch(e => { if (e.message !== 'already_added') throw e; });
+      }
+      join.textContent = t('requestSent');
+      drop.hidden = false;
+      chrome.runtime.sendMessage('nearby').catch(() => {});
+    } catch (e) { join.disabled = false; errEl.textContent = errText(e); }
+  };
+  drop.onclick = async () => {
+    drop.disabled = true;
+    for (const r of sc.records) await fetch(`/sell/cart/?remove=${encodeURIComponent(r.listingId)}`, { credentials: 'include' });
+    location.reload();
+  };
+  return p;
+}
+
 export async function start() {
   const { data: { session } } = await api().auth.getSession();
   if (!session) return;
@@ -307,9 +337,11 @@ export async function start() {
   const { data: loc } = await api().rpc('my_location_text');
   profile.location_text = loc;
   const open = await rpc('my_open_orders');
+  const { nearby } = await chrome.storage.local.get('nearby');
   for (const sc of readCart(document)) {
     const mine = open.find(o => o.seller === sc.seller);
-    const panel = mine ? await managePanel(sc, mine) : openPanel(sc, profile);
+    const near = !mine && (nearby?.list ?? []).find(o => o.seller.toLowerCase() === sc.seller.toLowerCase() && o.can_join !== false);
+    const panel = mine ? await managePanel(sc, mine) : near ? joinPanel(sc, near) : openPanel(sc, profile);
     const host = document.createElement('div');
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `<link rel="stylesheet" href="${chrome.runtime.getURL('ui.css')}">`;

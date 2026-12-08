@@ -90,3 +90,4 @@ a.wy-mark-t:hover{text-decoration:underline}
 .wy-mark-ok{color:var(--blue);font-weight:800}
 .wy-mark-err{color:var(--hot)!important;flex-basis:100%}
 .wy-banner{margin:0 0 14px}
+.wy-hot{color:var(--hot)}

@@ -133,9 +133,6 @@
   "genericError": {
     "message": "Algo ha fallado · inténtalo de nuevo"
   },
-  "httpsOnly": {
-    "message": "El enlace debe empezar por https://"
-  },
   "requested": {
     "message": "Solicitado"
   },
@@ -261,24 +258,6 @@
   },
   "slotsPh": {
     "message": "Ej. tardes entre semana después de las 19 h, sábado por la mañana"
-  },
-  "groupTitle": {
-    "message": "Chat de grupo (opcional)"
-  },
-  "groupHow1": {
-    "message": "Crea un grupo de WhatsApp (puedes estar solo)"
-  },
-  "groupHow2": {
-    "message": "Info del grupo › Invitar con enlace › Copiar enlace"
-  },
-  "groupHow3": {
-    "message": "Pega el enlace abajo · los miembros lo reciben al ser aceptados"
-  },
-  "groupOpenWa": {
-    "message": "Abrir WhatsApp"
-  },
-  "groupSkip": {
-    "message": "¿Sin grupo? Los miembros aceptados ven tu teléfono"
   },
   "back": {
     "message": "Atrás"
@@ -450,5 +429,77 @@
   },
   "overCapShort": {
     "message": "Supera el límite de 60 € de este organizador."
+  },
+  "recordsOne": {
+    "message": "1 disco"
+  },
+  "recordsMany": {
+    "message": "$N$ discos",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "pendingAdds": {
+    "message": "+$N$ por validar",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "participantsOne": {
+    "message": "1 participante"
+  },
+  "participantsMany": {
+    "message": "$N$ participantes",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "howShare": {
+    "message": "Comparte el enlace: coleccionistas cercanos piden añadir sus discos."
+  },
+  "howAccept": {
+    "message": "Aceptas y sus discos llegan solos a tu carrito."
+  },
+  "howClose": {
+    "message": "Cierras: cada uno ve su parte exacta del envío y acordáis la entrega en el chat."
+  },
+  "manageOnWenyl": {
+    "message": "Gestionar el pedido en Wenyl"
+  },
+  "joinFromCart": {
+    "message": "Sale un pedido conjunto de este vendedor a $N$ km: añade estos discos a ese paquete en vez de pagar el envío solo.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "joinFromCartShip": {
+    "message": "Solo: $N$ de envío.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "joinWithRecords": {
+    "message": "Unirme con estos $N$ discos",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSent": {
+    "message": "Solicitud enviada ✓"
+  },
+  "dropFromCart": {
+    "message": "Quitarlos de mi carrito"
   }
 }

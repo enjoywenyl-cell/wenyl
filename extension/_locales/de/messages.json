@@ -133,9 +133,6 @@
   "genericError": {
     "message": "Etwas ist schiefgelaufen · erneut versuchen"
   },
-  "httpsOnly": {
-    "message": "Der Link muss mit https:// beginnen"
-  },
   "requested": {
     "message": "Angefragt"
   },
@@ -261,24 +258,6 @@
   },
   "slotsPh": {
     "message": "z. B. werktags ab 19 Uhr, Samstagvormittag"
-  },
-  "groupTitle": {
-    "message": "Gruppenchat (optional)"
-  },
-  "groupHow1": {
-    "message": "Erstelle eine WhatsApp-Gruppe (allein geht auch)"
-  },
-  "groupHow2": {
-    "message": "Gruppeninfo › Per Link einladen › Link kopieren"
-  },
-  "groupHow3": {
-    "message": "Füge den Link unten ein · Mitglieder erhalten ihn nach Annahme"
-  },
-  "groupOpenWa": {
-    "message": "WhatsApp öffnen"
-  },
-  "groupSkip": {
-    "message": "Keine Gruppe? Angenommene Mitglieder sehen deine Telefonnummer"
   },
   "back": {
     "message": "Zurück"
@@ -450,5 +429,77 @@
   },
   "overCapShort": {
     "message": "Über der 60-€-Grenze für diesen Organisator."
+  },
+  "recordsOne": {
+    "message": "1 Platte"
+  },
+  "recordsMany": {
+    "message": "$N$ Platten",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "pendingAdds": {
+    "message": "+$N$ zu bestätigen",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "participantsOne": {
+    "message": "1 Teilnehmer"
+  },
+  "participantsMany": {
+    "message": "$N$ Teilnehmer",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "howShare": {
+    "message": "Teile den Link: Sammler in der Nähe fragen an, ihre Platten hinzuzufügen."
+  },
+  "howAccept": {
+    "message": "Du nimmst an, ihre Platten landen automatisch in deinem Warenkorb."
+  },
+  "howClose": {
+    "message": "Du schließt ab: jeder sieht seinen genauen Versandanteil, die Übergabe besprecht ihr im Chat."
+  },
+  "manageOnWenyl": {
+    "message": "Bestellung auf Wenyl verwalten"
+  },
+  "joinFromCart": {
+    "message": "Bei diesem Verkäufer startet eine Sammelbestellung $N$ km von dir: leg diese Platten dazu, statt den Versand allein zu zahlen.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "joinFromCartShip": {
+    "message": "Allein: $N$ Versand.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "joinWithRecords": {
+    "message": "Mit diesen $N$ Platten mitmachen",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSent": {
+    "message": "Anfrage gesendet ✓"
+  },
+  "dropFromCart": {
+    "message": "Aus meinem Warenkorb entfernen"
   }
 }
