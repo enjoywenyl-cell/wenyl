@@ -14,8 +14,8 @@
 3. **Schéma** — SQL Editor : exécuter `migrations/0001_init.sql`, puis `0002_location_text.sql`, `0004_grants.sql`, `0005_close_order_alias.sql`, `0006_notify_webhooks.sql`, `0007_postcode_from_location.sql`, `0008_organiser_90.sql`, `0009_test_accounts.sql`, `0010_station.sql` à `0014_add_record.sql` dans l'ordre
    (`0003_notify.sql` ne contient que la note sur les webhooks). Charger les codes postaux :
    `node scripts/load-postcodes.mjs`.
-4. **Tests** — exécuter `tests/0001_rls.sql` puis `tests/0002_records.sql` (doit finir par `ALL RECORD CHECKS PASSED`) ; `tests/0001_rls.sql` dans le SQL Editor : il doit finir par
-   `ALL RLS CHECKS PASSED` (tout est annulé par le `rollback` final).
+4. **Tests** — SQL Editor : `tests/0001_rls.sql` doit finir par `ALL RLS CHECKS PASSED`, puis `tests/0002_records.sql`
+   par `ALL RECORD CHECKS PASSED` (tout est annulé par le `rollback` final).
 5. **Fonction `notify`** —
    ```bash
    supabase secrets set RESEND_API_KEY=re_… WEB_URL=https://… EMAIL_FROM='Wenyl <orders@domaine-vérifié>' --project-ref <ref>
