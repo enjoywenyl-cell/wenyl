@@ -1,1 +1,1 @@
-Wenyl · {{ .Token }}
+{{$l:=printf "%v" .Data.lang}}{{if eq $l "fr"}}Bienvenue sur Wenyl ! Ton code{{else if eq $l "de"}}Willkommen bei Wenyl! Dein Code{{else if eq $l "es"}}¡Bienvenido a Wenyl! Tu código{{else}}Welcome to Wenyl! Your code{{end}} {{ .Token }}

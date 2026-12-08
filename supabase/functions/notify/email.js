@@ -28,11 +28,11 @@ export const COPY = {
       paras: ['Le colis de **{seller}** est chez l’organisateur. Il ne reste plus qu’à les récupérer.', 'Cale un moment avec l’organisateur sur le fil de la commande. Ton code de remise est sur la page : ne le donne qu’une fois tes disques en main.'], cta: 'Organiser la remise' },
     message: { subject: 'Nouveau message · commande chez {seller}', kicker: 'Nouveau message', title: 'On t’a écrit',
       paras: ['Tu as un nouveau message à propos de la commande chez **{seller}**.', 'Réponds directement depuis la page de la commande : c’est là que se cale la remise.'], cta: 'Répondre' },
-    welcome: { subject: 'Bienvenue chez Wenyl · ton code {code}', kicker: 'Bienvenue', title: 'Le port Discogs, à plusieurs',
+    welcome: { short: 'Bienvenue sur Wenyl ! Ton code', subject: 'Bienvenue chez Wenyl · ton code {code}', kicker: 'Bienvenue', title: 'Le port Discogs, à plusieurs',
       paras: ['Content de te compter parmi nous. Voici ton code pour finir ton inscription :'], boxNote: 'Colle-le dans Wenyl, ou connecte-toi avec le bouton plus bas.',
       stepsTitle: 'Comment ça marche', steps: [['Repère', 'Sur Discogs, l’extension te montre les commandes ouvertes près de chez toi, chez le vendeur où tu achètes.'], ['Rejoins ou lance', 'Ajoute tes disques au colis d’un voisin, ou ouvre ta propre commande et invite d’autres collectionneurs.'], ['Partage', 'Chacun paie ses disques et sa part exacte du port, puis récupère son colis en main propre.']],
       outro: 'Plus on est nombreux, moins chacun paie. Bon digging !', cta: 'Se connecter', why: 'Quelqu’un s’est inscrit sur Wenyl avec cette adresse. Si ce n’est pas toi, ignore cet e-mail.' },
-    magic: { subject: 'Ton code Wenyl : {code}', kicker: 'Connexion', title: 'Ton code de connexion',
+    magic: { short: 'Ton code Wenyl :', subject: 'Ton code Wenyl : {code}', kicker: 'Connexion', title: 'Ton code de connexion',
       paras: ['Voici ton code pour te connecter à Wenyl :'], boxNote: 'Colle-le dans Wenyl, ou connecte-toi avec le bouton plus bas.', cta: 'Se connecter', why: 'Si tu n’as pas demandé ce code, ignore cet e-mail.' },
   },
   en: {
@@ -50,11 +50,11 @@ export const COPY = {
       paras: ['The parcel from **{seller}** is with the organiser. All that’s left is to pick them up.', 'Agree on a time in the order thread. Your handover code is on the page: only give it once your records are in your hands.'], cta: 'Arrange pickup' },
     message: { subject: 'New message · order from {seller}', kicker: 'New message', title: 'You’ve got a message',
       paras: ['You have a new message about the order from **{seller}**.', 'Reply straight from the order page: that’s where pickup gets sorted.'], cta: 'Reply' },
-    welcome: { subject: 'Welcome to Wenyl · your code {code}', kicker: 'Welcome', title: 'Discogs shipping, shared',
+    welcome: { short: 'Welcome to Wenyl! Your code', subject: 'Welcome to Wenyl · your code {code}', kicker: 'Welcome', title: 'Discogs shipping, shared',
       paras: ['Glad to have you. Here’s your code to finish signing up:'], boxNote: 'Paste it into Wenyl, or sign in with the button below.',
       stepsTitle: 'How it works', steps: [['Spot', 'On Discogs, the extension shows open orders near you from the seller you’re buying from.'], ['Join or start', 'Add your records to a neighbour’s parcel, or open your own order and invite other collectors.'], ['Share', 'Everyone pays for their records and their exact share of shipping, then collects in person.']],
       outro: 'The more of you, the less each pays. Happy digging!', cta: 'Sign in', why: 'Someone signed up to Wenyl with this address. If it wasn’t you, ignore this email.' },
-    magic: { subject: 'Your Wenyl code: {code}', kicker: 'Sign in', title: 'Your sign-in code',
+    magic: { short: 'Your Wenyl code:', subject: 'Your Wenyl code: {code}', kicker: 'Sign in', title: 'Your sign-in code',
       paras: ['Here’s your code to sign in to Wenyl:'], boxNote: 'Paste it into Wenyl, or sign in with the button below.', cta: 'Sign in', why: 'If you didn’t ask for this code, ignore this email.' },
   },
   de: {
@@ -72,11 +72,11 @@ export const COPY = {
       paras: ['Das Paket von **{seller}** ist beim Organisator. Jetzt musst du sie nur noch abholen.', 'Verabredet euch im Bestell-Chat. Dein Übergabecode steht auf der Seite: gib ihn erst raus, wenn du deine Platten in der Hand hast.'], cta: 'Abholung planen' },
     message: { subject: 'Neue Nachricht · Bestellung bei {seller}', kicker: 'Neue Nachricht', title: 'Du hast Post',
       paras: ['Du hast eine neue Nachricht zur Bestellung bei **{seller}**.', 'Antworte direkt auf der Bestellseite: dort wird die Übergabe geplant.'], cta: 'Antworten' },
-    welcome: { subject: 'Willkommen bei Wenyl · dein Code {code}', kicker: 'Willkommen', title: 'Discogs-Versand, geteilt',
+    welcome: { short: 'Willkommen bei Wenyl! Dein Code', subject: 'Willkommen bei Wenyl · dein Code {code}', kicker: 'Willkommen', title: 'Discogs-Versand, geteilt',
       paras: ['Schön, dass du dabei bist. Hier ist dein Code, um die Anmeldung abzuschließen:'], boxNote: 'Füge ihn in Wenyl ein oder melde dich mit dem Button unten an.',
       stepsTitle: 'So funktioniert’s', steps: [['Entdecken', 'Auf Discogs zeigt dir die Erweiterung offene Bestellungen in deiner Nähe beim Verkäufer, bei dem du kaufst.'], ['Mitmachen oder starten', 'Leg deine Platten ins Paket eines Nachbarn oder eröffne deine eigene Bestellung und lade andere Sammler ein.'], ['Teilen', 'Jeder zahlt seine Platten und seinen genauen Versandanteil und holt sie persönlich ab.']],
       outro: 'Je mehr mitmachen, desto weniger zahlt jeder. Viel Spaß beim Diggen!', cta: 'Anmelden', why: 'Jemand hat sich mit dieser Adresse bei Wenyl angemeldet. Warst du es nicht, ignoriere diese E-Mail.' },
-    magic: { subject: 'Dein Wenyl-Code: {code}', kicker: 'Anmeldung', title: 'Dein Anmeldecode',
+    magic: { short: 'Dein Wenyl-Code:', subject: 'Dein Wenyl-Code: {code}', kicker: 'Anmeldung', title: 'Dein Anmeldecode',
       paras: ['Hier ist dein Code für die Anmeldung bei Wenyl:'], boxNote: 'Füge ihn in Wenyl ein oder melde dich mit dem Button unten an.', cta: 'Anmelden', why: 'Wenn du diesen Code nicht angefordert hast, ignoriere diese E-Mail.' },
   },
   es: {
@@ -94,11 +94,11 @@ export const COPY = {
       paras: ['El paquete de **{seller}** está con el organizador. Solo falta recogerlos.', 'Quedad en el hilo del pedido. Tu código de entrega está en la página: dalo solo cuando tengas tus discos en la mano.'], cta: 'Organizar la entrega' },
     message: { subject: 'Nuevo mensaje · pedido a {seller}', kicker: 'Nuevo mensaje', title: 'Te han escrito',
       paras: ['Tienes un nuevo mensaje sobre el pedido a **{seller}**.', 'Responde desde la página del pedido: ahí se organiza la entrega.'], cta: 'Responder' },
-    welcome: { subject: 'Bienvenido a Wenyl · tu código {code}', kicker: 'Bienvenida', title: 'El envío de Discogs, compartido',
+    welcome: { short: '¡Bienvenido a Wenyl! Tu código', subject: 'Bienvenido a Wenyl · tu código {code}', kicker: 'Bienvenida', title: 'El envío de Discogs, compartido',
       paras: ['Nos alegra tenerte aquí. Este es tu código para terminar el registro:'], boxNote: 'Pégalo en Wenyl o inicia sesión con el botón de abajo.',
       stepsTitle: 'Cómo funciona', steps: [['Descubre', 'En Discogs, la extensión te muestra los pedidos abiertos cerca de ti con el vendedor al que compras.'], ['Únete o lanza', 'Añade tus discos al paquete de un vecino, o abre tu propio pedido e invita a otros coleccionistas.'], ['Comparte', 'Cada uno paga sus discos y su parte exacta del envío, y recoge en mano.']],
       outro: 'Cuantos más seamos, menos paga cada uno. ¡Feliz digging!', cta: 'Iniciar sesión', why: 'Alguien se ha registrado en Wenyl con esta dirección. Si no fuiste tú, ignora este correo.' },
-    magic: { subject: 'Tu código Wenyl: {code}', kicker: 'Inicio de sesión', title: 'Tu código de acceso',
+    magic: { short: 'Tu código Wenyl:', subject: 'Tu código Wenyl: {code}', kicker: 'Inicio de sesión', title: 'Tu código de acceso',
       paras: ['Este es tu código para iniciar sesión en Wenyl:'], boxNote: 'Pégalo en Wenyl o inicia sesión con el botón de abajo.', cta: 'Iniciar sesión', why: 'Si no pediste este código, ignora este correo.' },
   },
 };
@@ -175,6 +175,8 @@ export function authTemplate(kind, home) {
     };
   };
   const pick = f => ['fr', 'de', 'es'].map((l, i) => `{{ ${i ? 'else if' : 'if'} eq (printf "%v" .Data.lang) "${l}" }}${one(l)[f]}`).join('') + `{{ else }}${one('en')[f]}{{ end }}`;
-  // Sujet unique : le champ sujet de Supabase refuse la version 4 langues (trop longue).
-  return { subject: 'Wenyl · {{ .Token }}', html: pick('html') };
+  // Sujet compact (variable $l, sans espaces) : le champ sujet de Supabase refuse au-delà de ~300 caractères.
+  const subj = COPY.en[kind].short;
+  const subject = '{{$l:=printf "%v" .Data.lang}}' + ['fr', 'de', 'es'].map((l, i) => `{{${i ? 'else if' : 'if'} eq $l "${l}"}}${COPY[l][kind].short}`).join('') + `{{else}}${subj}{{end}} {{ .Token }}`;
+  return { subject, html: pick('html') };
 }

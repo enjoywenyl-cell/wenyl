@@ -1,1 +1,1 @@
-Wenyl · {{ .Token }}
+{{$l:=printf "%v" .Data.lang}}{{if eq $l "fr"}}Ton code Wenyl :{{else if eq $l "de"}}Dein Wenyl-Code:{{else if eq $l "es"}}Tu código Wenyl:{{else}}Your Wenyl code:{{end}} {{ .Token }}
