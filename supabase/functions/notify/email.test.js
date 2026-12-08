@@ -5,7 +5,7 @@ import { notifyEmail, authTemplate, LANGS, COPY } from './email.js';
 const v = { seller: 'Bad<b>Seller', url: 'https://w.app/o/X', home: 'https://w.app', amount: '12 €', time: 'mar. 9' };
 
 test('chaque notification se rend dans chaque langue, sans variable oubliée', () => {
-  for (const lang of LANGS) for (const k of ['request', 'accepted', 'closed', 'arrived', 'message']) {
+  for (const lang of LANGS) for (const k of ['request', 'accepted', 'closed', 'arrived', 'message', 'nearby']) {
     const e = notifyEmail(k, lang, v);
     for (const s of [e.subject, e.html, e.text]) assert.doesNotMatch(s, /\{\w+\}|\*\*/, `${lang}/${k}`);
     assert.match(e.html, /href="https:\/\/w\.app\/o\/X"/);

@@ -26,6 +26,8 @@ export const COPY = {
       paras: ['La commande chez **{seller}** est bouclée. Ta part couvre tes disques et ta part exacte du port, rien de plus.', 'Les moyens de paiement de l’organisateur sont sur la page de la commande. Dès qu’il a tout reçu, il passe la commande sur Discogs.'], cta: 'Voir comment payer' },
     arrived: { subject: 'Le colis de {seller} est arrivé', kicker: 'Colis arrivé', title: 'Tes disques sont là',
       paras: ['Le colis de **{seller}** est chez l’organisateur. Il ne reste plus qu’à les récupérer.', 'Cale un moment avec l’organisateur sur le fil de la commande. Ton code de remise est sur la page : ne le donne qu’une fois tes disques en main.'], cta: 'Organiser la remise' },
+    nearby: { subject: 'Commande groupée près de chez toi · {seller}', kicker: 'Près de chez toi', title: 'Un colis part de ton quartier',
+      paras: ['Un collectionneur de ton coin commande chez **{seller}**{station}.', 'Ajoute tes disques à son colis et partage le port : tu ne paies rien avant la clôture.'], cta: 'Voir la commande' },
     message: { subject: 'Nouveau message · commande chez {seller}', kicker: 'Nouveau message', title: 'On t’a écrit',
       paras: ['Tu as un nouveau message à propos de la commande chez **{seller}**.', 'Réponds directement depuis la page de la commande : c’est là que se cale la remise.'], cta: 'Répondre' },
     welcome: { short: 'Bienvenue sur Wenyl ! Ton code', subject: 'Bienvenue chez Wenyl · ton code {code}', kicker: 'Bienvenue', title: 'Le port Discogs, à plusieurs',
@@ -48,6 +50,8 @@ export const COPY = {
       paras: ['The order from **{seller}** is wrapped up. Your share covers your records and your exact share of shipping, nothing more.', 'The organiser’s payment methods are on the order page. Once everyone has paid, they place the order on Discogs.'], cta: 'See how to pay' },
     arrived: { subject: 'The parcel from {seller} has arrived', kicker: 'Parcel arrived', title: 'Your records are here',
       paras: ['The parcel from **{seller}** is with the organiser. All that’s left is to pick them up.', 'Agree on a time in the order thread. Your handover code is on the page: only give it once your records are in your hands.'], cta: 'Arrange pickup' },
+    nearby: { subject: 'Group order near you · {seller}', kicker: 'Near you', title: 'A parcel is leaving your area',
+      paras: ['A collector nearby is ordering from **{seller}**{station}.', 'Add your records to the parcel and split the shipping: you pay nothing until it closes.'], cta: 'See the order' },
     message: { subject: 'New message · order from {seller}', kicker: 'New message', title: 'You’ve got a message',
       paras: ['You have a new message about the order from **{seller}**.', 'Reply straight from the order page: that’s where pickup gets sorted.'], cta: 'Reply' },
     welcome: { short: 'Welcome to Wenyl! Your code', subject: 'Welcome to Wenyl · your code {code}', kicker: 'Welcome', title: 'Discogs shipping, shared',
@@ -70,6 +74,8 @@ export const COPY = {
       paras: ['Die Bestellung bei **{seller}** steht. Dein Anteil deckt deine Platten und deinen genauen Versandanteil, nicht mehr.', 'Die Zahlungsmethoden des Organisators findest du auf der Bestellseite. Sobald alle bezahlt haben, bestellt er bei Discogs.'], cta: 'So bezahlst du' },
     arrived: { subject: 'Das Paket von {seller} ist da', kicker: 'Paket da', title: 'Deine Platten sind da',
       paras: ['Das Paket von **{seller}** ist beim Organisator. Jetzt musst du sie nur noch abholen.', 'Verabredet euch im Bestell-Chat. Dein Übergabecode steht auf der Seite: gib ihn erst raus, wenn du deine Platten in der Hand hast.'], cta: 'Abholung planen' },
+    nearby: { subject: 'Sammelbestellung in deiner Nähe · {seller}', kicker: 'In deiner Nähe', title: 'Ein Paket aus deiner Gegend',
+      paras: ['Ein Sammler in deiner Nähe bestellt bei **{seller}**{station}.', 'Leg deine Platten dazu und teil dir das Porto: Du zahlst nichts vor dem Abschluss.'], cta: 'Bestellung ansehen' },
     message: { subject: 'Neue Nachricht · Bestellung bei {seller}', kicker: 'Neue Nachricht', title: 'Du hast Post',
       paras: ['Du hast eine neue Nachricht zur Bestellung bei **{seller}**.', 'Antworte direkt auf der Bestellseite: dort wird die Übergabe geplant.'], cta: 'Antworten' },
     welcome: { short: 'Willkommen bei Wenyl! Dein Code', subject: 'Willkommen bei Wenyl · dein Code {code}', kicker: 'Willkommen', title: 'Discogs-Versand, geteilt',
@@ -92,6 +98,8 @@ export const COPY = {
       paras: ['El pedido a **{seller}** está cerrado. Tu parte cubre tus discos y tu parte exacta del envío, nada más.', 'Los métodos de pago del organizador están en la página del pedido. Cuando todos hayan pagado, hará el pedido en Discogs.'], cta: 'Ver cómo pagar' },
     arrived: { subject: 'Ha llegado el paquete de {seller}', kicker: 'Paquete llegado', title: 'Tus discos ya están aquí',
       paras: ['El paquete de **{seller}** está con el organizador. Solo falta recogerlos.', 'Quedad en el hilo del pedido. Tu código de entrega está en la página: dalo solo cuando tengas tus discos en la mano.'], cta: 'Organizar la entrega' },
+    nearby: { subject: 'Pedido en grupo cerca de ti · {seller}', kicker: 'Cerca de ti', title: 'Sale un paquete desde tu zona',
+      paras: ['Un coleccionista cerca de ti pide a **{seller}**{station}.', 'Añade tus discos al paquete y compartid el envío: no pagas nada hasta el cierre.'], cta: 'Ver el pedido' },
     message: { subject: 'Nuevo mensaje · pedido a {seller}', kicker: 'Nuevo mensaje', title: 'Te han escrito',
       paras: ['Tienes un nuevo mensaje sobre el pedido a **{seller}**.', 'Responde desde la página del pedido: ahí se organiza la entrega.'], cta: 'Responder' },
     welcome: { short: '¡Bienvenido a Wenyl! Tu código', subject: 'Bienvenido a Wenyl · tu código {code}', kicker: 'Bienvenida', title: 'El envío de Discogs, compartido',
@@ -152,11 +160,11 @@ ${m.ctaFirst ? '' : button(m.cta, m.url)}
   return { html, text };
 }
 
-// Notifications de commande. v : { seller, url, home, amount?, time? }
+// Notifications de commande. v : { seller, url, home, amount?, time?, station? }
 export function notifyEmail(kind, lang, v) {
   const L = COPY[lang] ? lang : 'en';
   const c = COPY[L][kind];
-  const vars = { seller: v.seller, time: v.time ?? '', code: '' };
+  const vars = { seller: v.seller, time: v.time ?? '', code: '', station: v.station ? ` (Ⓜ ${v.station})` : '' };
   const box = kind === 'closed' && v.amount ? { big: v.amount, note: v.time ? fill(c.boxNote, vars) : '' } : null;
   const { html, text } = layout({ lang: L, kicker: c.kicker, title: c.title, paras: c.paras.map(s => fill(s, vars)), box,
     stepsTitle: c.stepsTitle, steps: c.steps, cta: c.cta, url: v.url, why: COPY[L].why, home: v.home });

@@ -28,7 +28,7 @@ async function send(userId: string, kind: string, order: Order, dueCents?: numbe
     time = new Date(new Date(order.closed_at).getTime() + 6 * 3600e3)
       .toLocaleString(loc, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
   }
-  const { subject, html, text } = notifyEmail(kind, lang, { seller: order.seller, url: `${WEB}/o/${order.code}`, home: WEB, amount, time });
+  const { subject, html, text } = notifyEmail(kind, lang, { seller: order.seller, url: `${WEB}/o/${order.code}`, home: WEB, amount, time, station: order.station });
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
