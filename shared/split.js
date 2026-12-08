@@ -57,3 +57,16 @@ export function closeMembers(accepted, cartRecords) {
 export function missingMembers(accepted, cartRecords) {
   return accepted.filter(m => !m.is_organiser && !(m.cart_added_at && inCart(m.records, cartRecords))).map(m => m.username);
 }
+
+// Port qu'un membre aurait payé seul chez ce vendeur (centimes), pour afficher son économie.
+// Deux relevés réels du panier de l'organisateur : à l'ouverture (ses disques seuls) et à la clôture (tout le colis).
+// On en tire port ≈ ouverture + k × (disques − disques à l'ouverture), k = coût d'un disque de plus.
+// ponytail: estimation linéaire (juste pour les barèmes « 1er disque + chaque disque en plus », approchée au poids) ;
+// si la clôture ne montre aucun surcoût (port offert, forfait), on garde le port de l'ouverture.
+export function soloShip({ openShipCents, openRecords, shippingCents, totalRecords, records, goodsCents, thresholdCents }) {
+  if (openShipCents == null || !openRecords) return null;
+  if (thresholdCents != null && goodsCents >= thresholdCents) return 0;
+  const k = totalRecords > openRecords && shippingCents > openShipCents
+    ? (shippingCents - openShipCents) / (totalRecords - openRecords) : 0;
+  return Math.max(0, Math.round(openShipCents + k * (records - openRecords)));
+}

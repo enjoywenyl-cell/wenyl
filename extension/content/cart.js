@@ -1,7 +1,7 @@
 import { readCart, readSellerStats } from '../lib/discogs-dom.js';
 import { rpc, getProfile, api } from '../lib/api.js';
 import { money, t, uiLang } from '../lib/format.js';
-import { shares, freeShippingLeft, closeMembers, missingMembers } from '../shared/split.js';
+import { shares, freeShippingLeft, closeMembers, missingMembers, soloShip } from '../shared/split.js';
 import { groupPotential } from '../shared/score.js';
 import { WEB_URL } from '../lib/config.js';
 
@@ -133,11 +133,11 @@ function formPanel(sc, profile) {
         station: p.dataset.station, slots: String(f.get('slots') ?? '').trim(),
         handover_details: String(f.get('spot') ?? '').trim(),
         group_link: group || null, free_shipping_threshold_cents: sc.thresholdCents, currency: sc.currency,
-        records: sc.records.map(toRecord),
+        records: sc.records.map(toRecord), open_ship_cents: shipOf(sc),
       } });
       const link = `${WEB_URL}/o/${o.code}`;
       await navigator.clipboard.writeText(link).catch(() => {});
-      p.replaceWith(await managePanel(sc, o.code));
+      p.replaceWith(await managePanel(sc, o));
     } catch (e2) {
       btn.disabled = false;
       err(errText(e2));
@@ -235,7 +235,8 @@ function chips(sc, v) {
   }
 }
 
-async function managePanel(sc, code) {
+async function managePanel(sc, order) {
+  const { code } = order;
   const v = await rpc('order_view', { p_code: code });
   keepChips(sc.seller, v);
   const accepted = (v.members ?? []).filter(m => m.status === 'accepted');
@@ -281,10 +282,13 @@ async function managePanel(sc, code) {
       }
       sessionStorage.removeItem(`wenyl-reloaded-${code}`);
       const parts = shares({ shippingCents, members });
+      const totalRecords = members.reduce((n, m) => n + m.records.length, 0);
+      const solo = x => soloShip({ openShipCents: order.open_ship_cents, openRecords: order.open_records, shippingCents,
+        totalRecords, records: x.records, goodsCents: x.goods, thresholdCents: cart.thresholdCents ?? order.free_shipping_threshold_cents });
       await rpc('close_order', {
         // ponytail: taxes d'import à 0 en beta (vendeurs hors UE non gérés) ; les lire au panier au lot suivant.
         p_order: v.id, p_shipping_cents: shippingCents, p_tax_cents: 0,
-        p_dues: parts.map(x => ({ participation_id: x.id, ship_cents: x.ship, tax_cents: x.tax, due_cents: x.total })),
+        p_dues: parts.map(x => ({ participation_id: x.id, ship_cents: x.ship, tax_cents: x.tax, due_cents: x.total, solo_ship_cents: solo(x) })),
       });
       btn.textContent = t('closed');
     } catch (err) {
@@ -305,7 +309,7 @@ export async function start() {
   const open = await rpc('my_open_orders');
   for (const sc of readCart(document)) {
     const mine = open.find(o => o.seller === sc.seller);
-    const panel = mine ? await managePanel(sc, mine.code) : openPanel(sc, profile);
+    const panel = mine ? await managePanel(sc, mine) : openPanel(sc, profile);
     const host = document.createElement('div');
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `<link rel="stylesheet" href="${chrome.runtime.getURL('ui.css')}">`;

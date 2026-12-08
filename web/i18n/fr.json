@@ -138,5 +138,7 @@
   "chatQuick2": "Je suis là",
   "chatQuick3": "J’ai du retard",
   "chatPlaceholder": "Sortie, quai, heure…",
-  "send": "Envoyer"
+  "send": "Envoyer",
+  "soloShip": "Port si tu avais commandé seul (estimation)",
+  "saved": "Tu économises {amount}"
 }

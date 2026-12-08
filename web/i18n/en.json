@@ -138,5 +138,7 @@
   "chatQuick2": "I’m here",
   "chatQuick3": "Running late",
   "chatPlaceholder": "Exit, platform, time…",
-  "send": "Send"
+  "send": "Send",
+  "soloShip": "Shipping if you had ordered alone (estimate)",
+  "saved": "You save {amount}"
 }

@@ -35,3 +35,9 @@ test('templates Supabase : code, lien, branches équilibrées', () => {
 test('aucun guillemet double dans un attribut style (casse le HTML)', () => {
   assert.doesNotMatch(notifyEmail('accepted', 'fr', v).html, /"(Helvetica Neue|SF Mono)"/);
 });
+
+test('clôture : ligne d’économie seulement si fournie', () => {
+  const base = { seller: 'S', url: 'https://x/o/A', home: 'https://x', amount: '12 €' };
+  assert.match(notifyEmail('closed', 'fr', { ...base, solo: '8 €', saved: '5 €' }).text, /tu économises 5 €/);
+  assert.doesNotMatch(notifyEmail('closed', 'fr', base).text, /économises/);
+});

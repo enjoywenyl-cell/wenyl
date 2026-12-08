@@ -88,3 +88,25 @@ test('missingMembers : pseudos des membres absents du panier, organisateur exclu
   ];
   assert.deepEqual(missingMembers(accepted, cart), ['cid', 'dee']);
 });
+
+import { soloShip } from './split.js';
+
+test('port seul : barème linéaire retrouvé (8 € le 1er disque, 2 € les suivants)', () => {
+  // Ouverture : 3 disques → 12 €. Clôture : 7 disques → 20 €. k = 2 €.
+  const base = { openShipCents: 1200, openRecords: 3, shippingCents: 2000, totalRecords: 7, thresholdCents: null, goodsCents: 1000 };
+  assert.equal(soloShip({ ...base, records: 1 }), 800);
+  assert.equal(soloShip({ ...base, records: 2 }), 1000);
+  assert.equal(soloShip({ ...base, records: 3 }), 1200);
+});
+
+test('port seul : port offert à la clôture → port de l\'ouverture', () => {
+  assert.equal(soloShip({ openShipCents: 1500, openRecords: 2, shippingCents: 0, totalRecords: 6, records: 2, goodsCents: 3000, thresholdCents: 10000 }), 1500);
+});
+
+test('port seul : seuil de port offert atteint seul → 0', () => {
+  assert.equal(soloShip({ openShipCents: 1500, openRecords: 2, shippingCents: 0, totalRecords: 6, records: 4, goodsCents: 12000, thresholdCents: 10000 }), 0);
+});
+
+test('port seul : pas de relevé à l\'ouverture → null', () => {
+  assert.equal(soloShip({ openShipCents: null, openRecords: 2, shippingCents: 900, totalRecords: 4, records: 1, goodsCents: 100 }), null);
+});

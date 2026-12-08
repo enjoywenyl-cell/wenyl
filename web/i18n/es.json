@@ -138,5 +138,7 @@
   "chatQuick2": "Ya estoy aquí",
   "chatQuick3": "Voy con retraso",
   "chatPlaceholder": "Salida, andén, hora…",
-  "send": "Enviar"
+  "send": "Enviar",
+  "soloShip": "Envío si hubieras pedido solo (estimación)",
+  "saved": "Ahorras {amount}"
 }

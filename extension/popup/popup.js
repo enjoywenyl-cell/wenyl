@@ -1,5 +1,5 @@
 import { api, rpc, getProfile } from '../lib/api.js';
-import { t, uiLang } from '../lib/format.js';
+import { t, uiLang, money } from '../lib/format.js';
 import { WEB_URL } from '../lib/config.js';
 
 const $ = id => document.getElementById(id);
@@ -63,6 +63,14 @@ function done() {
   $('doneSum').textContent = t('alertsWithin', $('radius').value, $('postcode').value || '📍');
   chrome.runtime.sendMessage('nearby').catch(() => {});
   nearbyList();
+  savings();
+}
+
+// Économies cumulées (port seul − part payée), une ligne par devise.
+async function savings() {
+  const list = (await rpc('my_savings').catch(() => [])).filter(s => s.cents > 0);
+  $('saved').hidden = !list.length;
+  $('saved').textContent = t('savedTotal', list.map(s => money(s.cents, s.currency)).join(' + '));
 }
 
 // Commandes ouvertes dans le rayon (relues par le service worker toutes les 15 min).

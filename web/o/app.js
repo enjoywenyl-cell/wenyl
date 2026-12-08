@@ -188,6 +188,11 @@ async function listen(v) {
   channel ??= sb.channel('chat').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, p => onMessage(p.new)).subscribe();
 }
 
+// Port seul (estimé à la clôture) contre ma part : l'économie réelle, dans la devise de la commande.
+const savedLine = me => me.solo_ship_cents == null || me.solo_ship_cents <= (me.ship_cents ?? 0) ? '' :
+  `<div class="kv"><span class="muted">${t('soloShip')}</span><span class="muted"><s>${money(me.solo_ship_cents)}</s></span></div>
+  <span class="good">${t('saved', { amount: money(me.solo_ship_cents - me.ship_cents) })}</span>`;
+
 function memberView(v) {
   const me = v.me;
   let body = '';
@@ -204,13 +209,13 @@ function memberView(v) {
   } else if (v.status === 'closed' && me.status === 'accepted') {
     body = `<div class="card"><div class="kv"><span>${t('records')}</span><span>${money(sumCents(me.records))}</span></div>
       <div class="kv"><span>${t('shipping')}</span><span>${money(me.ship_cents)}</span></div>
-      ${me.tax_cents ? `<div class="kv"><span>${t('tax')}</span><span>${money(me.tax_cents)}</span></div>` : ''}</div>${payCard(v)}`;
+      ${me.tax_cents ? `<div class="kv"><span>${t('tax')}</span><span>${money(me.tax_cents)}</span></div>` : ''}${savedLine(me)}</div>${payCard(v)}`;
   } else if (['arrived'].includes(v.status) && me.status === 'paid') {
     body = `<div class="card em"><span class="muted">${t('yourCode')}</span><span class="code">${esc(me.code)}</span>
       ${me.code_locked ? `<span class="muted">${t('codeLocked')}</span><button class="sec" id="newcode">${t('newCode')}</button>` : ''}</div>`;
   } else {
     body = `<div class="card"><span>${t(me.status === 'handed' ? 'handedOver' : me.status === 'paid' ? 'paid' : me.status)}</span>
-      ${v.discogs_order_id ? `<span class="muted">${t('orderNumber', { id: esc(v.discogs_order_id) })}</span>` : ''}</div>`;
+      ${v.discogs_order_id ? `<span class="muted">${t('orderNumber', { id: esc(v.discogs_order_id) })}</span>` : ''}${savedLine(me)}</div>`;
   }
   if (me && chatOpen(v, me.status)) body += chatCard(me.id, v.organiser.username);
   return body;

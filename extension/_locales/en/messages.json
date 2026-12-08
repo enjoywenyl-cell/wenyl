@@ -404,5 +404,13 @@
   },
   "nearbyNoWants": {
     "message": "None of your wantlist with this seller"
+  },
+  "savedTotal": {
+    "message": "Saved with Wenyl: $AMOUNT$",
+    "placeholders": {
+      "amount": {
+        "content": "$1"
+      }
+    }
   }
 }

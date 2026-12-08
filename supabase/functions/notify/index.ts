@@ -16,19 +16,25 @@ async function emailOf(userId: string) {
 }
 
 // Contenu toujours relu en base (order, due) ; jamais celui du webhook.
-async function send(userId: string, kind: string, order: Order, dueCents?: number | null) {
+type Due = { due_cents: number | null; ship_cents: number | null; solo_ship_cents: number | null };
+
+async function send(userId: string, kind: string, order: Order, due?: Due) {
   if (!FROM) { console.error('notify: EMAIL_FROM manquant, email non envoyé'); return; }
   const { email, lang } = await emailOf(userId);
   if (!email) return;
   const loc = LOCALES[lang] ?? LOCALES.en;
-  let amount: string | undefined, time: string | undefined;
-  if (kind === 'closed' && dueCents != null && order.closed_at) {
-    amount = new Intl.NumberFormat(loc, { style: 'currency', currency: order.currency }).format(dueCents / 100);
+  let amount: string | undefined, time: string | undefined, solo: string | undefined, saved: string | undefined;
+  const fmt = (c: number) => new Intl.NumberFormat(loc, { style: 'currency', currency: order.currency }).format(c / 100);
+  if (kind === 'closed' && due?.solo_ship_cents != null && due.ship_cents != null && due.solo_ship_cents > due.ship_cents) {
+    solo = fmt(due.solo_ship_cents); saved = fmt(due.solo_ship_cents - due.ship_cents);
+  }
+  if (kind === 'closed' && due?.due_cents != null && order.closed_at) {
+    amount = fmt(due.due_cents);
     // ponytail: heure de Paris pour tous ; prendre le fuseau du profil si des testeurs hors CET arrivent.
     time = new Date(new Date(order.closed_at).getTime() + 6 * 3600e3)
       .toLocaleString(loc, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
   }
-  const { subject, html, text } = notifyEmail(kind, lang, { seller: order.seller, url: `${WEB}/o/${order.code}`, home: WEB, amount, time, station: order.station });
+  const { subject, html, text } = notifyEmail(kind, lang, { seller: order.seller, url: `${WEB}/o/${order.code}`, home: WEB, amount, time, station: order.station, solo, saved });
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
@@ -84,9 +90,9 @@ Deno.serve(async req => {
       const o = await orderById(record.id);
       if (o && o.status === record.status) {
         const want = o.status === 'closed' ? 'accepted' : 'paid';
-        const { data: ms } = await sb.from('participations').select('member, due_cents')
+        const { data: ms } = await sb.from('participations').select('member, due_cents, ship_cents, solo_ship_cents')
           .eq('order_id', o.id).eq('status', want).eq('is_organiser', false);
-        await sendAll((ms ?? []).map(m => send(m.member, o.status, o, m.due_cents)));
+        await sendAll((ms ?? []).map(m => send(m.member, o.status, o, m)));
       }
     }
   } catch (e) {

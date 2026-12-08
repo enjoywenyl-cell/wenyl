@@ -22,7 +22,7 @@ export const COPY = {
     accepted: { subject: 'C’est validé : tu fais partie de la commande chez {seller}', kicker: 'Demande acceptée', title: 'Bienvenue à bord',
       paras: ['L’organisateur t’a accepté dans la commande chez **{seller}**. Tes disques rejoignent le colis, et tu ne paies rien pour l’instant.'],
       stepsTitle: 'La suite', steps: [['Clôture', 'Quand l’organisateur clôture, tu reçois le montant exact : tes disques et ta part du port.'], ['Paiement', 'Tu règles l’organisateur directement, dans les 6 heures.'], ['Remise', 'Tu récupères tes disques en main propre, contre ton code de remise.']], cta: 'Voir ma commande' },
-    closed: { subject: 'Commande chez {seller} clôturée : à toi de payer', kicker: 'Commande clôturée', title: 'C’est l’heure de payer', boxNote: 'à régler avant {time}',
+    closed: { saved: 'Seul, le port t’aurait coûté environ {solo} : tu économises **{saved}**.', subject: 'Commande chez {seller} clôturée : à toi de payer', kicker: 'Commande clôturée', title: 'C’est l’heure de payer', boxNote: 'à régler avant {time}',
       paras: ['La commande chez **{seller}** est bouclée. Ta part couvre tes disques et ta part exacte du port, rien de plus.', 'Les moyens de paiement de l’organisateur sont sur la page de la commande. Dès qu’il a tout reçu, il passe la commande sur Discogs.'], cta: 'Voir comment payer' },
     arrived: { subject: 'Le colis de {seller} est arrivé', kicker: 'Colis arrivé', title: 'Tes disques sont là',
       paras: ['Le colis de **{seller}** est chez l’organisateur. Il ne reste plus qu’à les récupérer.', 'Cale un moment avec l’organisateur sur le fil de la commande. Ton code de remise est sur la page : ne le donne qu’une fois tes disques en main.'], cta: 'Organiser la remise' },
@@ -46,7 +46,7 @@ export const COPY = {
     accepted: { subject: 'You’re in: order from {seller}', kicker: 'Request accepted', title: 'Welcome aboard',
       paras: ['The organiser accepted you into the order from **{seller}**. Your records are joining the parcel, and you pay nothing for now.'],
       stepsTitle: 'What happens next', steps: [['Close', 'When the organiser closes the order, you get the exact amount: your records plus your share of shipping.'], ['Pay', 'You pay the organiser directly, within 6 hours.'], ['Collect', 'You pick up your records in person, in exchange for your handover code.']], cta: 'See my order' },
-    closed: { subject: 'Order from {seller} closed: time to pay', kicker: 'Order closed', title: 'Time to pay', boxNote: 'to pay before {time}',
+    closed: { saved: 'Alone, shipping would have cost you about {solo}: you save **{saved}**.', subject: 'Order from {seller} closed: time to pay', kicker: 'Order closed', title: 'Time to pay', boxNote: 'to pay before {time}',
       paras: ['The order from **{seller}** is wrapped up. Your share covers your records and your exact share of shipping, nothing more.', 'The organiser’s payment methods are on the order page. Once everyone has paid, they place the order on Discogs.'], cta: 'See how to pay' },
     arrived: { subject: 'The parcel from {seller} has arrived', kicker: 'Parcel arrived', title: 'Your records are here',
       paras: ['The parcel from **{seller}** is with the organiser. All that’s left is to pick them up.', 'Agree on a time in the order thread. Your handover code is on the page: only give it once your records are in your hands.'], cta: 'Arrange pickup' },
@@ -70,7 +70,7 @@ export const COPY = {
     accepted: { subject: 'Du bist dabei: Bestellung bei {seller}', kicker: 'Anfrage angenommen', title: 'Willkommen an Bord',
       paras: ['Der Organisator hat dich in die Bestellung bei **{seller}** aufgenommen. Deine Platten kommen ins Paket, und du zahlst vorerst nichts.'],
       stepsTitle: 'So geht’s weiter', steps: [['Abschluss', 'Wenn der Organisator abschließt, bekommst du den genauen Betrag: deine Platten plus dein Versandanteil.'], ['Zahlung', 'Du zahlst direkt an den Organisator, innerhalb von 6 Stunden.'], ['Übergabe', 'Du holst deine Platten persönlich ab, gegen deinen Übergabecode.']], cta: 'Meine Bestellung' },
-    closed: { subject: 'Bestellung bei {seller} abgeschlossen: jetzt bezahlen', kicker: 'Bestellung abgeschlossen', title: 'Zeit zu zahlen', boxNote: 'zu zahlen bis {time}',
+    closed: { saved: 'Allein hätte dich der Versand etwa {solo} gekostet: du sparst **{saved}**.', subject: 'Bestellung bei {seller} abgeschlossen: jetzt bezahlen', kicker: 'Bestellung abgeschlossen', title: 'Zeit zu zahlen', boxNote: 'zu zahlen bis {time}',
       paras: ['Die Bestellung bei **{seller}** steht. Dein Anteil deckt deine Platten und deinen genauen Versandanteil, nicht mehr.', 'Die Zahlungsmethoden des Organisators findest du auf der Bestellseite. Sobald alle bezahlt haben, bestellt er bei Discogs.'], cta: 'So bezahlst du' },
     arrived: { subject: 'Das Paket von {seller} ist da', kicker: 'Paket da', title: 'Deine Platten sind da',
       paras: ['Das Paket von **{seller}** ist beim Organisator. Jetzt musst du sie nur noch abholen.', 'Verabredet euch im Bestell-Chat. Dein Übergabecode steht auf der Seite: gib ihn erst raus, wenn du deine Platten in der Hand hast.'], cta: 'Abholung planen' },
@@ -94,7 +94,7 @@ export const COPY = {
     accepted: { subject: 'Estás dentro: pedido a {seller}', kicker: 'Solicitud aceptada', title: 'Bienvenido a bordo',
       paras: ['El organizador te ha aceptado en el pedido a **{seller}**. Tus discos se suman al paquete y no pagas nada por ahora.'],
       stepsTitle: 'Lo que viene', steps: [['Cierre', 'Cuando el organizador cierra, recibes el importe exacto: tus discos más tu parte del envío.'], ['Pago', 'Pagas directamente al organizador, en un plazo de 6 horas.'], ['Entrega', 'Recoges tus discos en mano, a cambio de tu código de entrega.']], cta: 'Ver mi pedido' },
-    closed: { subject: 'Pedido a {seller} cerrado: te toca pagar', kicker: 'Pedido cerrado', title: 'Hora de pagar', boxNote: 'a pagar antes de {time}',
+    closed: { saved: 'Solo, el envío te habría costado unos {solo}: ahorras **{saved}**.', subject: 'Pedido a {seller} cerrado: te toca pagar', kicker: 'Pedido cerrado', title: 'Hora de pagar', boxNote: 'a pagar antes de {time}',
       paras: ['El pedido a **{seller}** está cerrado. Tu parte cubre tus discos y tu parte exacta del envío, nada más.', 'Los métodos de pago del organizador están en la página del pedido. Cuando todos hayan pagado, hará el pedido en Discogs.'], cta: 'Ver cómo pagar' },
     arrived: { subject: 'Ha llegado el paquete de {seller}', kicker: 'Paquete llegado', title: 'Tus discos ya están aquí',
       paras: ['El paquete de **{seller}** está con el organizador. Solo falta recogerlos.', 'Quedad en el hilo del pedido. Tu código de entrega está en la página: dalo solo cuando tengas tus discos en la mano.'], cta: 'Organizar la entrega' },
@@ -160,13 +160,13 @@ ${m.ctaFirst ? '' : button(m.cta, m.url)}
   return { html, text };
 }
 
-// Notifications de commande. v : { seller, url, home, amount?, time?, station? }
+// Notifications de commande. v : { seller, url, home, amount?, time?, station?, solo?, saved? }
 export function notifyEmail(kind, lang, v) {
   const L = COPY[lang] ? lang : 'en';
   const c = COPY[L][kind];
-  const vars = { seller: v.seller, time: v.time ?? '', code: '', station: v.station ? ` (Ⓜ ${v.station})` : '' };
+  const vars = { seller: v.seller, time: v.time ?? '', code: '', solo: v.solo ?? '', saved: v.saved ?? '', station: v.station ? ` (Ⓜ ${v.station})` : '' };
   const box = kind === 'closed' && v.amount ? { big: v.amount, note: v.time ? fill(c.boxNote, vars) : '' } : null;
-  const { html, text } = layout({ lang: L, kicker: c.kicker, title: c.title, paras: c.paras.map(s => fill(s, vars)), box,
+  const { html, text } = layout({ lang: L, kicker: c.kicker, title: c.title, paras: [c.paras[0], ...(c.saved && v.saved ? [c.saved] : []), ...c.paras.slice(1)].map(s => fill(s, vars)), box,
     stepsTitle: c.stepsTitle, steps: c.steps, cta: c.cta, url: v.url, why: COPY[L].why, home: v.home });
   return { subject: fill(c.subject, vars), html, text };
 }

@@ -138,5 +138,7 @@
   "chatQuick2": "Bin da",
   "chatQuick3": "Ich verspäte mich",
   "chatPlaceholder": "Ausgang, Gleis, Uhrzeit…",
-  "send": "Senden"
+  "send": "Senden",
+  "soloShip": "Versand bei Einzelbestellung (Schätzung)",
+  "saved": "Du sparst {amount}"
 }
