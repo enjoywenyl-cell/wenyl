@@ -255,7 +255,7 @@ function organiserView(v) {
 
 function bind(v) {
   // Une erreur est déjà affichée par call() ; on rafraîchit quand même pour montrer l'état réel.
-  const on = (sel, fn) => app.querySelectorAll(sel).forEach(b => { b.onclick = () => { say(); fn(b).then(render, render); }; });
+  const on = (sel, fn) => app.querySelectorAll(sel).forEach(b => { b.onclick = () => { say(); fn(b).then(() => { ping(); render(); }, render); }; });
   app.querySelectorAll('[data-copy]').forEach(b => {
     b.onclick = async () => { await navigator.clipboard.writeText(b.dataset.copy).catch(() => {}); b.textContent = t('copied'); };
   });
@@ -293,6 +293,14 @@ function bind(v) {
     if (!ok) say('wrongCode');
   });
 }
+
+// Temps réel : chaque action envoie « changed » sur order:<code> ; l'extension (panier de l'organisateur, marqueurs)
+// et les autres pages ouvertes relisent aussitôt. Pas de redessin pendant une saisie : il attend qu'on quitte le champ.
+const live = sb.channel(`order:${code}`);
+const ping = () => live.send({ type: 'broadcast', event: 'changed', payload: {} }).catch(() => {});
+const typing = () => app.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+live.on('broadcast', { event: 'changed' }, () => typing()
+  ? document.activeElement.addEventListener('blur', () => render(), { once: true }) : render()).subscribe();
 
 async function render() {
   const { data: { session } } = await sb.auth.getSession();

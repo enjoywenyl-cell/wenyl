@@ -1,5 +1,5 @@
 import { readCart, readSellerStats } from '../lib/discogs-dom.js';
-import { rpc, getProfile, api } from '../lib/api.js';
+import { rpc, getProfile, api, onOrder, ping } from '../lib/api.js';
 import { money, t, uiLang } from '../lib/format.js';
 import { shares, freeShippingLeft, closeMembers, missingMembers, soloShip, confirmed } from '../shared/split.js';
 import { groupPotential } from '../shared/score.js';
@@ -319,6 +319,7 @@ function joinPanel(sc, o) {
         await rpc('add_record', { p_code: o.code, p_record: toRecord(r) })
           .catch(e => { if (e.message !== 'already_added') throw e; });
       }
+      ping(o.code);
       join.textContent = t('requestSent');
       drop.hidden = false;
       chrome.runtime.sendMessage('nearby').catch(() => {});
@@ -344,11 +345,16 @@ export async function start() {
   for (const sc of readCart(document)) {
     const mine = open.find(o => o.seller === sc.seller);
     const near = !mine && (nearby?.list ?? []).find(o => o.seller.toLowerCase() === sc.seller.toLowerCase() && o.can_join !== false);
-    const panel = mine ? await managePanel(sc, mine) : near ? joinPanel(sc, near) : openPanel(sc, profile);
     const host = document.createElement('div');
     const root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = `<link rel="stylesheet" href="${chrome.runtime.getURL('ui.css')}">`;
-    root.append(panel);
+    const draw = async () => {
+      const panel = mine ? await managePanel(sc, mine) : near ? joinPanel(sc, near) : openPanel(sc, profile);
+      root.innerHTML = `<link rel="stylesheet" href="${chrome.runtime.getURL('ui.css')}">`;
+      root.append(panel);
+    };
+    await draw();
     sc.block.after(host);
+    // Nouvelle demande ou ajout en attente : le panneau se met à jour en direct (les disques au panier rechargent la page).
+    if (mine) onOrder(mine.code, () => draw().catch(() => {}));
   }
 }

@@ -1,7 +1,7 @@
 // Commandes ouvertes sur tout le parcours Discogs : un marqueur et un bouton « ＋ Commande groupée » sur chaque annonce
 // d'un vendeur concerné (boutique, wantlist, recherche, annonces d'un disque, page annonce), un bandeau sur les pages
 // du vendeur. Aucune requête par ligne : comparaison avec la liste en cache (service worker, toutes les 15 min).
-import { api, rpc } from '../lib/api.js';
+import { api, rpc, onOrder, ping } from '../lib/api.js';
 import { t } from '../lib/format.js';
 import { WEB_URL } from '../lib/config.js';
 import { readListings, readItemPage } from '../lib/discogs-dom.js';
@@ -50,6 +50,7 @@ async function toggle(o, l, add) {
   const res = add
     ? await rpc('add_record', { p_code: o.code, p_record: { listing_id: l.listingId, title: l.title, price_cents: l.priceCents } })
     : await rpc('remove_record', { p_code: o.code, p_listing_id: String(l.listingId) });
+  ping(o.code);
   o.my_records = res.records;
   o.my_status = res.status;
   const { nearby, pinned = [] } = await chrome.storage.local.get(['nearby', 'pinned']);
@@ -125,6 +126,13 @@ export async function start() {
     refresh();
   };
   apply();
+  // Acceptation ou refus par l'organisateur : les marqueurs changent en direct.
+  for (const o of by.values()) onOrder(o.code, async () => {
+    const v = await rpc('order_view', { p_code: o.code }).catch(() => null);
+    if (!v?.me) return;
+    Object.assign(o, { my_records: v.me.records ?? [], my_status: v.me.status });
+    refresh();
+  });
   // Listes rendues côté client (wantlist et recherche du marketplace) : on repose les marqueurs à chaque changement.
   let timer;
   // Nos propres ajouts (marqueurs, bandeau) ne relancent pas la recherche : pas de boucle.

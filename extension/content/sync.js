@@ -1,4 +1,4 @@
-import { api, rpc, getProfile } from '../lib/api.js';
+import { api, rpc, getProfile, onOrder, ping } from '../lib/api.js';
 import { readMe, readProfile, readCart, isCartPath } from '../lib/discogs-dom.js';
 import { inCart } from '../shared/split.js';
 
@@ -63,7 +63,10 @@ async function syncCart() {
         changed++;
       }
     }
-    if (changed && isCartPath(location.pathname)) location.reload();
+    if (!changed) return;
+    // Participants et autres onglets voient « au panier » tout de suite.
+    await Promise.all((await rpc('my_open_orders')).map(o => ping(o.code)));
+    if (isCartPath(location.pathname)) location.reload();
   });
 }
 
@@ -71,8 +74,11 @@ export async function start() {
   await syncProfile().catch(e => console.warn('[wenyl] profile', e.message));
   const cart = () => syncCart().catch(e => console.warn('[wenyl] cart', e.message));
   await cart();
-  // Acceptation faite sur la web app : le disque arrive au panier sans recharger (toutes les 15 s, onglet visible,
-  // et au retour sur l'onglet). Le panier se recharge seul s'il a changé.
-  setInterval(() => { if (document.visibilityState === 'visible') cart(); }, 15e3);
+  // Acceptation sur la web app, ajout d'un participant : signal temps réel, le disque arrive au panier dans la seconde
+  // (le panier se recharge seul s'il a changé) et la notification part aussitôt. Retour sur l'onglet = filet de sécurité.
+  const { data: { session } } = await api().auth.getSession();
+  if (session) for (const o of await rpc('my_open_orders').catch(() => [])) {
+    onOrder(o.code, () => { cart(); chrome.runtime.sendMessage('todo').catch(() => {}); });
+  }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { cart(); chrome.runtime.sendMessage('todo').catch(() => {}); } });
 }
