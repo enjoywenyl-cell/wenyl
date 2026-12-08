@@ -195,3 +195,5 @@ body.order>footer{max-width:none;padding:22px clamp(18px,4vw,56px);border-top:2p
 .chat .say input{flex:1;min-width:0;font-size:16px}
 button.dot{position:relative}
 button.dot.new::after{content:"";position:absolute;top:-5px;right:-5px;width:11px;height:11px;border-radius:50%;background:var(--hot);border:2px solid var(--paper)}
+details.card summary{cursor:pointer}
+details.card[open]{gap:10px}

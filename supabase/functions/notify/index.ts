@@ -68,6 +68,13 @@ Deno.serve(async req => {
           && (type === 'INSERT' || (type === 'UPDATE' && old_record?.status !== 'requested'));
         const accepted = type === 'UPDATE' && old_record?.status === 'requested' && record.status === 'accepted' && pa.status === 'accepted';
         if (requested) await sendAll([send(o.organiser, 'request', o)]);
+        // Ajout de disque demandé après acceptation : au plus un e-mail par 15 min et par participant.
+        const waiting = (r: any) => (r?.records ?? []).filter((x: any) => x.pending).length;
+        if (type === 'UPDATE' && pa.status === 'accepted' && waiting(record) > waiting(old_record)) {
+          const { data: marked } = await sb.from('participations').update({ add_mailed_at: new Date().toISOString() })
+            .eq('id', record.id).or(`add_mailed_at.is.null,add_mailed_at.lt.${new Date(Date.now() - 15 * 60e3).toISOString()}`).select('id');
+          if (marked?.length) await sendAll([send(o.organiser, 'request', o)]);
+        }
         if (accepted) await sendAll([send(pa.member, 'accepted', o)]);
       }
     }

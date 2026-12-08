@@ -26,7 +26,7 @@ const STEPS = ['open', 'closed', 'ordered', 'arrived', 'done'];
 const STEP_KEYS = ['tabOpen', 'tabPay', 'tabOrdered', 'tabArrived', 'tabDone'];
 
 const hasProfile = !!profile;
-const ERRORS = { over_cap: 'overCap', account_too_new: 'accountTooNew', own_order: 'ownOrder', not_allowed: 'notAllowed',
+const ERRORS = { already_added: 'alreadyAdded', over_cap: 'overCap', account_too_new: 'accountTooNew', own_order: 'ownOrder', not_allowed: 'notAllowed',
   order_not_open: 'orderNotOpen', not_signed_in: 'installExtension' };
 const errKey = m => (!hasProfile && ['not_signed_in', 'account_too_new'].includes(m)) ? 'installExtension' : ERRORS[m] ?? 'genericError';
 // Messages hors de #app : un nouveau rendu ne les efface pas.
@@ -75,8 +75,6 @@ function gauge(v) {
 
 const deadline = closedAt => new Date(new Date(closedAt).getTime() + 6 * 3600e3)
   .toLocaleString(LANGS[lang], { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-const groupLink = v => v.group_link?.startsWith('https://')
-  ? `<a href="${esc(v.group_link)}" target="_blank" rel="noopener">${t('groupChat')}</a>` : '';
 
 const mapsUrl = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 function placeCard(v) {
@@ -100,20 +98,29 @@ const how = () => `<div class="card"><b>${t('howTitle')}</b><div class="steps">$
   <ul class="safe">${[1, 2, 3].map(i => `<li>${t('safe' + i)}</li>`).join('')}</ul></div>`;
 function share(v) {
   const url = location.origin + location.pathname;
-  const text = t('shareText', { seller: v.seller }) + ' ' + url;
   return `<div class="card"><b>${t('shareTitle')}</b><span class="muted">${t('pitch')}</span><div class="row">
-    <button data-copy="${esc(url)}">${t('copyLink')}</button>
-    <a class="btn sec" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${t('whatsapp')}</a></div></div>`;
+    <button data-copy="${esc(url)}">${t('copyLink')}</button></div></div>`;
 }
+
+// Choix des disques dans Discogs (bouton « ＋ Commande groupée » posé par l'extension). ?wenyl= : l'extension
+// reconnaît la commande même hors du rayon de l'acheteur.
+const discogs = (v, path) => `https://www.discogs.com/seller/${encodeURIComponent(v.seller)}${path}?wenyl=${encodeURIComponent(v.code)}`;
+const pickCard = v => `<div class="card"><b>${t('pickTitle')}</b><span class="muted">${t('pickHint')}</span>
+  <a class="btn" href="${discogs(v, '/mywants')}" target="_blank" rel="noopener">${t('pickWants')}</a>
+  <a class="btn sec" href="${discogs(v, '')}" target="_blank" rel="noopener">${t('pickShop')}</a></div>`;
+// Mes disques, ajouts en attente marqués ; retrait permis tant que la demande n'est pas acceptée, ou pour un ajout en attente.
+const myRecords = me => `<div class="card"><b>${t('myRecords')}</b>${me.records.map(r => `<div class="kv"><span>${esc(r.title)}${r.pending ? ` <span class="chip">${t('waiting')}</span>` : ''}</span>
+  <span>${r.price_cents ? money(r.price_cents) : ''}${me.status === 'requested' || r.pending ? ` <button class="sec" data-unrec="${esc(r.listing_id)}">${t('removeRecord')}</button>` : ''}</span></div>`).join('')}
+  <span class="muted">${t('pricesFromCart')}</span><span class="muted">${t('splitAtClose')}</span></div>`;
 
 function joinForm(v) {
   if (v.status !== 'open') return `<div class="card"><span>${t('orderNotOpen')}</span></div>`;
   // L'adhésion passe par l'extension, qui lit l'ancienneté du compte Discogs et crée le profil.
   if (!hasProfile) return `<div class="card"><span>${t('installExtension')}</span></div>`;
-  return `<div class="card"><label class="muted" for="links">${t('pasteListing')}</label>
+  return `${pickCard(v)}<details class="card"><summary class="muted">${t('addByLink')}</summary>
+      <label class="muted" for="links">${t('pasteListing')}</label>
       <textarea id="links" rows="3" placeholder="https://www.discogs.com/sell/item/…"></textarea>
-      <button id="join">${t('join')}</button><span class="muted">${t('zeroNow')}</span>
-      <span class="muted">${t('pricesFromCart')}</span></div>`;
+      <button id="join">${t('join')}</button><span class="muted">${t('zeroNow')}</span></details>`;
 }
 
 function payCard(v) {
@@ -201,10 +208,7 @@ function memberView(v) {
   } else if (v.status === 'open' && ['withdrawn', 'removed'].includes(me.status)) {
     body = `<div class="card"><span>${t(me.status)}</span></div>${joinForm(v)}`;
   } else if (v.status === 'open') {
-    const goods = sumCents(me.records);
-    body = `<div class="card"><div class="kv"><span>${t('records')}</span><span>${me.records.length}${goods ? ' · ' + money(goods) : ''}</span></div>
-      <span class="muted">${t('pricesFromCart')}</span><span class="muted">${t('splitAtClose')}</span></div>
-      <div class="card"><span>${t(me.status)}</span>${groupLink(v)}
+    body = `${myRecords(me)}${pickCard(v)}<div class="card"><span>${t(me.status)}</span>
       <button class="sec" id="withdraw">${t('withdraw')}</button></div>`;
   } else if (v.status === 'closed' && me.status === 'accepted') {
     body = `<div class="card"><div class="kv"><span>${t('records')}</span><span>${money(sumCents(me.records))}</span></div>
@@ -226,11 +230,15 @@ function organiserView(v) {
     let act = '';
     if (v.status === 'open' && m.status === 'requested') act = `<button data-accept="${m.id}">${t('accept')}</button><button class="sec" data-remove="${m.id}">${t('decline')}</button>`;
     if (v.status === 'open' && m.status === 'accepted') act = `<button class="sec" data-remove="${m.id}">${t('remove')}</button>`;
+    const waiting = v.status === 'open' && m.status === 'accepted' ? m.records.filter(r => r.pending) : [];
+    const adds = waiting.map(r => `<div class="kv"><span>${t('wantsToAdd')} <b>${esc(r.title)}</b>${r.price_cents ? ' · ' + money(r.price_cents) : ''}</span>
+      <span><button data-okrec="${m.id}|${esc(r.listing_id)}">${t('accept')}</button><button class="sec" data-norec="${m.id}|${esc(r.listing_id)}">${t('decline')}</button></span></div>`).join('');
     if (v.status === 'closed' && m.status === 'accepted') act = `<button data-paid="${m.id}">${t('markPaid')}</button>`;
     if (v.status === 'arrived' && m.status === 'paid') act = `<input data-code-for="${m.id}" inputmode="numeric" maxlength="4" placeholder="${t('enterCode')}" style="width:90px"><button data-handover="${m.id}">${t('confirmHandover')}</button>`;
     if (chatOpen(v, m.status)) act += `<button class="sec dot" data-chat="${m.id}">${t('chatTitle')}</button>`;
-    return `<div class="card"><div class="kv"><b>${esc(m.username)}</b><span>${m.records.length} · ${money(m.due_cents)}</span></div>
-      <span class="muted">${t(m.status === 'handed' ? 'handedOver' : m.status)}</span><div class="row">${act}</div></div>
+    const n = m.records.filter(r => !r.pending).length;
+    return `<div class="card"><div class="kv"><b>${esc(m.username)}</b><span>${t(n === 1 ? 'recordsOne' : 'recordsCount', { n })}${m.due_cents != null ? ' · ' + money(m.due_cents) : ''}</span></div>
+      <span class="muted">${t(m.status === 'handed' ? 'handedOver' : m.status)}</span>${adds}<div class="row">${act}</div></div>
       ${openThread === m.id ? chatCard(m.id, m.username) : ''}`;
   }).join('');
   let step = '';
@@ -258,6 +266,10 @@ function bind(v) {
     await call('request_join', { p_code: code, p_records: ids.map(id => ({ listing_id: id, title: id, price_cents: 0 })) });
   });
   on('#withdraw', () => call('set_participation_status', { p_id: v.me.id, p_status: 'withdrawn' }));
+  on('[data-unrec]', b => call('remove_record', { p_code: code, p_listing_id: b.dataset.unrec }));
+  const decide = ok => b => { const [p, l] = (ok ? b.dataset.okrec : b.dataset.norec).split('|'); return call('decide_record', { p_participation: p, p_listing_id: l, p_accept: ok }); };
+  on('[data-okrec]', decide(true));
+  on('[data-norec]', decide(false));
   on('[data-accept]', b => call('set_participation_status', { p_id: b.dataset.accept, p_status: 'accepted' }));
   on('[data-remove]', b => call('set_participation_status', { p_id: b.dataset.remove, p_status: 'removed' }));
   on('[data-paid]', b => call('set_participation_status', { p_id: b.dataset.paid, p_status: 'paid' }));

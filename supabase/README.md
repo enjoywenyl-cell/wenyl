@@ -11,10 +11,10 @@
    transmis à l'inscription. Aperçu de tous les e-mails : `docs/emails-preview.html`.
    **Lien de connexion** : Authentication → URL Configuration → Redirect URLs, ajouter `<WEB_URL>/auth`
    (ex. `https://wenyl-web.vercel.app/auth`). Sinon Supabase renvoie le lien vers la Site URL et l'extension ne reçoit pas la session.
-3. **Schéma** — SQL Editor : exécuter `migrations/0001_init.sql`, puis `0002_location_text.sql`, `0004_grants.sql`, `0005_close_order_alias.sql`, `0006_notify_webhooks.sql`, `0007_postcode_from_location.sql`, `0008_organiser_90.sql`, `0009_test_accounts.sql`
+3. **Schéma** — SQL Editor : exécuter `migrations/0001_init.sql`, puis `0002_location_text.sql`, `0004_grants.sql`, `0005_close_order_alias.sql`, `0006_notify_webhooks.sql`, `0007_postcode_from_location.sql`, `0008_organiser_90.sql`, `0009_test_accounts.sql`, `0010_station.sql` à `0014_add_record.sql` dans l'ordre
    (`0003_notify.sql` ne contient que la note sur les webhooks). Charger les codes postaux :
    `node scripts/load-postcodes.mjs`.
-4. **Test RLS** — exécuter `tests/0001_rls.sql` dans le SQL Editor : il doit finir par
+4. **Tests** — exécuter `tests/0001_rls.sql` puis `tests/0002_records.sql` (doit finir par `ALL RECORD CHECKS PASSED`) ; `tests/0001_rls.sql` dans le SQL Editor : il doit finir par
    `ALL RLS CHECKS PASSED` (tout est annulé par le `rollback` final).
 5. **Fonction `notify`** —
    ```bash
