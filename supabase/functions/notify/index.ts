@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
+import { notifyEmail } from './email.js';
 
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, KEY);
@@ -6,15 +7,7 @@ const WEB = Deno.env.get('WEB_URL')!;
 const FROM = Deno.env.get('EMAIL_FROM'); // ex. « Wenyl <orders@wenyl.app> », domaine vérifié chez Resend
 const LOCALES: Record<string, string> = { en: 'en-GB', de: 'de-DE', es: 'es-ES', fr: 'fr-FR' };
 
-// Libellés courts, une ligne par événement et par langue.
-const TXT: Record<string, Record<string, string>> = {
-  en: { message: 'New message · {seller}', request: 'New request · {seller}', accepted: 'Accepted · {seller}', closed: 'To pay · {seller}', arrived: 'Parcel arrived · {seller}', due: '{amount} to pay before {time}' },
-  de: { message: 'Neue Nachricht · {seller}', request: 'Neue Anfrage · {seller}', accepted: 'Angenommen · {seller}', closed: 'Zu zahlen · {seller}', arrived: 'Paket da · {seller}', due: '{amount} zahlen bis {time}' },
-  es: { message: 'Nuevo mensaje · {seller}', request: 'Nueva solicitud · {seller}', accepted: 'Aceptado · {seller}', closed: 'A pagar · {seller}', arrived: 'Paquete llegado · {seller}', due: '{amount} a pagar antes de {time}' },
-  fr: { message: 'Nouveau message · {seller}', request: 'Nouvelle demande · {seller}', accepted: 'Accepté · {seller}', closed: 'À payer · {seller}', arrived: 'Colis arrivé · {seller}', due: '{amount} à payer avant {time}' },
-};
-
-type Order = { id: string; organiser: string; seller: string; code: string; currency: string; status: string; closed_at: string | null };
+type Order = { station?: string | null; id: string; organiser: string; seller: string; code: string; currency: string; status: string; closed_at: string | null };
 
 async function emailOf(userId: string) {
   const { data } = await sb.auth.admin.getUserById(userId);
@@ -27,28 +20,25 @@ async function send(userId: string, kind: string, order: Order, dueCents?: numbe
   if (!FROM) { console.error('notify: EMAIL_FROM manquant, email non envoyé'); return; }
   const { email, lang } = await emailOf(userId);
   if (!email) return;
-  const txt = TXT[lang] ?? TXT.en;
-  const subject = txt[kind].replace('{seller}', order.seller);
-  const lines = [subject];
+  const loc = LOCALES[lang] ?? LOCALES.en;
+  let amount: string | undefined, time: string | undefined;
   if (kind === 'closed' && dueCents != null && order.closed_at) {
-    const loc = LOCALES[lang] ?? LOCALES.en;
-    const amount = new Intl.NumberFormat(loc, { style: 'currency', currency: order.currency }).format(dueCents / 100);
+    amount = new Intl.NumberFormat(loc, { style: 'currency', currency: order.currency }).format(dueCents / 100);
     // ponytail: heure de Paris pour tous ; prendre le fuseau du profil si des testeurs hors CET arrivent.
-    const time = new Date(new Date(order.closed_at).getTime() + 6 * 3600e3)
+    time = new Date(new Date(order.closed_at).getTime() + 6 * 3600e3)
       .toLocaleString(loc, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
-    lines.push(txt.due.replace('{amount}', amount).replace('{time}', time));
   }
-  lines.push(`${WEB}/o/${order.code}`);
+  const { subject, html, text } = notifyEmail(kind, lang, { seller: order.seller, url: `${WEB}/o/${order.code}`, home: WEB, amount, time });
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: FROM, to: email, subject, text: lines.join('\n') }),
+    body: JSON.stringify({ from: FROM, to: email, subject, html, text }),
   });
   if (!res.ok) throw new Error(`resend ${res.status} ${await res.text()}`);
 }
 
 const orderById = async (id: string) =>
-  (await sb.from('open_orders').select('id, organiser, seller, code, currency, status, closed_at').eq('id', id).single()).data as Order | null;
+  (await sb.from('open_orders').select('id, organiser, seller, code, currency, status, closed_at, station').eq('id', id).single()).data as Order | null;
 
 async function sendAll(jobs: Promise<unknown>[]) {
   for (const r of await Promise.allSettled(jobs)) if (r.status === 'rejected') console.error('notify', r.reason);
@@ -83,6 +73,12 @@ Deno.serve(async req => {
         .eq('participation_id', record.participation_id).lt('id', record.id)
         .gt('created_at', new Date(new Date(record.created_at).getTime() - 15 * 60e3).toISOString());
       if (pa && o && !count) await sendAll([send(record.author === o.organiser ? pa.member : o.organiser, 'message', o)]);
+    }
+    // Nouvelle commande : aux utilisateurs dans le rayon, au plus un e-mail par jour (nearby_recipients marque l'envoi).
+    if (table === 'open_orders' && type === 'INSERT') {
+      const o = await orderById(record.id);
+      const { data: ids } = await sb.rpc('nearby_recipients', { p_order: record.id });
+      if (o) await sendAll(((ids ?? []) as string[]).map(id => send(id, 'nearby', o)));
     }
     if (table === 'open_orders' && type === 'UPDATE' && old_record?.status !== record.status && ['closed', 'arrived'].includes(record.status)) {
       const o = await orderById(record.id);

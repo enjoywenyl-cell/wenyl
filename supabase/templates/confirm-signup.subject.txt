@@ -1,0 +1,1 @@
+{{ if eq (printf "%v" .Data.lang) "fr" }}Bienvenue chez Wenyl · ton code {{ .Token }}{{ else if eq (printf "%v" .Data.lang) "de" }}Willkommen bei Wenyl · dein Code {{ .Token }}{{ else if eq (printf "%v" .Data.lang) "es" }}Bienvenido a Wenyl · tu código {{ .Token }}{{ else }}Welcome to Wenyl · your code {{ .Token }}{{ end }}

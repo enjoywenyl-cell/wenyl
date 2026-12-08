@@ -1,0 +1,1 @@
+{{ if eq (printf "%v" .Data.lang) "fr" }}Ton code Wenyl : {{ .Token }}{{ else if eq (printf "%v" .Data.lang) "de" }}Dein Wenyl-Code: {{ .Token }}{{ else if eq (printf "%v" .Data.lang) "es" }}Tu código Wenyl: {{ .Token }}{{ else }}Your Wenyl code: {{ .Token }}{{ end }}

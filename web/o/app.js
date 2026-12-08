@@ -47,7 +47,7 @@ function bindSignIn() {
   const $ = id => document.getElementById(id);
   $('send').onclick = async () => {
     // Lien magique : l'email ramène directement sur cette commande, déjà connecté. Le code reste en secours (autre appareil).
-    const { error } = await sb.auth.signInWithOtp({ email: $('email').value.trim(), options: { emailRedirectTo: location.origin + location.pathname } });
+    const { error } = await sb.auth.signInWithOtp({ email: $('email').value.trim(), options: { emailRedirectTo: location.origin + location.pathname, data: { lang } } });
     if (error) return say('genericError');
     $('otp').hidden = $('verify').hidden = false;
     say('checkEmail');

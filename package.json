@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test shared/*.test.js extension/test/*.node.test.js",
+    "test": "node --test shared/*.test.js extension/test/*.node.test.js supabase/functions/notify/*.test.js",
+    "emails": "node scripts/emails.mjs",
     "i18n": "node scripts/check-i18n.mjs",
     "ext": "mkdir -p extension/shared && cp shared/split.js shared/score.js extension/shared/"
   },

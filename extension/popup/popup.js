@@ -76,7 +76,7 @@ function authError(error) {
 }
 
 $('send').onclick = async () => {
-  const { error } = await api().auth.signInWithOtp({ email: $('email').value.trim(), options: { shouldCreateUser: true } });
+  const { error } = await api().auth.signInWithOtp({ email: $('email').value.trim(), options: { shouldCreateUser: true, data: { lang: uiLang() } } });
   authError(error);
   if (!error) {
     // La fenêtre se ferme quand on va lire l'email : on garde l'adresse pour rouvrir sur le code.
