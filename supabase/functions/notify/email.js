@@ -175,5 +175,6 @@ export function authTemplate(kind, home) {
     };
   };
   const pick = f => ['fr', 'de', 'es'].map((l, i) => `{{ ${i ? 'else if' : 'if'} eq (printf "%v" .Data.lang) "${l}" }}${one(l)[f]}`).join('') + `{{ else }}${one('en')[f]}{{ end }}`;
-  return { subject: pick('subject'), html: pick('html') };
+  // Sujet unique : le champ sujet de Supabase refuse la version 4 langues (trop longue).
+  return { subject: 'Wenyl · {{ .Token }}', html: pick('html') };
 }

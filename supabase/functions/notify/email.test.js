@@ -25,10 +25,9 @@ test('mêmes clés dans les 4 langues (pas de copie anglaise)', () => {
 test('templates Supabase : code, lien, branches équilibrées', () => {
   for (const k of ['welcome', 'magic']) {
     const t = authTemplate(k, 'https://w.app');
-    for (const s of [t.subject, t.html]) {
-      assert.equal((s.match(/\{\{ if /g) ?? []).length, (s.match(/\{\{ end \}\}/g) ?? []).length);
-      assert.equal((s.match(/\{\{ \.Token \}\}/g) ?? []).length, 4);
-    }
+    assert.equal((t.html.match(/\{\{ if /g) ?? []).length, (t.html.match(/\{\{ end \}\}/g) ?? []).length);
+    assert.equal((t.html.match(/\{\{ \.Token \}\}/g) ?? []).length, 4);
+    assert.ok(t.subject.includes('{{ .Token }}') && t.subject.length < 60);
     assert.equal((t.html.match(/\{\{ \.ConfirmationURL \}\}/g) ?? []).length, 4);
   }
 });
