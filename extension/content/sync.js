@@ -69,5 +69,10 @@ async function syncCart() {
 
 export async function start() {
   await syncProfile().catch(e => console.warn('[wenyl] profile', e.message));
-  await syncCart().catch(e => console.warn('[wenyl] cart', e.message));
+  const cart = () => syncCart().catch(e => console.warn('[wenyl] cart', e.message));
+  await cart();
+  // Acceptation faite sur la web app : le disque arrive au panier sans recharger (toutes les 15 s, onglet visible,
+  // et au retour sur l'onglet). Le panier se recharge seul s'il a changé.
+  setInterval(() => { if (document.visibilityState === 'visible') cart(); }, 15e3);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { cart(); chrome.runtime.sendMessage('todo').catch(() => {}); } });
 }

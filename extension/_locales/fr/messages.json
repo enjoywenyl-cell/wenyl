@@ -501,5 +501,35 @@
   },
   "dropFromCart": {
     "message": "Les retirer de mon panier"
+  },
+  "todoTitle": {
+    "message": "Commande groupée · $S$",
+    "placeholders": {
+      "s": {
+        "content": "$1"
+      }
+    }
+  },
+  "todoRequest": {
+    "message": "$U$ demande à rejoindre avec $N$ disque(s)",
+    "placeholders": {
+      "u": {
+        "content": "$1"
+      },
+      "n": {
+        "content": "$2"
+      }
+    }
+  },
+  "todoAdd": {
+    "message": "$U$ veut ajouter $N$ disque(s) : accepte ou refuse",
+    "placeholders": {
+      "u": {
+        "content": "$1"
+      },
+      "n": {
+        "content": "$2"
+      }
+    }
   }
 }

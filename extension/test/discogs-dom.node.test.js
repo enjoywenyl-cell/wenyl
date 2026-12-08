@@ -92,3 +92,10 @@ test('page annonce', () => {
   assert.equal(readItemPage(load('item.html'), '/fr/sell/item/4584774000').listingId, '4584774000');
   assert.equal(readItemPage(load('item.html'), '/release/1'), null);
 });
+
+test('panier : chaque disque garde sa ligne (pour les chips)', () => {
+  const cart = readCart(load('cart.html'));
+  const row = cart[0].rows.get('1111111111');
+  assert.ok(row, 'ligne absente');
+  assert.equal(row.tagName.toLowerCase(), 'tr');
+});

@@ -76,7 +76,7 @@ export function readCart(doc) {
     const records = [...block.querySelectorAll(SEL.cartItemRow)].map(row => {
       const link = [...row.querySelectorAll(SEL.cartItemLink)].find(a => a.textContent.trim()) ?? row.querySelector(SEL.cartItemLink);
       const price = parseMoney(row.querySelector(SEL.cartItemPrice)?.textContent);
-      return { listingId: listingId(link), title: link?.textContent.trim() ?? '', priceCents: price?.cents ?? 0, currency: price?.currency };
+      return { listingId: listingId(link), title: link?.textContent.trim() ?? '', priceCents: price?.cents ?? 0, currency: price?.currency, row };
     }).filter(r => r.listingId);
     const shipSel = block.querySelector(SEL.cartShipping);
     const ship = parseMoney(shipSel?.selectedOptions?.[0]?.textContent ?? shipSel?.querySelector('option[selected]')?.textContent);

@@ -235,10 +235,13 @@ async function managePanel(sc, order) {
   const others = (v.members ?? []).filter(m => !m.is_organiser && ['requested', 'accepted', 'paid', 'handed'].includes(m.status));
   const n = recs => recs.length === 1 ? t('recordsOne') : t('recordsMany', recs.length);
   const state = m => m.is_organiser ? '' : ` · ${m.status === 'accepted' && !m.cart_added_at ? t('addingToCart') : t(m.status === 'handed' ? 'handedOver' : m.status)}`;
+  const taken = new Set(others.flatMap(m => confirmed(m.records).map(r => String(r.listing_id))));
   const rows = (v.members ?? []).filter(m => m.is_organiser || others.includes(m)).map(m => {
     const wait = (m.records ?? []).filter(r => r.pending).length;
+    // L'organisateur a tous les disques du panier qui ne sont à personne d'autre (relus maintenant, pas ceux de l'ouverture).
+    const recs = m.is_organiser ? sc.records.filter(r => !taken.has(String(r.listingId))) : confirmed(m.records);
     return `<div><span>${m.is_organiser ? t('me') : esc(m.username)}</span>
-    <span>${n(confirmed(m.records))}${state(m)}${wait ? ` · <b class="wy-hot">${t('pendingAdds', wait)}</b>` : ''}</span></div>`;
+    <span>${n(recs)}${state(m)}${wait ? ` · <b class="wy-hot">${t('pendingAdds', wait)}</b>` : ''}</span></div>`;
   }).join('');
   const url = `${WEB_URL}/o/${code}`;
   const p = el(`<div class="wy">${head(sc.seller, esc(code))}<div class="wy-b">

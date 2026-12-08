@@ -501,5 +501,35 @@
   },
   "dropFromCart": {
     "message": "Remove them from my cart"
+  },
+  "todoTitle": {
+    "message": "Group order · $S$",
+    "placeholders": {
+      "s": {
+        "content": "$1"
+      }
+    }
+  },
+  "todoRequest": {
+    "message": "$U$ asks to join with $N$ record(s)",
+    "placeholders": {
+      "u": {
+        "content": "$1"
+      },
+      "n": {
+        "content": "$2"
+      }
+    }
+  },
+  "todoAdd": {
+    "message": "$U$ wants to add $N$ record(s): accept or decline",
+    "placeholders": {
+      "u": {
+        "content": "$1"
+      },
+      "n": {
+        "content": "$2"
+      }
+    }
   }
 }

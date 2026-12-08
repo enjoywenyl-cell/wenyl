@@ -501,5 +501,35 @@
   },
   "dropFromCart": {
     "message": "Quitarlos de mi carrito"
+  },
+  "todoTitle": {
+    "message": "Pedido conjunto · $S$",
+    "placeholders": {
+      "s": {
+        "content": "$1"
+      }
+    }
+  },
+  "todoRequest": {
+    "message": "$U$ pide unirse con $N$ disco(s)",
+    "placeholders": {
+      "u": {
+        "content": "$1"
+      },
+      "n": {
+        "content": "$2"
+      }
+    }
+  },
+  "todoAdd": {
+    "message": "$U$ quiere añadir $N$ disco(s): acepta o rechaza",
+    "placeholders": {
+      "u": {
+        "content": "$1"
+      },
+      "n": {
+        "content": "$2"
+      }
+    }
   }
 }

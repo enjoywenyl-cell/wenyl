@@ -501,5 +501,35 @@
   },
   "dropFromCart": {
     "message": "Aus meinem Warenkorb entfernen"
+  },
+  "todoTitle": {
+    "message": "Sammelbestellung · $S$",
+    "placeholders": {
+      "s": {
+        "content": "$1"
+      }
+    }
+  },
+  "todoRequest": {
+    "message": "$U$ möchte mit $N$ Platte(n) mitmachen",
+    "placeholders": {
+      "u": {
+        "content": "$1"
+      },
+      "n": {
+        "content": "$2"
+      }
+    }
+  },
+  "todoAdd": {
+    "message": "$U$ möchte $N$ Platte(n) hinzufügen: annehmen oder ablehnen",
+    "placeholders": {
+      "u": {
+        "content": "$1"
+      },
+      "n": {
+        "content": "$2"
+      }
+    }
   }
 }
