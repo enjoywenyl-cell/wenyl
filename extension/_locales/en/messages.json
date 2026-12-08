@@ -370,5 +370,39 @@
         "content": "$1"
       }
     }
+  },
+  "notifTitle": {
+    "message": "Group order near you"
+  },
+  "nearbyOne": {
+    "message": "1 group order near you"
+  },
+  "nearbyMany": {
+    "message": "$N$ group orders near you",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "nearbyOpen": {
+    "message": "See the order"
+  },
+  "nearbyClose": {
+    "message": "Close"
+  },
+  "nearbyWants": {
+    "message": "$N$ records from your wantlist",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "nearbyWantOne": {
+    "message": "1 record from your wantlist"
+  },
+  "nearbyNoWants": {
+    "message": "None of your wantlist with this seller"
   }
 }

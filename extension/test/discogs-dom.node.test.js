@@ -56,3 +56,11 @@ test('panier avec préfixe de langue', () => {
   for (const p of ['/sell/cart', '/sell/cart/', '/fr/sell/cart/', '/pt-BR/sell/cart/']) assert.ok(isCartPath(p), p);
   for (const p of ['/sell/item/1', '/fr/sell/list', '/sell/cartography']) assert.ok(!isCartPath(p), p);
 });
+
+test('wantlist chez un vendeur', async () => {
+  const { readWantCount } = await import('../lib/discogs-dom.js');
+  const doc = h => parseHTML(`<html><body>${h}</body></html>`).document;
+  assert.equal(readWantCount(doc('<strong class="pagination_total">1 – 25 of 1,033</strong>')), 1033);
+  assert.equal(readWantCount(doc('<table><tr class="shortcut_navigable"></tr><tr class="shortcut_navigable"></tr></table>')), 2);
+  assert.equal(readWantCount(doc('<p>none</p>')), 0);
+});

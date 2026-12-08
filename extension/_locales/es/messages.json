@@ -370,5 +370,39 @@
         "content": "$1"
       }
     }
+  },
+  "notifTitle": {
+    "message": "Pedido en grupo cerca de ti"
+  },
+  "nearbyOne": {
+    "message": "1 pedido en grupo cerca de ti"
+  },
+  "nearbyMany": {
+    "message": "$N$ pedidos en grupo cerca de ti",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "nearbyOpen": {
+    "message": "Ver el pedido"
+  },
+  "nearbyClose": {
+    "message": "Cerrar"
+  },
+  "nearbyWants": {
+    "message": "$N$ discos de tu wantlist",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "nearbyWantOne": {
+    "message": "1 disco de tu wantlist"
+  },
+  "nearbyNoWants": {
+    "message": "Nada de tu wantlist en este vendedor"
   }
 }

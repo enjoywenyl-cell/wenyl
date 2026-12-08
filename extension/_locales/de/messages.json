@@ -370,5 +370,39 @@
         "content": "$1"
       }
     }
+  },
+  "notifTitle": {
+    "message": "Sammelbestellung in deiner Nähe"
+  },
+  "nearbyOne": {
+    "message": "1 Sammelbestellung in deiner Nähe"
+  },
+  "nearbyMany": {
+    "message": "$N$ Sammelbestellungen in deiner Nähe",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "nearbyOpen": {
+    "message": "Bestellung ansehen"
+  },
+  "nearbyClose": {
+    "message": "Schließen"
+  },
+  "nearbyWants": {
+    "message": "$N$ Platten aus deiner Wantlist",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "nearbyWantOne": {
+    "message": "1 Platte aus deiner Wantlist"
+  },
+  "nearbyNoWants": {
+    "message": "Nichts aus deiner Wantlist bei diesem Verkäufer"
   }
 }

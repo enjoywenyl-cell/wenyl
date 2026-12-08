@@ -370,5 +370,39 @@
         "content": "$1"
       }
     }
+  },
+  "notifTitle": {
+    "message": "Commande groupée près de chez toi"
+  },
+  "nearbyOne": {
+    "message": "1 commande groupée près de chez toi"
+  },
+  "nearbyMany": {
+    "message": "$N$ commandes groupées près de chez toi",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "nearbyOpen": {
+    "message": "Voir la commande"
+  },
+  "nearbyClose": {
+    "message": "Fermer"
+  },
+  "nearbyWants": {
+    "message": "$N$ disques de ta wantlist",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "nearbyWantOne": {
+    "message": "1 disque de ta wantlist"
+  },
+  "nearbyNoWants": {
+    "message": "Rien de ta wantlist chez ce vendeur"
   }
 }

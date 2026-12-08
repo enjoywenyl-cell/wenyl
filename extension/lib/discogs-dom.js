@@ -115,3 +115,9 @@ export function readSellerStats(doc) {
   return { itemsForSale: n(doc.querySelector(SEL.sellerForSale)), sellerRatings: n(doc.querySelector(SEL.profileSellerFeedback)),
     sellerPct: pct ? Number(pct[1]) : null };
 }
+
+// Page /seller/<nom>/mywants : nombre d'annonces de la wantlist chez ce vendeur (« 1 – 25 of 33 », sinon les lignes).
+export function readWantCount(doc) {
+  const total = doc.querySelector('.pagination_total')?.textContent.match(/(\d[\d,.\s]*)\s*$/)?.[1];
+  return total ? Number(total.replace(/\D/g, '')) : doc.querySelectorAll('tr.shortcut_navigable').length;
+}

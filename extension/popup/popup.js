@@ -1,5 +1,6 @@
 import { api, rpc, getProfile } from '../lib/api.js';
 import { t, uiLang } from '../lib/format.js';
+import { WEB_URL } from '../lib/config.js';
 
 const $ = id => document.getElementById(id);
 document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
@@ -60,6 +61,23 @@ function done() {
   $('where').hidden = $('pay').hidden = true;
   $('done').hidden = false;
   $('doneSum').textContent = t('alertsWithin', $('radius').value, $('postcode').value || '📍');
+  chrome.runtime.sendMessage('nearby').catch(() => {});
+  nearbyList();
+}
+
+// Commandes ouvertes dans le rayon (relues par le service worker toutes les 15 min).
+async function nearbyList() {
+  const { nearby } = await chrome.storage.local.get('nearby');
+  const list = (nearby?.list ?? []).filter(o => !o.my_status);
+  $('near').hidden = !list.length;
+  $('nearList').replaceChildren(...list.map(o => {
+    const a = document.createElement('a');
+    a.href = `${WEB_URL}/o/${o.code}`; a.target = '_blank';
+    a.innerHTML = '<b></b><span></span>';
+    a.querySelector('b').textContent = o.seller;
+    a.querySelector('span').textContent = `${o.station ? 'Ⓜ ' + o.station + ' · ' : ''}${o.km} km`;
+    return a;
+  }));
 }
 $('openCart').onclick = () => chrome.tabs.create({ url: 'https://www.discogs.com/sell/cart/' });
 $('edit').onclick = () => { editing = true; $('done').hidden = true; $('where').hidden = $('pay').hidden = false; };
