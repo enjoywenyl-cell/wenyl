@@ -412,5 +412,43 @@
         "content": "$1"
       }
     }
+  },
+  "groupOrder": {
+    "message": "Sammelbestellung"
+  },
+  "addToGroup": {
+    "message": "＋ Sammelbestellung"
+  },
+  "inRequest": {
+    "message": "✓ In deiner Anfrage"
+  },
+  "inOrder": {
+    "message": "✓ In der Bestellung"
+  },
+  "bannerTitle": {
+    "message": "Bei diesem Verkäufer läuft eine Sammelbestellung in deiner Nähe: der Versand wird geteilt."
+  },
+  "bannerHint": {
+    "message": "Klicke neben den gewünschten Platten auf „＋ Sammelbestellung“."
+  },
+  "inRequestOne": {
+    "message": "1 Platte in deiner Anfrage"
+  },
+  "inRequestMany": {
+    "message": "$N$ Platten in deiner Anfrage",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "accountTooNewShort": {
+    "message": "Zum Mitmachen muss dein Discogs-Konto mindestens 3 Monate alt sein."
+  },
+  "orderNotOpenShort": {
+    "message": "Diese Bestellung ist geschlossen."
+  },
+  "overCapShort": {
+    "message": "Über der 60-€-Grenze für diesen Organisator."
   }
 }

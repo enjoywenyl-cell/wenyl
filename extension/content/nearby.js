@@ -1,5 +1,5 @@
 // Commandes ouvertes dans le rayon, sur toutes les pages Discogs : une pastille discrète en bas à droite
-// (position fixe, ne décale rien, refermable). Dépliée d'office sur la boutique d'un vendeur concerné.
+// (position fixe, ne décale rien, refermable). Les pages d'un vendeur concerné ont un bandeau à la place (listings.js).
 import { api } from '../lib/api.js';
 import { t } from '../lib/format.js';
 import { WEB_URL } from '../lib/config.js';
@@ -27,22 +27,20 @@ export async function start() {
   if (!nearby || Date.now() - nearby.at > 10 * 60e3) chrome.runtime.sendMessage('nearby').catch(() => {});
   const list = (nearby?.list ?? []).filter(o => !o.my_status);
   if (!list.length) return;
-  const here = location.pathname.match(/\/seller\/([^/?#]+)/)?.[1]?.toLowerCase();
-  const local = list.find(o => o.seller.toLowerCase() === here);
-  // Refermée : ne revient qu'avec une commande nouvelle (ou sur la boutique d'un vendeur concerné).
-  if (!local && list.every(o => nearbyClosed.includes(o.code))) return;
+  // Refermée : ne revient qu'avec une commande nouvelle.
+  if (list.every(o => nearbyClosed.includes(o.code))) return;
 
   const host = document.createElement('div');
   host.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483000;max-width:min(380px,calc(100vw - 32px))';
   const root = host.attachShadow({ mode: 'open' });
-  const row = o => `<div class="wy-near-o${o === local ? ' on' : ''}"><div class="wy-row"><b>${esc(o.seller)}</b><span class="wy-muted">${o.km} km</span></div>
+  const row = o => `<div class="wy-near-o"><div class="wy-row"><b>${esc(o.seller)}</b><span class="wy-muted">${o.km} km</span></div>
     ${o.station ? `<span>Ⓜ ${esc(o.station)}</span>` : ''}
     <span class="wy-muted" data-w="${esc(o.seller)}"></span>
     <a class="wy-btn" href="${WEB_URL}/o/${esc(o.code)}" target="_blank" rel="noopener">${t('nearbyOpen')}</a></div>`;
   root.innerHTML = `<link rel="stylesheet" href="${chrome.runtime.getURL('ui.css')}">
     <button class="wy-pill" type="button" aria-expanded="false"><i></i>${list.length === 1 ? t('nearbyOne') : t('nearbyMany', list.length)}</button>
     <div class="wy wy-near" hidden><div class="wy-h"><b>Wenyl</b><button class="wy-x" type="button" aria-label="${t('nearbyClose')}">×</button></div>
-      <div class="wy-b">${(local ? [local, ...list.filter(o => o !== local)] : list).map(row).join('')}</div></div>`;
+      <div class="wy-b">${list.map(row).join('')}</div></div>`;
   const pill = root.querySelector('.wy-pill'), panel = root.querySelector('.wy-near');
   const open = async on => {
     panel.hidden = !on; pill.hidden = on; pill.setAttribute('aria-expanded', on);
@@ -60,5 +58,4 @@ export async function start() {
     await chrome.storage.local.set({ nearbyClosed: [...new Set([...nearbyClosed, ...list.map(o => o.code)])].slice(-200) });
   };
   document.body.append(host);
-  if (local) open(true);
 }

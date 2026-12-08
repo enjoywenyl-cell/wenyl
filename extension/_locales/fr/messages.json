@@ -412,5 +412,43 @@
         "content": "$1"
       }
     }
+  },
+  "groupOrder": {
+    "message": "Commande groupée"
+  },
+  "addToGroup": {
+    "message": "＋ Commande groupée"
+  },
+  "inRequest": {
+    "message": "✓ Dans ta demande"
+  },
+  "inOrder": {
+    "message": "✓ Dans la commande"
+  },
+  "bannerTitle": {
+    "message": "Une commande groupée est ouverte chez ce vendeur près de chez toi : le port est partagé."
+  },
+  "bannerHint": {
+    "message": "Clique sur « ＋ Commande groupée » à côté des disques qui t’intéressent."
+  },
+  "inRequestOne": {
+    "message": "1 disque dans ta demande"
+  },
+  "inRequestMany": {
+    "message": "$N$ disques dans ta demande",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "accountTooNewShort": {
+    "message": "Il faut un compte Discogs d’au moins 3 mois pour participer."
+  },
+  "orderNotOpenShort": {
+    "message": "Cette commande est close."
+  },
+  "overCapShort": {
+    "message": "Au-delà du plafond de 60 € pour cet organisateur."
   }
 }

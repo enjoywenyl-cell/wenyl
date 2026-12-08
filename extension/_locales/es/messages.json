@@ -412,5 +412,43 @@
         "content": "$1"
       }
     }
+  },
+  "groupOrder": {
+    "message": "Pedido conjunto"
+  },
+  "addToGroup": {
+    "message": "＋ Pedido conjunto"
+  },
+  "inRequest": {
+    "message": "✓ En tu solicitud"
+  },
+  "inOrder": {
+    "message": "✓ En el pedido"
+  },
+  "bannerTitle": {
+    "message": "Hay un pedido conjunto abierto con este vendedor cerca de ti: el envío se comparte."
+  },
+  "bannerHint": {
+    "message": "Pulsa «＋ Pedido conjunto» junto a los discos que quieras."
+  },
+  "inRequestOne": {
+    "message": "1 disco en tu solicitud"
+  },
+  "inRequestMany": {
+    "message": "$N$ discos en tu solicitud",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "accountTooNewShort": {
+    "message": "Tu cuenta de Discogs debe tener al menos 3 meses para participar."
+  },
+  "orderNotOpenShort": {
+    "message": "Este pedido está cerrado."
+  },
+  "overCapShort": {
+    "message": "Supera el límite de 60 € de este organizador."
   }
 }

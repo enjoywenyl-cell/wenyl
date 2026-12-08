@@ -412,5 +412,43 @@
         "content": "$1"
       }
     }
+  },
+  "groupOrder": {
+    "message": "Group order"
+  },
+  "addToGroup": {
+    "message": "＋ Group order"
+  },
+  "inRequest": {
+    "message": "✓ In your request"
+  },
+  "inOrder": {
+    "message": "✓ In the order"
+  },
+  "bannerTitle": {
+    "message": "A group order is open at this seller near you: shipping is shared."
+  },
+  "bannerHint": {
+    "message": "Click “＋ Group order” next to the records you want."
+  },
+  "inRequestOne": {
+    "message": "1 record in your request"
+  },
+  "inRequestMany": {
+    "message": "$N$ records in your request",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "accountTooNewShort": {
+    "message": "Your Discogs account must be at least 3 months old to join."
+  },
+  "orderNotOpenShort": {
+    "message": "This order is closed."
+  },
+  "overCapShort": {
+    "message": "Over the €60 limit for this organiser."
   }
 }
