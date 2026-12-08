@@ -19,23 +19,27 @@ Date : 08/12/2026. Validé avec LM dans la conversation du jour.
 - « Copier le lien » reste en bouton secondaire.
 - **WhatsApp retiré** : bouton de partage du panneau, étape « groupe » de l'ouverture (l'ouverture passe à 2 étapes : lieu, créneaux), lien de groupe sur la page web. La colonne `group_link` reste en base (anciennes commandes), elle n'est plus remplie ni affichée.
 
-## 2. Voir la commande dans Discogs (extension, participant)
+## 2. Voir les commandes ouvertes partout dans Discogs (extension, participant)
 
-Sur les pages d'un vendeur qui a une commande ouverte dans mon rayon (liste `nearby_orders`, déjà en cache) :
+Principe : partout où Discogs montre une **annonce** (un disque en vente chez un vendeur), si ce vendeur a une commande ouverte dans mon rayon (liste `nearby_orders`, déjà en cache, relue toutes les 15 min), l'annonce porte un marqueur et le bouton d'ajout. Le parcours d'achat entier est couvert, pas seulement la boutique du vendeur.
 
-- boutique `/seller/<v>` (et `/seller/<v>/profile`) ;
-- wantlist chez ce vendeur `/seller/<v>/mywants` ;
-- fiche d'une annonce `/sell/item/<id>` de ce vendeur.
+### Où
 
-Ajouts :
+| Page Discogs | Ce qu'on ajoute |
+|---|---|
+| Fiche d'un disque `/release/<id>` (bloc « en vente ») et liste des annonces d'un disque `/sell/release/<id>` | Marqueur sur les lignes des vendeurs concernés |
+| Recherche du marketplace `/sell/list?…`, `/sell/mywants` (wantlist dans le marketplace) | Marqueur sur les lignes concernées |
+| Boutique `/seller/<v>`, wantlist chez ce vendeur `/seller/<v>/mywants` | Bandeau en haut + bouton sur chaque ligne |
+| Fiche d'une annonce `/sell/item/<id>` | Bandeau + bouton à côté de « Ajouter au panier » |
+| Panier `/sell/cart` | Encadré sur le bloc d'un vendeur concerné (voir plus bas) |
+| Toutes les autres pages | Pastille actuelle (bas à droite) |
 
-- **Bandeau** en haut du contenu : « Commande groupée ouverte chez ce vendeur · Ⓜ station · 2,3 km · port partagé », lien « Voir la commande », compteur « 3 disques dans ta demande ».
-- **Bouton « ＋ Commande groupée »** à côté de chaque « Ajouter au panier » (lignes de boutique et de wantlist, fiche annonce). État « ✓ Dans ta demande » ; second clic = retrait tant que le disque n'est pas accepté.
-- Plusieurs commandes ouvertes chez le même vendeur : la plus proche ; le bandeau la nomme.
-- La pastille actuelle reste pour les autres pages.
-- Shadow DOM comme le reste ; aucun décalage de mise en page ; si un sélecteur ne trouve rien, aucun bouton (pas d'erreur).
-
-Pas sur la page d'une commande que je n'ai pas le droit de rejoindre (compte trop récent, ma propre commande) : le bandeau le dit, sans bouton.
+- **Marqueur** sur une ligne d'annonce : « Commande groupée · Ⓜ station · 2,3 km » + bouton **« ＋ Commande groupée »** (état « ✓ Dans ta demande », second clic = retrait tant que non accepté).
+- **Bandeau** (pages d'un vendeur) : « Commande groupée ouverte chez ce vendeur · Ⓜ station · 2,3 km · port partagé », lien « Voir la commande », compteur « 3 disques dans ta demande ».
+- **Panier** : si j'ai dans mon panier des disques d'un vendeur qui a une commande ouverte près de chez moi (et que je n'organise pas), encadré sous son bloc : « Une commande groupée part de chez ce vendeur à 2,3 km : ajoute ces disques à son colis plutôt que de payer le port seul (≈ X €). » Bouton **« Rejoindre avec ces N disques »** → `add_record` pour chacun. Une fois la demande envoyée, bouton « Les retirer de mon panier » (`/sell/cart/?remove=`), jamais automatique : si l'organisateur refuse, l'acheteur n'a rien perdu.
+- Plusieurs commandes ouvertes chez le même vendeur : la plus proche ; le marqueur la nomme.
+- Ma propre commande, ou compte trop récent : marqueur affiché, sans bouton (le bandeau dit pourquoi).
+- Shadow DOM, aucun décalage de mise en page, aucun appel réseau de plus par ligne (on compare le pseudo vendeur de la ligne à la liste en cache). Pages à liste longue ou chargée en différé : `MutationObserver` comme pour les chips du panier. Sélecteur introuvable = rien d'affiché, pas d'erreur.
 
 ## 3. Ajouts après acceptation (option B)
 
@@ -71,7 +75,7 @@ Lu sur la page Discogs au clic (indicatif). Le prix qui fait foi reste celui rel
 
 ## 5. Point fragile et vérification
 
-Les lignes de la boutique, de la wantlist chez un vendeur et la fiche annonce sont de nouvelles zones du DOM Discogs. Avant de coder : relever les sélecteurs sur de vraies pages (en anglais et en français), les ajouter à `SEL` dans `lib/discogs-dom.js`, avec une copie de page dans `extension/test/fixtures` et un test Node, comme pour le panier.
+Les lignes d'annonces (fiche disque, liste des annonces d'un disque, recherche du marketplace, boutique, wantlist chez un vendeur) et la fiche annonce sont de nouvelles zones du DOM Discogs ; il faut y lire le pseudo du vendeur, l'identifiant d'annonce, le titre et le prix. Avant de coder : relever les sélecteurs sur de vraies pages (en anglais et en français), les ajouter à `SEL` dans `lib/discogs-dom.js`, avec une copie de page dans `extension/test/fixtures` et un test Node, comme pour le panier.
 
 Tests : fonctions SQL dans `supabase/tests` (ajout, doublon, retrait, pending à la clôture, plafond à l'acceptation) ; lecture des lignes Discogs ; i18n complète (4 langues).
 
