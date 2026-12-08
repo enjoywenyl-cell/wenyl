@@ -64,3 +64,31 @@ test('wantlist chez un vendeur', async () => {
   assert.equal(readWantCount(doc('<table><tr class="shortcut_navigable"></tr><tr class="shortcut_navigable"></tr></table>')), 2);
   assert.equal(readWantCount(doc('<p>none</p>')), 0);
 });
+
+import { readListings, readItemPage } from '../lib/discogs-dom.js';
+
+test('annonces : tableau (boutique, wantlist chez un vendeur, annonces d’un disque)', () => {
+  const a = readListings(load('listings-legacy.html'));
+  assert.equal(a.length, 2);
+  assert.deepEqual([a[0].listingId, a[0].seller, a[0].priceCents, a[0].currency], ['4584774000', 'CristinaRecords', 2300, 'EUR']);
+  assert.equal(a[0].title, 'Sash! Feat. Rodriguez - Ecuador (12", Orange)');
+  assert.ok(a[0].anchor.matches('td.item_add_to_cart'));
+  assert.deepEqual([a[1].listingId, a[1].seller, a[1].priceCents, a[1].currency], ['1234567890', 'other.shop', 123450, 'GBP']);
+});
+
+test('annonces : cartes (wantlist et recherche du marketplace)', () => {
+  const c = readListings(load('listings-cards.html'));
+  assert.equal(c.length, 2);
+  assert.deepEqual([c[0].listingId, c[0].seller, c[0].title, c[0].priceCents, c[0].currency], ['1111111111', 'SEAWOLF_RECORDS', 'The B-Sides Volume Two', 1500, 'EUR']);
+  assert.ok(c[0].anchor.querySelector('a[href*="/sell/cart/?add="]'));
+  assert.deepEqual([c[1].listingId, c[1].seller, c[1].priceCents, c[1].currency], ['2222222222', 'vinylamsterdam', 3000, 'USD']);
+});
+
+test('page annonce', () => {
+  const i = readItemPage(load('item.html'), '/shop/item/4584774000');
+  assert.deepEqual([i.listingId, i.seller, i.priceCents, i.currency], ['4584774000', 'CristinaRecords', 2300, 'EUR']);
+  assert.ok(i.title.startsWith('Sash!'));
+  assert.ok(i.anchor.querySelector('a[href*="/sell/cart/?add="]'));
+  assert.equal(readItemPage(load('item.html'), '/fr/sell/item/4584774000').listingId, '4584774000');
+  assert.equal(readItemPage(load('item.html'), '/release/1'), null);
+});

@@ -30,7 +30,45 @@ export function parseMoney(text) {
   return Number.isFinite(cents) ? { cents, currency: code ?? SYMBOLS[sym] } : null;
 }
 
-export const listingId = a => a?.getAttribute('href')?.match(/\/sell\/item\/(\d+)/)?.[1] ?? null;
+export const listingId = a => a?.getAttribute('href')?.match(/\/(?:sell|shop)\/item\/(\d+)/)?.[1] ?? null;
+// Pseudo du vendeur d'un lien /seller/<v>/… (absolu ou relatif, préfixe de langue compris).
+export const sellerOf = a => { const m = a?.getAttribute('href')?.match(/\/seller\/([^/?#]+)/); return m ? decodeURIComponent(m[1]) : null; };
+
+// Annonces d'une page de liste (relevé du 08/12/2026) : tableau historique (boutique, wantlist chez un vendeur,
+// annonces d'un disque) ou cartes (wantlist et recherche du marketplace). anchor = où poser le bouton Wenyl.
+export function readListings(doc) {
+  const rows = [...doc.querySelectorAll('tr.shortcut_navigable')].map(row => {
+    const title = row.querySelector('a.item_description_title');
+    const p = row.querySelector('td.item_price span.price, span.price[data-pricevalue]');
+    const v = p?.getAttribute('data-pricevalue');
+    const price = v && p.getAttribute('data-currency')
+      ? { cents: Math.round(Number(v.replace(/,/g, '')) * 100), currency: p.getAttribute('data-currency') }
+      : parseMoney(p?.textContent);
+    return { listingId: listingId(title), seller: sellerOf(row.querySelector('td.seller_info a[href*="/seller/"]')),
+      title: title?.textContent.trim() ?? '', priceCents: price?.cents ?? 0, currency: price?.currency ?? null,
+      anchor: row.querySelector('td.item_add_to_cart') };
+  });
+  const cards = [...doc.querySelectorAll('[data-test="list-item-desktop"]')].map(card => {
+    const title = [...card.querySelectorAll('a[href*="/shop/item/"], a[href*="/sell/item/"]')].find(a => a.textContent.trim());
+    const price = parseMoney([...card.querySelectorAll('span')].find(s => !s.children.length && parseMoney(s.textContent))?.textContent);
+    return { listingId: listingId(title), seller: sellerOf(card.querySelector('a[href*="/seller/"][href$="/profile"]')),
+      title: title?.textContent.trim() ?? '', priceCents: price?.cents ?? 0, currency: price?.currency ?? null,
+      anchor: card.querySelector('a[href*="/sell/cart/?add="]')?.parentElement ?? null };
+  });
+  return [...rows, ...cards].filter(l => l.listingId && l.seller && l.anchor);
+}
+
+// Page d'une annonce (/sell/item/<id> ou /shop/item/<id>). null ailleurs.
+export function readItemPage(doc, path) {
+  const id = path.match(/\/(?:sell|shop)\/item\/(\d+)/)?.[1];
+  if (!id) return null;
+  const add = doc.querySelector(`a[href*="/sell/cart/?add=${id}"]`) ?? doc.querySelector('a[href*="/sell/cart/?add="]');
+  const seller = sellerOf(doc.querySelector('a[href*="/seller/"][href$="/profile"]'));
+  const price = parseMoney(doc.querySelector('h2.hifi-heading')?.textContent);
+  if (!add || !seller) return null;
+  return { listingId: id, seller, title: doc.querySelector('h1')?.textContent.trim() ?? id,
+    priceCents: price?.cents ?? 0, currency: price?.currency ?? null, anchor: add.parentElement };
+}
 
 export function readCart(doc) {
   return [...doc.querySelectorAll(SEL.cartBlock)].map(block => {
