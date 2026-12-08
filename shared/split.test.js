@@ -110,3 +110,11 @@ test('port seul : seuil de port offert atteint seul → 0', () => {
 test('port seul : pas de relevé à l\'ouverture → null', () => {
   assert.equal(soloShip({ openShipCents: null, openRecords: 2, shippingCents: 900, totalRecords: 4, records: 1, goodsCents: 100 }), null);
 });
+
+test('disques en attente ignorés à la clôture', () => {
+  const accepted = [{ id: 'm', username: 'm', cart_added_at: 'x', records: [{ listing_id: '1' }, { listing_id: '2', pending: true }] },
+                    { id: 'o', is_organiser: true, records: [] }];
+  const cart = [{ listingId: '1', priceCents: 100 }, { listingId: '9', priceCents: 50 }];
+  assert.deepEqual(closeMembers(accepted, cart).map(m => m.records.length), [1, 1]);
+  assert.deepEqual(missingMembers(accepted, cart), []);
+});

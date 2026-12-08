@@ -31,6 +31,9 @@ export function freeShippingLeft({ goodsCents, thresholdCents }) {
   return Math.max(0, thresholdCents - goodsCents);
 }
 
+// Disques comptés : sans les ajouts en attente de l'organisateur.
+export const confirmed = recs => (recs ?? []).filter(r => !r.pending);
+
 // Disques relus dans le panier Discogs (prix du panier, jamais ceux déclarés). null si l'un manque.
 export function inCart(records, cartRecords) {
   const byId = new Map(cartRecords.map(r => [String(r.listingId), r]));
@@ -43,7 +46,7 @@ export function inCart(records, cartRecords) {
 export function closeMembers(accepted, cartRecords) {
   const members = [];
   for (const m of accepted.filter(m => !m.is_organiser)) {
-    const records = m.cart_added_at ? inCart(m.records, cartRecords) : null;
+    const records = m.cart_added_at ? inCart(confirmed(m.records), cartRecords) : null;
     if (!records) return null;
     members.push({ id: m.id, records });
   }
@@ -55,7 +58,7 @@ export function closeMembers(accepted, cartRecords) {
 
 // Membres acceptés dont les disques ne sont pas (tous) dans le panier : leurs pseudos, pour le dire à l'organisateur.
 export function missingMembers(accepted, cartRecords) {
-  return accepted.filter(m => !m.is_organiser && !(m.cart_added_at && inCart(m.records, cartRecords))).map(m => m.username);
+  return accepted.filter(m => !m.is_organiser && !(m.cart_added_at && inCart(confirmed(m.records), cartRecords))).map(m => m.username);
 }
 
 // Port qu'un membre aurait payé seul chez ce vendeur (centimes), pour afficher son économie.
