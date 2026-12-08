@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wenyl</title><link rel="stylesheet" href="/style.css"><meta name="robots" content="noindex"></head>
+<body><main>
+<a class="brand" href="/">Wenyl</a>
+<div class="card"><b id="t"></b><span class="muted" id="d"></span></div>
+</main>
+<script>
+// Lien de connexion de l'e-mail. L'extension (content/auth.js) lit la session et renvoie sur Discogs.
+// Sans extension dans ce navigateur : on l'explique et on propose le code reçu dans le même e-mail.
+const T = {
+  en: ['Signing you in…', 'Open this link in the Chrome where Wenyl is installed, or type the code from the email into the extension.'],
+  fr: ['Connexion en cours…', 'Ouvre ce lien dans le Chrome où Wenyl est installée, ou saisis le code de l’e-mail dans l’extension.'],
+  de: ['Anmeldung läuft…', 'Öffne diesen Link in dem Chrome, in dem Wenyl installiert ist, oder gib den Code aus der E-Mail in der Erweiterung ein.'],
+  es: ['Iniciando sesión…', 'Abre este enlace en el Chrome donde está instalado Wenyl, o escribe el código del correo en la extensión.'],
+};
+const l = T[navigator.language.slice(0, 2)] ? navigator.language.slice(0, 2) : 'en';
+document.documentElement.lang = l;
+t.textContent = T[l][0];
+setTimeout(() => {
+  if (document.documentElement.dataset.wenylExt === '1') return; // l'extension redirige
+  history.replaceState(null, '', location.pathname);
+  t.textContent = 'Wenyl'; d.textContent = T[l][1];
+}, 2500);
+</script></body></html>

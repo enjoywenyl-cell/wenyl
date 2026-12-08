@@ -1,76 +1,76 @@
-{{ if eq (printf "%v" .Data.lang) "fr" }}<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>Ton code de connexion</title></head>
+{{ if eq (printf "%v" .Data.lang) "fr" }}<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>Te revoilà</title></head>
 <body style="margin:0;padding:0;background:#F1ECE2">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">Voici ton code pour te connecter à Wenyl :</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Un clic et tu es connecté : tu reprends là où tu en étais.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1ECE2"><tr><td align="center" style="padding:32px 14px 40px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
 <tr><td style="padding:0 0 18px;border-bottom:2px solid #141414"><a href="https://wenyl.app" style="text-decoration:none;color:#141414"><span style="display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;background:#141414;text-align:center;vertical-align:middle"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#E8452C;vertical-align:middle"></span></span>&nbsp;<span style="font:900 22px/1 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:-1px;text-transform:uppercase;vertical-align:middle">Wenyl</span></a></td></tr>
 <tr><td style="padding:22px 0 0">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFDF8;border-style:solid;border-color:#141414;border-width:2px 6px 6px 2px"><tr><td style="padding:28px 26px 26px">
 <div style="font:700 11px/1 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:2.5px;text-transform:uppercase;color:#E8452C;margin:0 0 12px">Connexion</div>
-<h1 style="margin:0 0 18px;font:900 30px/1.02 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:-1px;text-transform:uppercase;color:#141414">Ton code de connexion</h1>
-<p style="margin:0 0 14px;font:16px/1.5 'Helvetica Neue',Helvetica,Arial,sans-serif;color:#141414">Voici ton code pour te connecter à Wenyl :</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;background:#E9EFFB;border:2px solid #1660D8"><tr><td style="padding:18px 20px">
+<h1 style="margin:0 0 18px;font:900 30px/1.02 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:-1px;text-transform:uppercase;color:#141414">Te revoilà</h1>
+<p style="margin:0 0 14px;font:16px/1.5 'Helvetica Neue',Helvetica,Arial,sans-serif;color:#141414">Un clic et tu es connecté : tu reprends là où tu en étais.</p><table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 4px"><tr><td style="background:#141414;border:2px solid #141414">
+<a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 26px;font:800 13px/1 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#F1ECE2;text-decoration:none">Me connecter &rarr;</a></td></tr></table><div style="height:18px"></div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;background:#E9EFFB;border:2px solid #1660D8"><tr><td style="padding:18px 20px">
 <div style="font:900 32px/1.1 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:8px;color:#1660D8">{{ .Token }}</div>
-<div style="margin-top:8px;font:700 11px/1.4 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:1px;text-transform:uppercase;color:#5E5A52">Colle-le dans Wenyl, ou connecte-toi avec le bouton plus bas.</div></td></tr></table>
+<div style="margin-top:8px;font:700 11px/1.4 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:1px;text-transform:uppercase;color:#5E5A52">Sur un autre appareil ? Saisis ce code dans l’extension.</div></td></tr></table>
 
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 4px"><tr><td style="background:#141414;border:2px solid #141414">
-<a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 26px;font:800 13px/1 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#F1ECE2;text-decoration:none">Se connecter &rarr;</a></td></tr></table>
+
 </td></tr></table></td></tr>
 <tr><td style="padding:22px 4px 0;font:11px/1.6 ui-monospace,'SF Mono',Menlo,Consolas,monospace;color:#5E5A52">
 <b style="color:#141414">WENYL</b> · Partage le port Discogs avec des collectionneurs près de chez toi.<br>Si tu n’as pas demandé ce code, ignore cet e-mail.<br><span style="opacity:.7">Wenyl n’est pas affilié à Discogs. « Discogs » est une marque de Zink Media, LLC.</span></td></tr>
-</table></td></tr></table></body></html>{{ else if eq (printf "%v" .Data.lang) "de" }}<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>Dein Anmeldecode</title></head>
+</table></td></tr></table></body></html>{{ else if eq (printf "%v" .Data.lang) "de" }}<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>Willkommen zurück</title></head>
 <body style="margin:0;padding:0;background:#F1ECE2">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">Hier ist dein Code für die Anmeldung bei Wenyl:</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Ein Klick und du bist angemeldet, genau dort, wo du aufgehört hast.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1ECE2"><tr><td align="center" style="padding:32px 14px 40px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
 <tr><td style="padding:0 0 18px;border-bottom:2px solid #141414"><a href="https://wenyl.app" style="text-decoration:none;color:#141414"><span style="display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;background:#141414;text-align:center;vertical-align:middle"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#E8452C;vertical-align:middle"></span></span>&nbsp;<span style="font:900 22px/1 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:-1px;text-transform:uppercase;vertical-align:middle">Wenyl</span></a></td></tr>
 <tr><td style="padding:22px 0 0">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFDF8;border-style:solid;border-color:#141414;border-width:2px 6px 6px 2px"><tr><td style="padding:28px 26px 26px">
 <div style="font:700 11px/1 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:2.5px;text-transform:uppercase;color:#E8452C;margin:0 0 12px">Anmeldung</div>
-<h1 style="margin:0 0 18px;font:900 30px/1.02 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:-1px;text-transform:uppercase;color:#141414">Dein Anmeldecode</h1>
-<p style="margin:0 0 14px;font:16px/1.5 'Helvetica Neue',Helvetica,Arial,sans-serif;color:#141414">Hier ist dein Code für die Anmeldung bei Wenyl:</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;background:#E9EFFB;border:2px solid #1660D8"><tr><td style="padding:18px 20px">
+<h1 style="margin:0 0 18px;font:900 30px/1.02 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:-1px;text-transform:uppercase;color:#141414">Willkommen zurück</h1>
+<p style="margin:0 0 14px;font:16px/1.5 'Helvetica Neue',Helvetica,Arial,sans-serif;color:#141414">Ein Klick und du bist angemeldet, genau dort, wo du aufgehört hast.</p><table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 4px"><tr><td style="background:#141414;border:2px solid #141414">
+<a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 26px;font:800 13px/1 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#F1ECE2;text-decoration:none">Jetzt anmelden &rarr;</a></td></tr></table><div style="height:18px"></div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;background:#E9EFFB;border:2px solid #1660D8"><tr><td style="padding:18px 20px">
 <div style="font:900 32px/1.1 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:8px;color:#1660D8">{{ .Token }}</div>
-<div style="margin-top:8px;font:700 11px/1.4 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:1px;text-transform:uppercase;color:#5E5A52">Füge ihn in Wenyl ein oder melde dich mit dem Button unten an.</div></td></tr></table>
+<div style="margin-top:8px;font:700 11px/1.4 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:1px;text-transform:uppercase;color:#5E5A52">Auf einem anderen Gerät? Gib diesen Code in der Erweiterung ein.</div></td></tr></table>
 
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 4px"><tr><td style="background:#141414;border:2px solid #141414">
-<a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 26px;font:800 13px/1 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#F1ECE2;text-decoration:none">Anmelden &rarr;</a></td></tr></table>
+
 </td></tr></table></td></tr>
 <tr><td style="padding:22px 4px 0;font:11px/1.6 ui-monospace,'SF Mono',Menlo,Consolas,monospace;color:#5E5A52">
 <b style="color:#141414">WENYL</b> · Teile Discogs-Versandkosten mit Sammlern in deiner Nähe.<br>Wenn du diesen Code nicht angefordert hast, ignoriere diese E-Mail.<br><span style="opacity:.7">Wenyl ist nicht mit Discogs verbunden. „Discogs“ ist eine Marke von Zink Media, LLC.</span></td></tr>
-</table></td></tr></table></body></html>{{ else if eq (printf "%v" .Data.lang) "es" }}<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>Tu código de acceso</title></head>
+</table></td></tr></table></body></html>{{ else if eq (printf "%v" .Data.lang) "es" }}<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>Hola de nuevo</title></head>
 <body style="margin:0;padding:0;background:#F1ECE2">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">Este es tu código para iniciar sesión en Wenyl:</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Un clic y estás dentro, justo donde lo dejaste.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1ECE2"><tr><td align="center" style="padding:32px 14px 40px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
 <tr><td style="padding:0 0 18px;border-bottom:2px solid #141414"><a href="https://wenyl.app" style="text-decoration:none;color:#141414"><span style="display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;background:#141414;text-align:center;vertical-align:middle"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#E8452C;vertical-align:middle"></span></span>&nbsp;<span style="font:900 22px/1 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:-1px;text-transform:uppercase;vertical-align:middle">Wenyl</span></a></td></tr>
 <tr><td style="padding:22px 0 0">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFDF8;border-style:solid;border-color:#141414;border-width:2px 6px 6px 2px"><tr><td style="padding:28px 26px 26px">
 <div style="font:700 11px/1 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:2.5px;text-transform:uppercase;color:#E8452C;margin:0 0 12px">Inicio de sesión</div>
-<h1 style="margin:0 0 18px;font:900 30px/1.02 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:-1px;text-transform:uppercase;color:#141414">Tu código de acceso</h1>
-<p style="margin:0 0 14px;font:16px/1.5 'Helvetica Neue',Helvetica,Arial,sans-serif;color:#141414">Este es tu código para iniciar sesión en Wenyl:</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;background:#E9EFFB;border:2px solid #1660D8"><tr><td style="padding:18px 20px">
+<h1 style="margin:0 0 18px;font:900 30px/1.02 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:-1px;text-transform:uppercase;color:#141414">Hola de nuevo</h1>
+<p style="margin:0 0 14px;font:16px/1.5 'Helvetica Neue',Helvetica,Arial,sans-serif;color:#141414">Un clic y estás dentro, justo donde lo dejaste.</p><table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 4px"><tr><td style="background:#141414;border:2px solid #141414">
+<a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 26px;font:800 13px/1 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#F1ECE2;text-decoration:none">Entrar &rarr;</a></td></tr></table><div style="height:18px"></div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;background:#E9EFFB;border:2px solid #1660D8"><tr><td style="padding:18px 20px">
 <div style="font:900 32px/1.1 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:8px;color:#1660D8">{{ .Token }}</div>
-<div style="margin-top:8px;font:700 11px/1.4 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:1px;text-transform:uppercase;color:#5E5A52">Pégalo en Wenyl o inicia sesión con el botón de abajo.</div></td></tr></table>
+<div style="margin-top:8px;font:700 11px/1.4 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:1px;text-transform:uppercase;color:#5E5A52">¿En otro dispositivo? Escribe este código en la extensión.</div></td></tr></table>
 
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 4px"><tr><td style="background:#141414;border:2px solid #141414">
-<a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 26px;font:800 13px/1 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#F1ECE2;text-decoration:none">Iniciar sesión &rarr;</a></td></tr></table>
+
 </td></tr></table></td></tr>
 <tr><td style="padding:22px 4px 0;font:11px/1.6 ui-monospace,'SF Mono',Menlo,Consolas,monospace;color:#5E5A52">
 <b style="color:#141414">WENYL</b> · Comparte el envío de Discogs con coleccionistas cerca de ti.<br>Si no pediste este código, ignora este correo.<br><span style="opacity:.7">Wenyl no está afiliado a Discogs. «Discogs» es una marca de Zink Media, LLC.</span></td></tr>
-</table></td></tr></table></body></html>{{ else }}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>Your sign-in code</title></head>
+</table></td></tr></table></body></html>{{ else }}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>Welcome back</title></head>
 <body style="margin:0;padding:0;background:#F1ECE2">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">Here’s your code to sign in to Wenyl:</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">One click and you’re in, right where you left off.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1ECE2"><tr><td align="center" style="padding:32px 14px 40px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
 <tr><td style="padding:0 0 18px;border-bottom:2px solid #141414"><a href="https://wenyl.app" style="text-decoration:none;color:#141414"><span style="display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;background:#141414;text-align:center;vertical-align:middle"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#E8452C;vertical-align:middle"></span></span>&nbsp;<span style="font:900 22px/1 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:-1px;text-transform:uppercase;vertical-align:middle">Wenyl</span></a></td></tr>
 <tr><td style="padding:22px 0 0">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFDF8;border-style:solid;border-color:#141414;border-width:2px 6px 6px 2px"><tr><td style="padding:28px 26px 26px">
 <div style="font:700 11px/1 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:2.5px;text-transform:uppercase;color:#E8452C;margin:0 0 12px">Sign in</div>
-<h1 style="margin:0 0 18px;font:900 30px/1.02 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:-1px;text-transform:uppercase;color:#141414">Your sign-in code</h1>
-<p style="margin:0 0 14px;font:16px/1.5 'Helvetica Neue',Helvetica,Arial,sans-serif;color:#141414">Here’s your code to sign in to Wenyl:</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;background:#E9EFFB;border:2px solid #1660D8"><tr><td style="padding:18px 20px">
+<h1 style="margin:0 0 18px;font:900 30px/1.02 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:-1px;text-transform:uppercase;color:#141414">Welcome back</h1>
+<p style="margin:0 0 14px;font:16px/1.5 'Helvetica Neue',Helvetica,Arial,sans-serif;color:#141414">One click and you’re in, right where you left off.</p><table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 4px"><tr><td style="background:#141414;border:2px solid #141414">
+<a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 26px;font:800 13px/1 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#F1ECE2;text-decoration:none">Sign me in &rarr;</a></td></tr></table><div style="height:18px"></div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;background:#E9EFFB;border:2px solid #1660D8"><tr><td style="padding:18px 20px">
 <div style="font:900 32px/1.1 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:8px;color:#1660D8">{{ .Token }}</div>
-<div style="margin-top:8px;font:700 11px/1.4 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:1px;text-transform:uppercase;color:#5E5A52">Paste it into Wenyl, or sign in with the button below.</div></td></tr></table>
+<div style="margin-top:8px;font:700 11px/1.4 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:1px;text-transform:uppercase;color:#5E5A52">On another device? Type this code into the extension.</div></td></tr></table>
 
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 4px"><tr><td style="background:#141414;border:2px solid #141414">
-<a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 26px;font:800 13px/1 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#F1ECE2;text-decoration:none">Sign in &rarr;</a></td></tr></table>
+
 </td></tr></table></td></tr>
 <tr><td style="padding:22px 4px 0;font:11px/1.6 ui-monospace,'SF Mono',Menlo,Consolas,monospace;color:#5E5A52">
 <b style="color:#141414">WENYL</b> · Split Discogs shipping with collectors near you.<br>If you didn’t ask for this code, ignore this email.<br><span style="opacity:.7">Wenyl is not affiliated with Discogs. “Discogs” is a trademark of Zink Media, LLC.</span></td></tr>

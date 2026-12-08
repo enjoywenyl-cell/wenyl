@@ -29,11 +29,11 @@ export const COPY = {
     message: { subject: 'Nouveau message · commande chez {seller}', kicker: 'Nouveau message', title: 'On t’a écrit',
       paras: ['Tu as un nouveau message à propos de la commande chez **{seller}**.', 'Réponds directement depuis la page de la commande : c’est là que se cale la remise.'], cta: 'Répondre' },
     welcome: { short: 'Bienvenue sur Wenyl ! Ton code', subject: 'Bienvenue chez Wenyl · ton code {code}', kicker: 'Bienvenue', title: 'Le port Discogs, à plusieurs',
-      paras: ['Content de te compter parmi nous. Voici ton code pour finir ton inscription :'], boxNote: 'Colle-le dans Wenyl, ou connecte-toi avec le bouton plus bas.',
+      paras: ['Content de te compter parmi nous. Un clic et tu es connecté : tu reprends là où tu en étais.'], boxNote: 'Sur un autre appareil ? Saisis ce code dans l’extension.',
       stepsTitle: 'Comment ça marche', steps: [['Repère', 'Sur Discogs, l’extension te montre les commandes ouvertes près de chez toi, chez le vendeur où tu achètes.'], ['Rejoins ou lance', 'Ajoute tes disques au colis d’un voisin, ou ouvre ta propre commande et invite d’autres collectionneurs.'], ['Partage', 'Chacun paie ses disques et sa part exacte du port, puis récupère son colis en main propre.']],
-      outro: 'Plus on est nombreux, moins chacun paie. Bon digging !', cta: 'Se connecter', why: 'Quelqu’un s’est inscrit sur Wenyl avec cette adresse. Si ce n’est pas toi, ignore cet e-mail.' },
-    magic: { short: 'Ton code Wenyl :', subject: 'Ton code Wenyl : {code}', kicker: 'Connexion', title: 'Ton code de connexion',
-      paras: ['Voici ton code pour te connecter à Wenyl :'], boxNote: 'Colle-le dans Wenyl, ou connecte-toi avec le bouton plus bas.', cta: 'Se connecter', why: 'Si tu n’as pas demandé ce code, ignore cet e-mail.' },
+      outro: 'Plus on est nombreux, moins chacun paie. Bon digging !', ctaFirst: true, cta: 'Me connecter', why: 'Quelqu’un s’est inscrit sur Wenyl avec cette adresse. Si ce n’est pas toi, ignore cet e-mail.' },
+    magic: { short: 'Ton code Wenyl :', subject: 'Ton code Wenyl : {code}', kicker: 'Connexion', title: 'Te revoilà',
+      paras: ['Un clic et tu es connecté : tu reprends là où tu en étais.'], boxNote: 'Sur un autre appareil ? Saisis ce code dans l’extension.', ctaFirst: true, cta: 'Me connecter', why: 'Si tu n’as pas demandé ce code, ignore cet e-mail.' },
   },
   en: {
     tagline: 'Split Discogs shipping with collectors near you.',
@@ -51,11 +51,11 @@ export const COPY = {
     message: { subject: 'New message · order from {seller}', kicker: 'New message', title: 'You’ve got a message',
       paras: ['You have a new message about the order from **{seller}**.', 'Reply straight from the order page: that’s where pickup gets sorted.'], cta: 'Reply' },
     welcome: { short: 'Welcome to Wenyl! Your code', subject: 'Welcome to Wenyl · your code {code}', kicker: 'Welcome', title: 'Discogs shipping, shared',
-      paras: ['Glad to have you. Here’s your code to finish signing up:'], boxNote: 'Paste it into Wenyl, or sign in with the button below.',
+      paras: ['Glad to have you. One click and you’re in, right where you left off.'], boxNote: 'On another device? Type this code into the extension.',
       stepsTitle: 'How it works', steps: [['Spot', 'On Discogs, the extension shows open orders near you from the seller you’re buying from.'], ['Join or start', 'Add your records to a neighbour’s parcel, or open your own order and invite other collectors.'], ['Share', 'Everyone pays for their records and their exact share of shipping, then collects in person.']],
-      outro: 'The more of you, the less each pays. Happy digging!', cta: 'Sign in', why: 'Someone signed up to Wenyl with this address. If it wasn’t you, ignore this email.' },
-    magic: { short: 'Your Wenyl code:', subject: 'Your Wenyl code: {code}', kicker: 'Sign in', title: 'Your sign-in code',
-      paras: ['Here’s your code to sign in to Wenyl:'], boxNote: 'Paste it into Wenyl, or sign in with the button below.', cta: 'Sign in', why: 'If you didn’t ask for this code, ignore this email.' },
+      outro: 'The more of you, the less each pays. Happy digging!', ctaFirst: true, cta: 'Sign me in', why: 'Someone signed up to Wenyl with this address. If it wasn’t you, ignore this email.' },
+    magic: { short: 'Your Wenyl code:', subject: 'Your Wenyl code: {code}', kicker: 'Sign in', title: 'Welcome back',
+      paras: ['One click and you’re in, right where you left off.'], boxNote: 'On another device? Type this code into the extension.', ctaFirst: true, cta: 'Sign me in', why: 'If you didn’t ask for this code, ignore this email.' },
   },
   de: {
     tagline: 'Teile Discogs-Versandkosten mit Sammlern in deiner Nähe.',
@@ -73,11 +73,11 @@ export const COPY = {
     message: { subject: 'Neue Nachricht · Bestellung bei {seller}', kicker: 'Neue Nachricht', title: 'Du hast Post',
       paras: ['Du hast eine neue Nachricht zur Bestellung bei **{seller}**.', 'Antworte direkt auf der Bestellseite: dort wird die Übergabe geplant.'], cta: 'Antworten' },
     welcome: { short: 'Willkommen bei Wenyl! Dein Code', subject: 'Willkommen bei Wenyl · dein Code {code}', kicker: 'Willkommen', title: 'Discogs-Versand, geteilt',
-      paras: ['Schön, dass du dabei bist. Hier ist dein Code, um die Anmeldung abzuschließen:'], boxNote: 'Füge ihn in Wenyl ein oder melde dich mit dem Button unten an.',
+      paras: ['Schön, dass du dabei bist. Ein Klick und du bist angemeldet, genau dort, wo du aufgehört hast.'], boxNote: 'Auf einem anderen Gerät? Gib diesen Code in der Erweiterung ein.',
       stepsTitle: 'So funktioniert’s', steps: [['Entdecken', 'Auf Discogs zeigt dir die Erweiterung offene Bestellungen in deiner Nähe beim Verkäufer, bei dem du kaufst.'], ['Mitmachen oder starten', 'Leg deine Platten ins Paket eines Nachbarn oder eröffne deine eigene Bestellung und lade andere Sammler ein.'], ['Teilen', 'Jeder zahlt seine Platten und seinen genauen Versandanteil und holt sie persönlich ab.']],
-      outro: 'Je mehr mitmachen, desto weniger zahlt jeder. Viel Spaß beim Diggen!', cta: 'Anmelden', why: 'Jemand hat sich mit dieser Adresse bei Wenyl angemeldet. Warst du es nicht, ignoriere diese E-Mail.' },
-    magic: { short: 'Dein Wenyl-Code:', subject: 'Dein Wenyl-Code: {code}', kicker: 'Anmeldung', title: 'Dein Anmeldecode',
-      paras: ['Hier ist dein Code für die Anmeldung bei Wenyl:'], boxNote: 'Füge ihn in Wenyl ein oder melde dich mit dem Button unten an.', cta: 'Anmelden', why: 'Wenn du diesen Code nicht angefordert hast, ignoriere diese E-Mail.' },
+      outro: 'Je mehr mitmachen, desto weniger zahlt jeder. Viel Spaß beim Diggen!', ctaFirst: true, cta: 'Jetzt anmelden', why: 'Jemand hat sich mit dieser Adresse bei Wenyl angemeldet. Warst du es nicht, ignoriere diese E-Mail.' },
+    magic: { short: 'Dein Wenyl-Code:', subject: 'Dein Wenyl-Code: {code}', kicker: 'Anmeldung', title: 'Willkommen zurück',
+      paras: ['Ein Klick und du bist angemeldet, genau dort, wo du aufgehört hast.'], boxNote: 'Auf einem anderen Gerät? Gib diesen Code in der Erweiterung ein.', ctaFirst: true, cta: 'Jetzt anmelden', why: 'Wenn du diesen Code nicht angefordert hast, ignoriere diese E-Mail.' },
   },
   es: {
     tagline: 'Comparte el envío de Discogs con coleccionistas cerca de ti.',
@@ -95,11 +95,11 @@ export const COPY = {
     message: { subject: 'Nuevo mensaje · pedido a {seller}', kicker: 'Nuevo mensaje', title: 'Te han escrito',
       paras: ['Tienes un nuevo mensaje sobre el pedido a **{seller}**.', 'Responde desde la página del pedido: ahí se organiza la entrega.'], cta: 'Responder' },
     welcome: { short: '¡Bienvenido a Wenyl! Tu código', subject: 'Bienvenido a Wenyl · tu código {code}', kicker: 'Bienvenida', title: 'El envío de Discogs, compartido',
-      paras: ['Nos alegra tenerte aquí. Este es tu código para terminar el registro:'], boxNote: 'Pégalo en Wenyl o inicia sesión con el botón de abajo.',
+      paras: ['Nos alegra tenerte aquí. Un clic y estás dentro, justo donde lo dejaste.'], boxNote: '¿En otro dispositivo? Escribe este código en la extensión.',
       stepsTitle: 'Cómo funciona', steps: [['Descubre', 'En Discogs, la extensión te muestra los pedidos abiertos cerca de ti con el vendedor al que compras.'], ['Únete o lanza', 'Añade tus discos al paquete de un vecino, o abre tu propio pedido e invita a otros coleccionistas.'], ['Comparte', 'Cada uno paga sus discos y su parte exacta del envío, y recoge en mano.']],
-      outro: 'Cuantos más seamos, menos paga cada uno. ¡Feliz digging!', cta: 'Iniciar sesión', why: 'Alguien se ha registrado en Wenyl con esta dirección. Si no fuiste tú, ignora este correo.' },
-    magic: { short: 'Tu código Wenyl:', subject: 'Tu código Wenyl: {code}', kicker: 'Inicio de sesión', title: 'Tu código de acceso',
-      paras: ['Este es tu código para iniciar sesión en Wenyl:'], boxNote: 'Pégalo en Wenyl o inicia sesión con el botón de abajo.', cta: 'Iniciar sesión', why: 'Si no pediste este código, ignora este correo.' },
+      outro: 'Cuantos más seamos, menos paga cada uno. ¡Feliz digging!', ctaFirst: true, cta: 'Entrar', why: 'Alguien se ha registrado en Wenyl con esta dirección. Si no fuiste tú, ignora este correo.' },
+    magic: { short: 'Tu código Wenyl:', subject: 'Tu código Wenyl: {code}', kicker: 'Inicio de sesión', title: 'Hola de nuevo',
+      paras: ['Un clic y estás dentro, justo donde lo dejaste.'], boxNote: '¿En otro dispositivo? Escribe este código en la extensión.', ctaFirst: true, cta: 'Entrar', why: 'Si no pediste este código, ignora este correo.' },
   },
 };
 export const LANGS = Object.keys(COPY);
@@ -137,9 +137,9 @@ export function layout(m) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.surface};border-style:solid;border-color:${C.ink};border-width:2px 6px 6px 2px"><tr><td style="padding:28px 26px 26px">
 <div style="font:700 11px/1 ${MONO};letter-spacing:2.5px;text-transform:uppercase;color:${C.hot};margin:0 0 12px">${esc(m.kicker)}</div>
 <h1 style="margin:0 0 18px;font:900 30px/1.02 ${SANS};letter-spacing:-1px;text-transform:uppercase;color:${C.ink}">${esc(m.title)}</h1>
-${p(m.paras[0])}${m.box ? boxHtml(m.box) : ''}${m.paras.slice(1).map(s => p(s)).join('')}
+${p(m.paras[0])}${m.ctaFirst ? button(m.cta, m.url) + '<div style="height:18px"></div>' : ''}${m.box ? boxHtml(m.box) : ''}${m.paras.slice(1).map(s => p(s)).join('')}
 ${m.steps ? stepsHtml(m.stepsTitle, m.steps) : ''}${m.outro ? p(m.outro, ';font-weight:700') : ''}
-${button(m.cta, m.url)}
+${m.ctaFirst ? '' : button(m.cta, m.url)}
 </td></tr></table></td></tr>
 <tr><td style="padding:22px 4px 0;font:11px/1.6 ${MONO};color:${C.grey}">
 <b style="color:${C.ink}">WENYL</b> · ${esc(L.tagline)}<br>${esc(m.why)}<br><span style="opacity:.7">${esc(L.notAffiliated)}</span></td></tr>
@@ -171,7 +171,7 @@ export function authTemplate(kind, home) {
     return {
       subject: fill(c.subject, { code: '{{ .Token }}' }),
       html: layout({ lang, kicker: c.kicker, title: c.title, paras: c.paras, box: { big: '{{ .Token }}', note: c.boxNote, mono: true },
-        stepsTitle: c.stepsTitle, steps: c.steps, outro: c.outro, cta: c.cta, url: '{{ .ConfirmationURL }}', why: c.why, home }).html,
+        stepsTitle: c.stepsTitle, steps: c.steps, outro: c.outro, ctaFirst: c.ctaFirst, cta: c.cta, url: '{{ .ConfirmationURL }}', why: c.why, home }).html,
     };
   };
   const pick = f => ['fr', 'de', 'es'].map((l, i) => `{{ ${i ? 'else if' : 'if'} eq (printf "%v" .Data.lang) "${l}" }}${one(l)[f]}`).join('') + `{{ else }}${one('en')[f]}{{ end }}`;

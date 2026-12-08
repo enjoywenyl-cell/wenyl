@@ -94,11 +94,15 @@ function authError(error) {
 }
 
 $('send').onclick = async () => {
-  const { error } = await api().auth.signInWithOtp({ email: $('email').value.trim(), options: { shouldCreateUser: true, data: { lang: uiLang() } } });
+  const { error } = await api().auth.signInWithOtp({ email: $('email').value.trim(),
+    options: { shouldCreateUser: true, data: { lang: uiLang() }, emailRedirectTo: `${WEB_URL}/auth` } });
   authError(error);
   if (!error) {
-    // La fenêtre se ferme quand on va lire l'email : on garde l'adresse pour rouvrir sur le code.
-    await chrome.storage.local.set({ pendingEmail: $('email').value.trim(), pendingAt: Date.now() });
+    // La fenêtre se ferme quand on va lire l'email : on garde l'adresse pour rouvrir sur le code,
+    // et la page Discogs ouverte pour y revenir après le lien de l'e-mail.
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const returnTo = tab?.url?.startsWith('https://www.discogs.com/') ? tab.url : null;
+    await chrome.storage.local.set({ pendingEmail: $('email').value.trim(), pendingAt: Date.now(), returnTo });
     askCode();
   }
 };

@@ -42,4 +42,20 @@ chrome.alarms.onAlarm.addListener(a => { if (a.name === 'nearby') refresh(); });
 chrome.runtime.onInstalled.addListener(() => { chrome.alarms.create('nearby', { periodInMinutes: 15 }); refresh(); });
 chrome.runtime.onStartup.addListener(refresh);
 // Pages Discogs (liste de plus de 10 min) et popup (après connexion ou changement de rayon) demandent une relecture.
-chrome.runtime.onMessage.addListener(m => { if (m === 'nearby') refresh(); });
+chrome.runtime.onMessage.addListener((m, _, reply) => {
+  if (m === 'nearby') refresh();
+  // Lien de connexion de l'e-mail (content/auth.js). Accepté seulement si ce navigateur a demandé un lien
+  // dans l'heure : un lien forgé ne peut pas connecter quelqu'un au compte d'un autre.
+  if (m?.type === 'session') {
+    (async () => {
+      const { pendingAt, returnTo } = await chrome.storage.local.get(['pendingAt', 'returnTo']);
+      if (!pendingAt || Date.now() - pendingAt > 3600e3) return reply({ ok: false });
+      const { error } = await api().auth.setSession({ access_token: m.access_token, refresh_token: m.refresh_token });
+      if (error) return reply({ ok: false });
+      await chrome.storage.local.remove(['pendingEmail', 'pendingAt', 'returnTo']);
+      reply({ ok: true, returnTo });
+      refresh();
+    })();
+    return true; // réponse asynchrone
+  }
+});
