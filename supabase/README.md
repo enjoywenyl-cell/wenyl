@@ -11,11 +11,11 @@
    transmis à l'inscription. Aperçu de tous les e-mails : `docs/emails-preview.html`.
    **Lien de connexion** : Authentication → URL Configuration → Redirect URLs, ajouter `<WEB_URL>/auth`
    (ex. `https://wenyl-web.vercel.app/auth`). Sinon Supabase renvoie le lien vers la Site URL et l'extension ne reçoit pas la session.
-3. **Schéma** — SQL Editor : exécuter `migrations/0001_init.sql`, puis `0002_location_text.sql`, `0004_grants.sql`, `0005_close_order_alias.sql`, `0006_notify_webhooks.sql`, `0007_postcode_from_location.sql`, `0008_organiser_90.sql`, `0009_test_accounts.sql`, `0010_station.sql` à `0014_add_record.sql` dans l'ordre
+3. **Schéma** — SQL Editor : exécuter `migrations/0001_init.sql`, puis `0002_location_text.sql`, `0004_grants.sql`, `0005_close_order_alias.sql`, `0006_notify_webhooks.sql`, `0007_postcode_from_location.sql`, `0008_organiser_90.sql`, `0009_test_accounts.sql`, `0010_station.sql` à `0015_closes_at_lines.sql` dans l'ordre
    (`0003_notify.sql` ne contient que la note sur les webhooks). Charger les codes postaux :
    `node scripts/load-postcodes.mjs`.
 4. **Tests** — SQL Editor : `tests/0001_rls.sql` doit finir par `ALL RLS CHECKS PASSED`, puis `tests/0002_records.sql`
-   par `ALL RECORD CHECKS PASSED` (tout est annulé par le `rollback` final).
+   par `ALL RECORD CHECKS PASSED`, puis `tests/0003_deadline.sql` par `ALL DEADLINE CHECKS PASSED` (tout est annulé par le `rollback` final).
 5. **Fonction `notify`** —
    ```bash
    supabase secrets set RESEND_API_KEY=re_… WEB_URL=https://… EMAIL_FROM='Wenyl <orders@domaine-vérifié>' --project-ref <ref>
@@ -29,3 +29,7 @@
 ## Comptes de test (projet test uniquement)
 Un compte Discogs récent ne peut pas participer (3 mois minimum). Pour tester avec un compte neuf :
 `insert into test_accounts (discogs_username, note) values ('<pseudo>', 'test');` — table à laisser vide en beta.
+
+## Clôture automatique
+`0015` planifie `wenyl-auto-close` (pg_cron, toutes les 10 min). Vérifier : `select jobname, schedule from cron.job;`
+et, après un passage, `select status, return_message from cron.job_run_details order by start_time desc limit 3;`.
