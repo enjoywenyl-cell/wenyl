@@ -26,9 +26,9 @@ Complète `docs/specs/2026-11-30-wenyl-design.md` et `2026-12-08-ouverture-et-aj
 ### Ce qui change
 
 Tous les liens « Voir la commande » de l'extension ouvrent un **panneau latéral** dans la page Discogs courante au lieu d'un nouvel onglet :
-pastille des commandes proches (`nearby.js`), marqueur d'annonce et bandeau vendeur (`listings.js`), panier (`cart.js`), popup (`popup.js` : ouvre la page du vendeur sur Discogs avec `#wenyl=<code>`, le panneau s'ouvre au chargement).
+pastille des commandes proches (`nearby.js`), marqueur d'annonce et bandeau vendeur (`listings.js`), panier (`cart.js`). Ces liens deviennent `#wenyl=<code>` : le panneau écoute `hashchange`, sans import croisé. La popup et les notifications du navigateur ouvrent `https://www.discogs.com/#wenyl=<code>` (le panneau marche sur toute page Discogs).
 
-Le panneau est un shadow DOM, comme les encarts actuels, ancré à droite, fermable, et s'ouvre aussi depuis l'ancre `#wenyl=<code>` (liens des e-mails pour les utilisateurs qui ont l'extension).
+Le panneau est un shadow DOM, comme les encarts actuels, ancré à droite, fermable. Les e-mails gardent le lien vers le site : le destinataire n'a pas forcément l'extension sur l'appareil où il lit.
 
 ### Contenu selon l'état
 
@@ -36,7 +36,7 @@ Le panneau est un shadow DOM, comme les encarts actuels, ancré à droite, ferma
 |---|---|---|
 | `open` | Vendeur, station + lignes, échéance, participants (nombre, quartiers), port estimé, « Mes disques » (cochés depuis les annonces), bouton Rejoindre / Me retirer, rappel « rien à payer maintenant » | Ce qu'il voit déjà dans le panier (disques, participants, demandes à accepter), échéance + « Reporter » (si pas encore utilisé), économie en cours |
 | `closed` | Montant dû détaillé, moyens de paiement avec copie, délai de paiement | Qui a payé, bouton « Payé » par participant, « Commandé » |
-| `ordered` / `arrived` | Étape courante ; à `arrived`, lien « Mon code de remise » vers le site | Étapes, saisie du code reçu |
+| `ordered` / `arrived` | Étape courante ; à `arrived`, lien « Mon code de remise » vers le site | « Colis arrivé » ; à `arrived`, la saisie des codes reste sur le site (remise dans la rue, sur téléphone) |
 | `done` / `cancelled` | Résumé | Résumé |
 
 Sur la page d'un vendeur, le panneau ouvert marque les annonces déjà dans « Mes disques ». Les boutons « ＋ Commande groupée » existants appellent `add_record` comme aujourd'hui et le panneau se met à jour par le signal temps réel existant (0.4.2).
@@ -78,7 +78,7 @@ Bouton « Reporter » dans le panneau organisateur tant que `postponed = false` 
 
 Les montants dépendent du **panier Discogs de l'organisateur** (port réel, taxes), que le serveur ne peut pas lire. La clôture se fait donc en deux temps :
 
-1. **À `closes_at`**, une tâche `pg_cron` (toutes les 10 min) passe la commande en `closed` : plus d'ajout, de demande ni de retrait. Les demandes encore `requested` passent en `withdrawn`. L'organisateur reçoit « Ta commande est clôturée : ouvre ton panier Discogs pour calculer les parts ».
+1. **À `closes_at`**, une tâche `pg_cron` (toutes les 10 min) passe la commande en `closed` : plus d'ajout, de demande ni de retrait. Les demandes encore `requested` passent en `removed`, comme lors d'une clôture à la main. L'organisateur reçoit « Ta commande est clôturée : ouvre ton panier Discogs pour calculer les parts ».
 2. **Dès que l'organisateur ouvre son panier** (ou clôture à la main avant l'échéance, comme aujourd'hui), l'extension relit le panier et appelle `close_order` qui enregistre parts et `dues_at = now()`. Les participants reçoivent leur montant.
 
 Le **délai de paiement de 6 h part de `dues_at`**, plus de `closed_at` (`web/o/app.js` et `sync.js` à adapter). Tant que `dues_at` est vide, le participant voit « Clôturée, montant en cours de calcul ».
@@ -94,7 +94,7 @@ Si `dues_at` est toujours vide 48 h après la clôture : rappel à l'organisateu
 
 Partage du port inchangé (`shares` dans `split.js`).
 
-- **Avant d'ouvrir** : dans le panier Discogs d'un acheteur éligible qui n'a pas de commande chez ce vendeur, l'encart existant affiche « Avec 2 voisins, ton port passe de 11,50 € à ~7 € ». Calcul : `soloShip` inversé, avec le port actuel du panier comme port solo et un coût par disque en plus estimé (même estimation linéaire, `ponytail:` existant). Hypothèse affichée : 2 participants à 1 disque. Si l'estimation est impossible (un seul disque, port forfaitaire), on affiche « Partage ton port avec tes voisins » sans chiffre.
+- **Avant d'ouvrir** : déjà en place (`saveEstimate` dans `cart.js` : « Port seul : 12 € · à 3, environ 4 € chacun »). Pas de changement : on ne connaît pas le coût d'un disque de plus avant l'ouverture, une estimation plus fine serait inventée.
 - **Pendant la commande** : le panneau organisateur affiche l'économie courante (port solo relevé à l'ouverture − sa part au prorata actuel) et la met à jour à chaque participant accepté.
 
 ## 4. Lignes de métro au point de retrait
@@ -117,7 +117,7 @@ Les couleurs (`colour`) sont présentes dans la plupart des cas. Le serveur publ
 
 ### Lecture
 
-Au choix d'une suggestion de station (`suggest` dans `cart.js`, qui a déjà lat/lng via Photon), l'extension (service worker, pour éviter le CORS des pages Discogs) envoie une seule requête :
+Au choix d'une suggestion de station (`suggest` dans `cart.js`, qui a déjà lat/lng via Photon), le script de contenu envoie une seule requête (Overpass répond `Access-Control-Allow-Origin: *`, vérifié le 11/12) :
 
 ```
 [out:json][timeout:15];
@@ -128,7 +128,7 @@ Au choix d'une suggestion de station (`suggest` dans `cart.js`, qui a déjà lat
 out tags;
 ```
 
-Deux serveurs essayés dans l'ordre, 8 s chacun. On garde `{ mode, ref, colour }`, dédoublonné sur `ref` (`<6>` express de New York fusionné avec `6`), trié : `subway`, puis `light_rail`/`monorail`, puis `tram`, puis `train`. Au plus **6 pastilles** : les trains régionaux passent après le reste et tombent d'eux-mêmes.
+Deux serveurs essayés dans l'ordre, 8 s chacun. On garde `{ mode, ref, colour }`, dédoublonné sur `ref` (`<6>` express de New York fusionné avec `6`), trié : `subway`, puis `light_rail`/`monorail`, puis `tram`, puis `train`. **Toutes les lignes de métro** sont gardées (8 à Union Square), les autres complètent jusqu'à 6 : les trains régionaux tombent d'eux-mêmes. Sans `ref` (métro de Londres), on prend `name` avant le premier « : », sans « line », 12 caractères au plus.
 
 Fonction pure `pickLines(elements)` dans `extension/shared/`, testée sur les réponses relevées ci-dessus (fixtures).
 
