@@ -1,0 +1,70 @@
+// Suivi de mes commandes pour le service worker (spec parcours §4-5) : une notification par changement d'étape,
+// les demandes et ajouts à valider de l'organisateur (une par élément), la relance des commandes à deux.
+// Sans import de format.js (qui ne se charge pas dans le service worker) : traducteur à part, même résultat.
+import { journey, stepLine, stepTitle, ACTION_KEYS } from '../shared/journey.js';
+import { perHead } from '../shared/split.js';
+
+const LOCALES = { en: 'en-GB', de: 'de-DE', es: 'es-ES', fr: 'fr-FR' };
+
+export async function translator() {
+  const { lang } = await chrome.storage.local.get('lang');
+  const dict = LOCALES[lang] ? await (await fetch(chrome.runtime.getURL(`_locales/${lang}/messages.json`))).json() : null;
+  const t = (key, ...subs) => {
+    if (!dict) return chrome.i18n.getMessage(key, subs.map(String));
+    const e = dict[key];
+    if (!e) return '';
+    let m = e.message;
+    for (const [name, { content }] of Object.entries(e.placeholders ?? {})) m = m.replaceAll(`$${name.toUpperCase()}$`, content);
+    return m.replace(/\$(\d)/g, (_, i) => String(subs[i - 1] ?? ''));
+  };
+  const loc = LOCALES[lang] ?? LOCALES[chrome.i18n.getUILanguage().slice(0, 2)] ?? 'en-GB';
+  return {
+    t,
+    money: (c, cur) => new Intl.NumberFormat(loc, { style: 'currency', currency: cur, maximumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100),
+    when: d => new Date(d).toLocaleString(loc, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+    closes: d => t('closesOn', new Date(d).toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short' })),
+  };
+}
+
+export const notify = (code, title, message, priority = 1) => chrome.notifications.create(
+  'wy-' + code + '-' + Math.random().toString(36).slice(2, 6),
+  { type: 'basic', iconUrl: 'icons/icon-128.png', title, message, priority });
+
+// Toutes mes commandes en cours. Premier passage (installation, mise à jour) : on mémorise sans notifier.
+// ponytail: un order_view par commande ; passer à un RPC groupé si un compte en suit beaucoup.
+export async function track(rpc) {
+  const codes = await rpc('my_orders').catch(() => null);
+  if (!codes) return;
+  const f = await translator();
+  const { stepSeen, todoNotified = [] } = await chrome.storage.local.get(['stepSeen', 'todoNotified']);
+  const first = !stepSeen, seen = {}, items = [];
+  let todo = 0;
+  for (const code of codes) {
+    const v = await rpc('order_view', { p_code: code }).catch(() => null);
+    if (!v) continue;
+    const j = journey(v);
+    if (ACTION_KEYS.has(j.key)) todo++;
+    seen[code] = j.key;
+    // « À valider » a ses propres notifications, une par demande (ci-dessous).
+    if (!first && stepSeen[code] !== j.key && j.key !== 'review') notify(code, stepTitle(j, v, f.t), stepLine(j, v, f), 2);
+    const bk = code + ':boost';
+    if (stepSeen?.[bk] || v.boosted_at) seen[bk] = 1;
+    if (!first && v.boosted_at && !stepSeen[bk] && v.open_ship_cents != null && ['waitAccept', 'waitClose', 'gather'].includes(j.key)) {
+      notify(code, f.t('jOrderTitle', v.seller), f.t('jBoostMember', f.money(perHead(v.open_ship_cents, 4), v.currency)));
+    }
+    if (!v.is_organiser || v.status !== 'open') continue;
+    for (const m of v.members ?? []) {
+      if (m.is_organiser) continue;
+      if (m.status === 'requested') items.push({ key: `${code}:${m.id}:req:${m.records.length}`, v, m, n: m.records.length });
+      const wait = m.status === 'accepted' ? m.records.filter(r => r.pending) : [];
+      if (wait.length) items.push({ key: `${code}:${m.id}:add:${wait.map(r => r.listing_id).join(',')}`, v, m, n: wait.length });
+    }
+  }
+  for (const it of items.filter(it => !todoNotified.includes(it.key))) {
+    notify(it.v.code, f.t('todoTitle', it.v.seller), f.t(it.key.includes(':add:') ? 'todoAdd' : 'todoRequest', it.m.username ?? '?', it.n), 2);
+  }
+  await chrome.storage.local.set({
+    stepSeen: seen, todo,
+    todoNotified: [...new Set([...todoNotified, ...items.map(it => it.key)])].slice(-300),
+  });
+}

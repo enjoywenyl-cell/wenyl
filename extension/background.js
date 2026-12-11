@@ -2,17 +2,9 @@
 // Partage la session Supabase des pages (chrome.storage.local).
 import './vendor/supabase.js';
 import { api, rpc } from './lib/api.js';
+import { track as trackOrders, translator, notify } from './lib/track.js';
 
-// Même résultat que format.js (langue choisie dans le popup, sinon celle de Chrome).
-async function tr(key, ...subs) {
-  const { lang } = await chrome.storage.local.get('lang');
-  if (!['en', 'de', 'es', 'fr'].includes(lang)) return chrome.i18n.getMessage(key, subs.map(String));
-  const e = (await (await fetch(chrome.runtime.getURL(`_locales/${lang}/messages.json`))).json())[key];
-  if (!e) return '';
-  let m = e.message;
-  for (const [name, { content }] of Object.entries(e.placeholders ?? {})) m = m.replaceAll(`$${name.toUpperCase()}$`, content);
-  return m.replace(/\$(\d)/g, (_, i) => String(subs[i - 1] ?? ''));
-}
+const tr = async (key, ...subs) => (await translator()).t(key, ...subs);
 
 async function refresh() {
   const { data: { session } } = await api().auth.getSession();
@@ -29,37 +21,22 @@ async function refresh() {
       message: `${o.seller}${o.station ? ' · Ⓜ ' + o.station : ''} · ${o.km} km`, priority: 1,
     });
   }
-  await chrome.storage.local.set({ notified: [...new Set([...notified, ...fresh.map(o => o.code)])].slice(-200) });
+  // Relance (spec parcours §5) : une deuxième fois, seulement pour une commande déjà notifiée.
+  const boosted = fresh.filter(o => o.boosted_at && notified.includes(o.code) && !notified.includes(o.code + ':boost'));
+  const f = boosted.length ? await translator() : null;
+  for (const o of boosted) notify(o.code, f.t('jBoostNearby', o.seller, f.closes(o.closes_at)), `${o.station ? 'Ⓜ ' + o.station + ' · ' : ''}${o.km} km`);
+  await chrome.storage.local.set({ notified: [...new Set([...notified, ...fresh.map(o => o.code), ...boosted.map(o => o.code + ':boost')])].slice(-300) });
 }
 
-// Organisateur : demandes et ajouts de disques à valider, relus chaque minute (notification une fois par élément).
+// Mes commandes, chaque minute : étapes, demandes à valider, relances (lib/track.js).
 async function todo() {
   const { data: { session } } = await api().auth.getSession();
   if (!session) return;
-  const open = (await rpc('my_open_orders').catch(() => [])).filter(o => o.status === 'open');
-  const items = [];
-  for (const o of open) {
-    const v = await rpc('order_view', { p_code: o.code }).catch(() => null);
-    for (const m of v?.members ?? []) {
-      if (m.is_organiser) continue;
-      if (m.status === 'requested') items.push({ key: `${o.code}:${m.id}:req:${m.records.length}`, o, m, n: m.records.length });
-      const wait = m.status === 'accepted' ? m.records.filter(r => r.pending) : [];
-      if (wait.length) items.push({ key: `${o.code}:${m.id}:add:${wait.map(r => r.listing_id).join(',')}`, o, m, n: wait.length });
-    }
-  }
-  await chrome.storage.local.set({ todo: items.length });
+  await trackOrders(rpc);
   badge();
-  const { todoNotified = [] } = await chrome.storage.local.get('todoNotified');
-  for (const it of items.filter(it => !todoNotified.includes(it.key))) {
-    chrome.notifications.create('wy-' + it.o.code + '-' + Math.random().toString(36).slice(2, 6), {
-      type: 'basic', iconUrl: 'icons/icon-128.png', title: await tr('todoTitle', it.o.seller),
-      message: await tr(it.key.includes(':add:') ? 'todoAdd' : 'todoRequest', it.m.username ?? '?', it.n), priority: 2,
-    });
-  }
-  await chrome.storage.local.set({ todoNotified: [...new Set([...todoNotified, ...items.map(it => it.key)])].slice(-300) });
 }
 
-// Compteur sur l'icône : à valider (organisateur) + commandes proches jamais vues.
+// Compteur sur l'icône : commandes où j'ai une action à faire + commandes proches jamais vues.
 async function badge() {
   const { todo: n = 0, nearby } = await chrome.storage.local.get(['todo', 'nearby']);
   const fresh = (nearby?.list ?? []).filter(o => !o.my_status).length;
