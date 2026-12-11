@@ -62,3 +62,14 @@ test('organisateur à commander : saisie du numéro', async () => {
   assert.equal(r.querySelectorAll('li.done').length, 3);
   assert.ok(r.querySelector('li.on [data-ordered]'));
 });
+
+test('commande terminée : économie en grand, pastille de la commande retirée', async () => {
+  store.unread = ['ABC', 'XYZ'];
+  globalThis.chrome.storage.local.get = async () => ({ lang: 'fr', unread: store.unread });
+  const r = await render({ ...base, status: 'done', is_organiser: false,
+    me: { id: 'p', status: 'handed', records: [{ listing_id: '1', title: 'A', price_cents: 1000 }], ship_cents: 1121, solo_ship_cents: 1362 } });
+  const s = r.querySelector('.wy-saved.big').textContent.replace(/[  ]/g, ' ');
+  assert.match(s, /Tu économises 2,41 £GB de port/);
+  assert.match(s, /Seul : 13,62 £GB · en groupe : 11,21 £GB/);
+  assert.deepEqual(store.unread, ['XYZ']);
+});

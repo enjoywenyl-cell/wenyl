@@ -1,7 +1,7 @@
 // Suivi de mes commandes pour le service worker (spec parcours §4-5) : une notification par changement d'étape,
 // les demandes et ajouts à valider de l'organisateur (une par élément), la relance des commandes à deux.
 // Sans import de format.js (qui ne se charge pas dans le service worker) : traducteur à part, même résultat.
-import { journey, stepLine, stepTitle, ACTION_KEYS } from '../shared/journey.js';
+import { journey, stepLine, stepTitle, TITLES } from '../shared/journey.js';
 import { perHead } from '../shared/split.js';
 
 const LOCALES = { en: 'en-GB', de: 'de-DE', es: 'es-ES', fr: 'fr-FR' };
@@ -31,22 +31,26 @@ export const notify = (code, title, message, priority = 1) => chrome.notificatio
   { type: 'basic', iconUrl: 'icons/icon-128.png', title, message, priority });
 
 // Toutes mes commandes en cours. Premier passage (installation, mise à jour) : on mémorise sans notifier.
+// unread : commandes dont l'étape a avancé depuis la dernière ouverture (pastille rouge) ; vidé par la popup et le panneau.
+// myOrders : résumé pour la liste « Mes commandes » de la popup.
 // ponytail: un order_view par commande ; passer à un RPC groupé si un compte en suit beaucoup.
 export async function track(rpc) {
   const codes = await rpc('my_orders').catch(() => null);
   if (!codes) return;
   const f = await translator();
-  const { stepSeen, todoNotified = [] } = await chrome.storage.local.get(['stepSeen', 'todoNotified']);
-  const first = !stepSeen, seen = {}, items = [];
-  let todo = 0;
+  const { stepSeen, todoNotified = [], unread = [] } = await chrome.storage.local.get(['stepSeen', 'todoNotified', 'unread']);
+  const first = !stepSeen, seen = {}, items = [], mine = [], news = new Set(unread);
   for (const code of codes) {
     const v = await rpc('order_view', { p_code: code }).catch(() => null);
     if (!v) continue;
     const j = journey(v);
-    if (ACTION_KEYS.has(j.key)) todo++;
     seen[code] = j.key;
-    // « À valider » a ses propres notifications, une par demande (ci-dessous).
-    if (!first && stepSeen[code] !== j.key && j.key !== 'review') notify(code, stepTitle(j, v, f.t), stepLine(j, v, f), 2);
+    mine.push({ code, seller: v.seller, step: j.ended || j.index > 4 ? stepLine(j, v, f) : `${j.index + 1}/5 · ${f.t(TITLES[j.role][j.index])}` });
+    if (!first && stepSeen[code] !== j.key) {
+      news.add(code);
+      // « À valider » a ses propres notifications, une par demande (ci-dessous).
+      if (j.key !== 'review') notify(code, stepTitle(j, v, f.t), stepLine(j, v, f), 2);
+    }
     const bk = code + ':boost';
     if (stepSeen?.[bk] || v.boosted_at) seen[bk] = 1;
     if (!first && v.boosted_at && !stepSeen[bk] && v.open_ship_cents != null && ['waitAccept', 'waitClose', 'gather'].includes(j.key)) {
@@ -61,10 +65,12 @@ export async function track(rpc) {
     }
   }
   for (const it of items.filter(it => !todoNotified.includes(it.key))) {
+    news.add(it.v.code);
     notify(it.v.code, f.t('todoTitle', it.v.seller), f.t(it.key.includes(':add:') ? 'todoAdd' : 'todoRequest', it.m.username ?? '?', it.n), 2);
   }
   await chrome.storage.local.set({
-    stepSeen: seen, todo,
+    stepSeen: seen, myOrders: mine,
+    unread: [...news].filter(c => c in seen),
     todoNotified: [...new Set([...todoNotified, ...items.map(it => it.key)])].slice(-300),
   });
 }

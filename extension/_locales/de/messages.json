@@ -910,5 +910,35 @@
   },
   "hintOk": {
     "message": "OK"
+  },
+  "j_doneSaved": {
+    "message": "Alles erledigt. Du hast $P1$ Porto gespart!",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "jSaved": {
+    "message": "Du sparst $P1$ Porto",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "jSavedDetail": {
+    "message": "Allein: $P1$ · in der Gruppe: $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "myOrdersTitle": {
+    "message": "Meine Bestellungen"
   }
 }

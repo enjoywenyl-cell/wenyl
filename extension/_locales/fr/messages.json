@@ -910,5 +910,35 @@
   },
   "hintOk": {
     "message": "OK"
+  },
+  "j_doneSaved": {
+    "message": "Commande terminée. Tu as économisé $P1$ de port !",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "jSaved": {
+    "message": "Tu économises $P1$ de port",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "jSavedDetail": {
+    "message": "Seul : $P1$ · en groupe : $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "myOrdersTitle": {
+    "message": "Mes commandes"
   }
 }

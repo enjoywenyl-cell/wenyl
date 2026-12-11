@@ -63,7 +63,25 @@ function done() {
   $('doneSum').textContent = t('alertsWithin', $('radius').value, $('postcode').value || '📍');
   chrome.runtime.sendMessage('nearby').catch(() => {});
   nearbyList();
+  myOrders();
   savings();
+}
+
+// Mes commandes (résumé du service worker) ; un point rouge sur celles dont l'étape a avancé.
+// Ouvrir la popup vaut lecture : la pastille de l'icône se vide.
+async function myOrders() {
+  const { myOrders: list = [], unread = [], nearby } = await chrome.storage.local.get(['myOrders', 'unread', 'nearby']);
+  $('mine').hidden = !list.length;
+  $('mineList').replaceChildren(...list.map(o => {
+    const a = document.createElement('a');
+    a.href = `https://www.discogs.com/#wenyl=${o.code}`; a.target = '_blank';
+    a.innerHTML = '<b></b><span></span>';
+    a.querySelector('b').textContent = o.seller;
+    if (unread.includes(o.code)) a.querySelector('b').append(document.createElement('i'));
+    a.querySelector('span').textContent = o.step;
+    return a;
+  }));
+  await chrome.storage.local.set({ unread: [], nearbySeen: (nearby?.list ?? []).map(o => o.code).slice(-300) });
 }
 
 // Économies cumulées (port seul − part payée), une ligne par devise.

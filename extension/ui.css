@@ -120,3 +120,9 @@ a.wy-mark-t:hover{text-decoration:underline}
 .wy-hint button{appearance:none;border:1px solid #fff;background:transparent;color:#fff;font:700 11px system-ui;padding:2px 8px;cursor:pointer}
 @keyframes wy-ring{50%{outline-offset:6px}}
 @media (prefers-reduced-motion:reduce){.wy-ring{animation:none}}
+.wy-saved{display:grid;gap:2px;padding:10px;border:2px solid #2E7D4F;color:#2E7D4F;margin:8px 0}
+.wy-saved span{font-weight:800}
+.wy-saved small{color:#5E5A52}
+.wy-saved.big{background:#2E7D4F;color:#fff;text-align:center}
+.wy-saved.big span{font-size:20px}
+.wy-saved.big small{color:#E6F2EA}

@@ -36,13 +36,15 @@ async function todo() {
   badge();
 }
 
-// Compteur sur l'icône : commandes où j'ai une action à faire + commandes proches jamais vues.
+// Pastille sur l'icône : étapes avancées et commandes proches pas encore vues (vidées à l'ouverture de la popup).
 async function badge() {
-  const { todo: n = 0, nearby } = await chrome.storage.local.get(['todo', 'nearby']);
-  const fresh = (nearby?.list ?? []).filter(o => !o.my_status).length;
-  chrome.action.setBadgeText({ text: n + fresh ? String(n + fresh) : '' });
+  const { unread = [], nearby, nearbySeen = [] } = await chrome.storage.local.get(['unread', 'nearby', 'nearbySeen']);
+  const fresh = (nearby?.list ?? []).filter(o => !o.my_status && !nearbySeen.includes(o.code)).length;
+  const n = unread.length + fresh;
+  chrome.action.setBadgeText({ text: n ? String(n) : '' });
   chrome.action.setBadgeBackgroundColor({ color: '#E8452C' });
 }
+chrome.storage.onChanged.addListener(c => { if (c.unread || c.nearbySeen) badge(); });
 
 chrome.notifications.onClicked.addListener(id => {
   if (id.startsWith('wy-')) chrome.tabs.create({ url: `https://www.discogs.com/#wenyl=${id.slice(3).split('-')[0]}` });

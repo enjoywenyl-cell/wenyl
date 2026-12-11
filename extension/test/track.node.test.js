@@ -34,7 +34,8 @@ test('changement d’étape : une notification, puis plus rien', async () => {
   assert.equal(sent[0].title, 'Étape 3/5 · Payer ma part');
   assert.match(sp(sent[0].message), /^Paie 15,60 £GB à org avant /);
   assert.ok(sent[0].id.startsWith('wy-ABC-'));
-  assert.equal(store.todo, 1);
+  assert.deepEqual(store.unread, ['ABC']);
+  assert.equal(store.myOrders[0].step, '3/5 · Payer ma part');
   await track(rpc);
   assert.equal(sent.length, 1);
 });

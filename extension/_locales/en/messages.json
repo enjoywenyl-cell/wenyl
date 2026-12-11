@@ -910,5 +910,35 @@
   },
   "hintOk": {
     "message": "OK"
+  },
+  "j_doneSaved": {
+    "message": "All done. You saved $P1$ on shipping!",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "jSaved": {
+    "message": "You save $P1$ on shipping",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "jSavedDetail": {
+    "message": "Alone: $P1$ · in the group: $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "myOrdersTitle": {
+    "message": "My orders"
   }
 }

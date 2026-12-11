@@ -6,11 +6,15 @@ export const TITLES = {
   member: ['jmPick', 'jmAccept', 'jmPay', 'jmShip', 'jmPickup'],
   organiser: ['joGather', 'joShares', 'joCollect', 'joOrder', 'joHandover'],
 };
-// Étapes où c'est à moi d'agir (compteur sur l'icône).
-export const ACTION_KEYS = new Set(['pay', 'pickup', 'review', 'shares', 'collect', 'order', 'arrive', 'handover']);
 const ENDED = { removed: 'removed', withdrawn: 'withdrawn', not_collected: 'notCollected' };
 const pendingCount = v => (v.members ?? []).filter(x => !x.is_organiser
   && (x.status === 'requested' || (x.status === 'accepted' && (x.records ?? []).some(r => r.pending)))).length;
+
+// Port économisé (port seul estimé à la clôture − ma part), en centimes ; null si inconnu ou nul.
+export const saving = v => {
+  const me = v.me;
+  return me?.solo_ship_cents != null && me.ship_cents != null && me.solo_ship_cents > me.ship_cents ? me.solo_ship_cents - me.ship_cents : null;
+};
 
 // Commande passable : 6 h après les montants, ou plus personne à attendre.
 export const canOrder = (v, now = Date.now()) => !!v.dues_at
@@ -51,6 +55,7 @@ export function stepLine(j, v, f) {
     case 'pay': return f.t('j_pay', f.money(v.me?.due_cents ?? 0, v.currency), org, f.when(j.due));
     case 'collect': return f.t('j_collect', f.when(j.due));
     case 'review': return f.t('j_review', pendingCount(v));
+    case 'done': return saving(v) ? f.t('j_doneSaved', f.money(saving(v), v.currency)) : f.t('j_done');
     default: return f.t('j_' + j.key);
   }
 }

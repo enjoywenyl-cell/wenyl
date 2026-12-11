@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { journey, canOrder, stepLine, stepTitle } from './journey.js';
+import { journey, canOrder, stepLine, stepTitle, saving } from './journey.js';
 
 const NOW = Date.parse('2026-12-11T12:00:00Z');
 const H = 3600e3;
@@ -72,4 +72,15 @@ test('phrases et titres', () => {
   assert.equal(stepLine(journey(req, NOW), req, f), 'j_review|2');
   const wc = m({ me: { status: 'accepted', records: [{}] } });
   assert.equal(stepLine(journey(wc, NOW), wc, f), `j_waitClose|C:${base.closes_at}`);
+});
+
+test('économie : port seul − ma part, affichée à la fin', () => {
+  const t = (k, ...s) => [k, ...s].join('|');
+  const f = { t, money: (c, cur) => `${c}${cur}`, when: String, closes: String };
+  const done = m({ status: 'done', me: { status: 'handed', records: [{}], ship_cents: 1121, solo_ship_cents: 1362 } });
+  assert.equal(saving(done), 241);
+  assert.equal(stepLine(journey(done, NOW), done, f), 'j_doneSaved|241GBP');
+  const none = m({ status: 'done', me: { status: 'handed', records: [{}], ship_cents: 1121, solo_ship_cents: null } });
+  assert.equal(saving(none), null);
+  assert.equal(stepLine(journey(none, NOW), none, f), 'j_done');
 });

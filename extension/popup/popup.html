@@ -45,6 +45,7 @@
   .near a{display:flex;flex-direction:column;gap:2px;padding:9px 0;border-bottom:1px solid #C9C1B2;color:#141414;text-decoration:none}
   .near a:hover b{color:#E8452C}
   .near b{font-weight:900;text-transform:uppercase;letter-spacing:-.02em}
+  .near i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#E8452C;margin-left:6px;vertical-align:middle}
   .near span{font:11px ui-monospace,Menlo,monospace;color:#5E5A52}
   [hidden]{display:none!important}
 </style>
@@ -91,6 +92,11 @@
     <label hidden id="codeRow"><span data-i18n="code"></span><input type="text" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>
     <button class="wy-btn" id="verify" hidden data-i18n="verify"></button>
     <p class="wy-muted" id="authMsg"></p>
+  </section>
+
+  <section id="mine" hidden>
+    <h2 data-i18n="myOrdersTitle"></h2>
+    <div id="mineList" class="near"></div>
   </section>
 
   <section id="near" hidden>

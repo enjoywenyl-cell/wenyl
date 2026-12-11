@@ -4,7 +4,7 @@ import { rpc, onOrder, ping } from '../lib/api.js';
 import { money, t, uiLang, closesText } from '../lib/format.js';
 import { WEB_URL } from '../lib/config.js';
 import { linePills } from '../shared/lines.js';
-import { journey, stepLine, TITLES } from '../shared/journey.js';
+import { journey, stepLine, TITLES, saving } from '../shared/journey.js';
 import { perHead } from '../shared/split.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -70,6 +70,15 @@ function action(j, v) {
   }
 }
 
+// Économie de port : dès que les parts sont connues, en grand une fois la commande terminée.
+function saved(v, j) {
+  const s = saving(v);
+  if (!s || j.ended || (v.is_organiser ? j.index < 2 : j.index < 2 || j.key === 'waitShares')) return '';
+  const m = c => money(c, v.currency);
+  return `<div class="wy-saved${j.index > 4 ? ' big' : ''}"><span>${t('jSaved', m(s))}</span>
+    <small>${t('jSavedDetail', m(v.me.solo_ship_cents), m(v.me.ship_cents))}</small></div>`;
+}
+
 function checklist(v, j) {
   if (j.ended) return `<p class="wy-ended">${stepLine(j, v, F)}</p>`;
   const jumped = (lastIndex.get(v.code) ?? j.index) < j.index;
@@ -81,7 +90,7 @@ function checklist(v, j) {
   }).join('');
   return `<div class="wy-prog" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${j.index}">
       <i style="width:${j.index * 20}%"></i></div>
-    <ol class="wy-check">${items}</ol>${j.index > 4 ? `<p class="wy-good">${stepLine(j, v, F)}</p>` : ''}`;
+    <ol class="wy-check">${items}</ol>${j.index > 4 ? `<p class="wy-good">${stepLine(j, v, F)}</p>` : ''}${saved(v, j)}`;
 }
 
 function amounts(v) {
@@ -130,7 +139,11 @@ async function draw(code) {
   frame().hidden = false;
   const v = await rpc('order_view', { p_code: code }).catch(() => null);
   const j = v ? journey(v) : null;
-  if (j) chrome.storage.local.set({ activeOrder: { code: v.code, key: j.key } });
+  if (j) {
+    // Commande vue : sa pastille « étape avancée » disparaît.
+    const { unread = [] } = await chrome.storage.local.get('unread');
+    await chrome.storage.local.set({ activeOrder: { code: v.code, key: j.key }, unread: unread.filter(c => c !== v.code) });
+  }
   const open = j && ['review', 'collect'].includes(j.key) ? ' open' : '';
   const detail = v ? (v.is_organiser ? organiser(v) : member(v)) : '';
   root.innerHTML = `<link rel="stylesheet" href="${chrome.runtime.getURL('ui.css')}">
