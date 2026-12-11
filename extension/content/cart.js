@@ -7,6 +7,7 @@ import { WEB_URL } from '../lib/config.js';
 import { dateBounds } from '../shared/deadline.js';
 import { linePills } from '../shared/lines.js';
 import { fetchLines } from '../lib/overpass.js';
+import { hint } from '../lib/hint.js';
 
 const el = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -299,6 +300,7 @@ async function managePanel(sc, order) {
     } catch (e) { pb.disabled = false; errEl.textContent = t(e.message === 'closes_at_out_of_range' ? 'postponeHint' : 'genericError'); }
   };
   const btn = p.querySelector('[data-act=close]');
+  if (v.status === 'closed' && !v.dues_at) hint(btn, code, 'shares', t('hintShares'));
   const ids = list => list.map(m => m.id).sort().join();
   btn.onclick = async () => {
     btn.disabled = true;

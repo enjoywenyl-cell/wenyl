@@ -5,7 +5,9 @@ import { api, rpc, onOrder, ping } from '../lib/api.js';
 import { t, closesText } from '../lib/format.js';
 import { linePills } from '../shared/lines.js';
 import { readListings, readItemPage } from '../lib/discogs-dom.js';
+import { hint } from '../lib/hint.js';
 
+let hinted = false; // un seul repère « Ajouter » par page
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const css = () => `<link rel="stylesheet" href="${chrome.runtime.getURL('ui.css')}">`;
 const PIN_TTL = 7 * 864e5;
@@ -81,6 +83,7 @@ function mount(o, l, refresh) {
         m.hidden = !m.textContent;
       }
     };
+    if (!hinted && b.hasAttribute('data-add')) { hinted = true; hint(b, o.code, 'pick', t('hintPick')); }
   };
   host.draw = draw;
   draw();
