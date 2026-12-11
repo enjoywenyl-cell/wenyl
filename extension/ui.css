@@ -96,9 +96,22 @@ a.wy-mark-t:hover{text-decoration:underline}
 .wy input[type=date]{font:inherit;color:inherit;border:2px solid var(--ink);border-radius:0;padding:8px;background:#fff}
 .wy-panel{height:100%;overflow-y:auto;margin:0;box-shadow:-6px 0 0 var(--ink)}
 .wy-place{display:flex;flex-direction:column;gap:4px}
-.wy-steps{display:flex;gap:4px;margin:0;padding:0;list-style:none;font-size:11px;font-weight:700;text-transform:uppercase}
-.wy-steps li{flex:1;border-top:4px solid var(--rule);padding-top:4px;color:var(--grey)}
-.wy-steps li.done{border-color:var(--ink);color:var(--ink)}
-.wy-steps li.on{border-color:var(--hot);color:var(--ink)}
 .wy-btn.wy-sm{display:inline-block;width:auto;padding:2px 8px;font-size:12px}
 .wy-big{font:900 28px/1.1 "Helvetica Neue",Arial,sans-serif;margin:4px 0}
+.wy-prog,.wy-gauge{height:6px;background:#E6E1D6;margin:10px 0 4px}
+.wy-prog i,.wy-gauge i{display:block;height:100%;background:var(--hot);transition:width .3s}
+.wy-gauge i{background:var(--ink)}
+.wy-check{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px;counter-reset:s}
+.wy-check li{counter-increment:s;display:grid;gap:6px;padding:8px 10px 8px 34px;position:relative;color:#9A958A}
+.wy-check li::before{content:counter(s);position:absolute;left:8px;top:8px;width:18px;height:18px;border:2px solid currentColor;
+  border-radius:50%;font:700 11px/14px system-ui;text-align:center}
+.wy-check li.done{color:var(--ink)}
+.wy-check li.done::before{content:'✓';background:#2E7D4F;border-color:#2E7D4F;color:#fff}
+.wy-check li.just::before{animation:wy-pop .3s ease-out}
+.wy-check li.on{color:var(--ink);border:2px solid var(--ink);background:#fff}
+.wy-check li.on::before{background:var(--ink);color:var(--paper)}
+.wy-check li.on p{margin:0}
+.wy-details summary{cursor:pointer;font-weight:700;margin:8px 0}
+.wy-ended{padding:10px;border:2px solid var(--ink)}
+@keyframes wy-pop{from{transform:scale(.4)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.wy-check li.just::before,.wy-prog i{animation:none;transition:none}}
