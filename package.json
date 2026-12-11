@@ -6,7 +6,7 @@
     "test": "node --test shared/*.test.js extension/test/*.node.test.js supabase/functions/notify/*.test.js",
     "emails": "node scripts/emails.mjs",
     "i18n": "node scripts/check-i18n.mjs",
-    "ext": "mkdir -p extension/shared && cp shared/split.js shared/score.js extension/shared/"
+    "ext": "mkdir -p extension/shared web/shared && cp shared/split.js shared/score.js shared/lines.js shared/deadline.js extension/shared/ && cp shared/lines.js shared/deadline.js web/shared/"
   },
   "devDependencies": {
     "linkedom": "^0.18.15"

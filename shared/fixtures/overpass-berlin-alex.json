@@ -1,0 +1,301 @@
+{
+ "elements": [
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#33FF33",
+    "name": "Tram M2: S+U Alexanderplatz => Heinersdorf",
+    "ref": "M2",
+    "route": "tram"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#FFE600",
+    "name": "RE2: Cottbus => Nauen",
+    "ref": "RE2",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#FF0000",
+    "name": "RE1: Eisenhüttenstadt, Bahnhof => Magdeburg, Hauptbahnhof",
+    "ref": "RE1",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#eb7405",
+    "name": "RB23: Berlin Ostbahnhof => Golm",
+    "ref": "RB23",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#269900",
+    "name": "RE7: Senftenberg => Dessau Hbf",
+    "ref": "RE7",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#33FF33",
+    "name": "Tram M2: Am Steinberg => S+U Alexanderplatz",
+    "ref": "M2",
+    "route": "tram"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#33FF33",
+    "name": "Tram M2: Heinersdorf => S+U Alexanderplatz",
+    "ref": "M2",
+    "route": "tram"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#33FF33",
+    "name": "Tram M2: S+U Alexanderplatz => Am Steinberg",
+    "ref": "M2",
+    "route": "tram"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#BE1414",
+    "name": "Tram M4: Falkenberg => S Hackescher Markt",
+    "ref": "M4",
+    "route": "tram"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#BE1414",
+    "name": "Tram M4: Hohenschönhausen, Zingster Straße => S Hackescher Markt",
+    "ref": "M4",
+    "route": "tram"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#BE1414",
+    "name": "Tram M4: S Hackescher Markt => Falkenberg",
+    "ref": "M4",
+    "route": "tram"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#BE1414",
+    "name": "Tram M4: S Hackescher Markt => Hohenschönhausen, Zingster Straße",
+    "ref": "M4",
+    "route": "tram"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#BE1414",
+    "name": "Tram M5: Hohenschönhausen, Zingster Straße => S+U Hauptbahnhof",
+    "ref": "M5",
+    "route": "tram"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#BE1414",
+    "name": "Tram M5: S+U Hauptbahnhof => Hohenschönhausen, Zingster Straße",
+    "ref": "M5",
+    "route": "tram"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#F25721",
+    "name": "S5: S Strausberg Nord => S Westkreuz",
+    "ref": "S5",
+    "route": "light_rail"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#F25721",
+    "name": "S5: S Westkreuz => S Strausberg Nord",
+    "ref": "S5",
+    "route": "light_rail"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#8070B7",
+    "name": "S7: S Ahrensfelde => S Potsdam Hauptbahnhof",
+    "ref": "S7",
+    "route": "light_rail"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#8070B7",
+    "name": "S7: S Potsdam Hauptbahnhof => S Ahrensfelde",
+    "ref": "S7",
+    "route": "light_rail"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#BE1414",
+    "name": "Tram M6: Hellersdorf, Riesaer Straße => S Hackescher Markt",
+    "ref": "M6",
+    "route": "tram"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#BE1414",
+    "name": "Tram M6: S Hackescher Markt => Hellersdorf, Riesaer Straße",
+    "ref": "M6",
+    "route": "tram"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#7E5330",
+    "name": "U5: U Hauptbahnhof => U Hönow",
+    "ref": "U5",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#7E5330",
+    "name": "U5: U Hönow => U Hauptbahnhof",
+    "ref": "U5",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#055A99",
+    "name": "S3: S Erkner => S Spandau",
+    "ref": "S3",
+    "route": "light_rail"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#055A99",
+    "name": "S3: S Spandau => S Erkner",
+    "ref": "S3",
+    "route": "light_rail"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#9A3052",
+    "name": "S9: S Flughafen BER => S Spandau",
+    "ref": "S9",
+    "route": "light_rail"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#9A3052",
+    "name": "S9: S Spandau => S Flughafen BER",
+    "ref": "S9",
+    "route": "light_rail"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#DA421E",
+    "name": "U2: S+U Pankow => U Ruhleben",
+    "ref": "U2",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#DA421E",
+    "name": "U2: U Ruhleben => S+U Pankow",
+    "ref": "U2",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#224F86",
+    "name": "U8: S+U Hermannstraße => S+U Wittenau",
+    "ref": "U8",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#224F86",
+    "name": "U8: S+U Wittenau => S+U Hermannstraße",
+    "ref": "U8",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#BE1414",
+    "name": "Tram M5: Hohenschönhausen, Zingster Straße => S Hackescher Markt",
+    "ref": "M5",
+    "route": "tram"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#BE1414",
+    "name": "Tram M5: S Hackescher Markt => Hohenschönhausen, Zingster Straße",
+    "ref": "M5",
+    "route": "tram"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#a5027d",
+    "name": "RB14: Berlin Ostbahnhof => Nauen",
+    "ref": "RB14",
+    "route": "train"
+   }
+  }
+ ]
+}

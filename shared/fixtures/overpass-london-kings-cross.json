@@ -1,0 +1,600 @@
+{
+ "elements": [
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#FFD329",
+    "name": "Circle line: Hammersmith → Edgware Road",
+    "ref": "Circle",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#91005a",
+    "name": "Metropolitan line: Aldgate → Amersham",
+    "ref": "Metropolitan",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#F4A9BE",
+    "name": "Hammersmith & City line: Hammersmith → Barking",
+    "ref": "Hammersmith & City",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#094fa3",
+    "name": "Piccadilly line: Cockfosters → Heathrow Terminal 5",
+    "ref": "Piccadilly",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#011633",
+    "name": "Eurostar : Bruxelles → London",
+    "ref": "ES",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "London King's Cross => Leeds (05)",
+    "ref": "GR E",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#011633",
+    "name": "Eurostar : Paris → London",
+    "ref": "ES",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#011633",
+    "name": "Eurostar: London → Bruxelles",
+    "ref": "ES",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#011633",
+    "name": "Eurostar : London → Paris",
+    "ref": "ES",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "London King's Cross => Edinburgh Waverley (fast)",
+    "ref": "GR C",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "London King's Cross => Aberdeen",
+    "ref": "GR B",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "London King's Cross => Edinburgh Waverley (semi-fast)",
+    "ref": "GR C",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "London King's Cross => Newcastle Central",
+    "ref": "GR D",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "London King's Cross => Leeds",
+    "ref": "GR E",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "London King's Cross => Newark North Gate",
+    "ref": "GR F",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "London King's Cross => York",
+    "ref": "GR D",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#0a9cda",
+    "name": "Victoria line: Brixton → Walthamstow Central",
+    "ref": "Victoria",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#0a9cda",
+    "name": "Victoria line: Walthamstow Central → Brixton",
+    "ref": "Victoria",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "Aberdeen => London King's Cross (fast)",
+    "ref": "GR B",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "Edinburgh Waverley => London King's Cross (fast)",
+    "ref": "GR C",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "Edinburgh Waverley => London King's Cross (semi-fast)",
+    "ref": "GR C",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "Newcastle Central => London King's Cross",
+    "ref": "GR D",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "Great Northern: Peterborough → London King's Cross",
+    "ref": "GN3",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "Great Northern: London King's Cross → Peterborough",
+    "ref": "GN3",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "Inverness => London King's Cross (fast)",
+    "ref": "GR A",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "The Highland Chieftain (London King's Cross => Inverness)",
+    "ref": "GR HC",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#F4A9BE",
+    "name": "Hammersmith & City line: Barking → Hammersmith",
+    "ref": "Hammersmith & City",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#FFD329",
+    "name": "Circle line: Edgware Road → Hammersmith",
+    "ref": "Circle",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#0a9cda",
+    "name": "Victoria line: Seven Sisters → Brixton",
+    "ref": "Victoria",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#0a9cda",
+    "name": "Victoria line: Brixton → Seven Sisters",
+    "ref": "Victoria",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#91005a",
+    "name": "Metropolitan line: Aldgate → Chesham",
+    "ref": "Metropolitan",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#91005a",
+    "name": "Metropolitan line: Chesham → Aldgate",
+    "ref": "Metropolitan",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#91005a",
+    "name": "Metropolitan line: Aldgate → Uxbridge",
+    "ref": "Metropolitan",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#91005a",
+    "name": "Metropolitan line: Uxbridge → Aldgate",
+    "ref": "Metropolitan",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#91005a",
+    "name": "Metropolitan line: Amersham → Aldgate",
+    "ref": "Metropolitan",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#000000",
+    "name": "Northern line: Morden → Bank → Edgware",
+    "ref": "Northern",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#000000",
+    "name": "Northern line: Edgware → Bank → Morden",
+    "ref": "Northern",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#000000",
+    "name": "Northern line: Morden → Bank → High Barnet",
+    "ref": "Northern",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#000000",
+    "name": "Northern line: High Barnet → Bank → Morden",
+    "ref": "Northern",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#094fa3",
+    "name": "Piccadilly line: Heathrow Terminal 4 → Cockfosters",
+    "ref": "Piccadilly",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#094fa3",
+    "name": "Piccadilly line: Cockfosters → Heathrow Terminal 4",
+    "ref": "Piccadilly",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#094fa3",
+    "name": "Piccadilly line: Uxbridge → Cockfosters",
+    "ref": "Piccadilly",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#094fa3",
+    "name": "Piccadilly line: Heathrow Terminal 5 → Cockfosters",
+    "ref": "Piccadilly",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#094fa3",
+    "name": "Piccadilly line: Cockfosters → Uxbridge",
+    "ref": "Piccadilly",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "Sunderland => London King's Cross",
+    "ref": "GC E",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "London King's Cross => Sunderland",
+    "ref": "GC E",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#011633",
+    "name": "Eurostar: London → Amsterdam",
+    "ref": "ES",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "London King's Cross => Edinburgh Waverley (most stops)",
+    "ref": "GR C",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "London King's Cross => Edinburgh Waverley",
+    "ref": "GR C",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "The Northern Lights (London King's Cross => Aberdeen)",
+    "ref": "GR NL",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#011633",
+    "name": "Eurostar : London → Paris",
+    "ref": "ES",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#011633",
+    "name": "Eurostar : London → Paris",
+    "ref": "ES",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#011633",
+    "name": "Eurostar : London → Paris",
+    "ref": "ES",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#011633",
+    "name": "Eurostar : Paris → London",
+    "ref": "ES",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#011633",
+    "name": "Eurostar : Paris → London",
+    "ref": "ES",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#011633",
+    "name": "Eurostar : Paris → London",
+    "ref": "ES",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#011633",
+    "name": "Eurostar: Amsterdam → London",
+    "ref": "ES",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "Leeds => London King's Cross",
+    "ref": "GR E",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "Bradford Forster Square => London King's Cross",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "name": "London King's Cross => Bradford Forster Square",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "blue",
+    "name": "Lumo: Newcastle => London King's Cross (weekday mornings)",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "blue",
+    "name": "Lumo: Newcastle => London King's Cross",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "blue",
+    "name": "Lumo: London King's Cross => Newcastle",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "blue",
+    "name": "Lumo: London King's Cross => Edinburgh Waverley (weekday late nights)",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "blue",
+    "name": "Lumo: London King's Cross => Edinburgh Waverley",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "blue",
+    "name": "Lumo: Edinburgh Waverley => London King's Cross",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "blue",
+    "name": "Lumo: Glasgow Queen Street => London King's Cross",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "blue",
+    "name": "Lumo: London King's Cross => Glasgow Queen Street",
+    "route": "train"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#000000",
+    "name": "Northern line: Mill Hill East → Bank → Morden",
+    "ref": "Northern",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#000000",
+    "name": "Northern line: Morden → Bank → Mill Hill East",
+    "ref": "Northern",
+    "route": "subway"
+   }
+  }
+ ]
+}

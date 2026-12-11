@@ -1,0 +1,58 @@
+{
+ "elements": [
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#d282be",
+    "name": "Ligne 8 : Pointe du Lac → Balard",
+    "ref": "8",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#FF7F32",
+    "name": "Ligne 5 : Bobigny-Pablo Picasso → Place d'Italie",
+    "ref": "5",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#ffbe00",
+    "name": "Ligne 1 : Château de Vincennes → La Défense (Grande Arche)",
+    "ref": "1",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#ffbe00",
+    "name": "Ligne 1 : La Défense (Grande Arche) → Château de Vincennes",
+    "ref": "1",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#FF7F32",
+    "name": "Ligne 5 : Place d'Italie → Bobigny-Pablo Picasso",
+    "ref": "5",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#d282be",
+    "name": "Ligne 8 : Balard → Pointe du Lac",
+    "ref": "8",
+    "route": "subway"
+   }
+  }
+ ]
+}

@@ -1,0 +1,310 @@
+{
+ "elements": [
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#7C858C",
+    "name": "NYCS - L Train: 8th Avenue → Canarsie–Rockaway Parkway",
+    "ref": "L",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#009952",
+    "name": "NYCS - 5 Train (am rush): Nereid Avenue → Flatbush Avenue–Brooklyn College",
+    "ref": "5",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#009952",
+    "name": "NYCS - 4 Train: Crown Heights–Utica Avenue → Woodlawn",
+    "ref": "4",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#009952",
+    "name": "NYCS - 4 Train: Woodlawn → Crown Heights–Utica Avenue",
+    "ref": "4",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#009952",
+    "name": "NYCS - 5 Train: Flatbush Avenue–Brooklyn College → Eastchester–Dyre Avenue",
+    "ref": "5",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#009952",
+    "name": "NYCS - 5 Train: Eastchester–Dyre Avenue → Flatbush Avenue–Brooklyn College",
+    "ref": "5",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#009952",
+    "name": "NYCS - 5 Train (pm rush): Flatbush Avenue–Brooklyn College → Nereid Avenue",
+    "ref": "5",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#009952",
+    "name": "NYCS - 6 Train: Pelham Bay Park → Brooklyn Bridge–City Hall",
+    "ref": "6",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#009952",
+    "name": "NYCS - 6 Train: Brooklyn Bridge–City Hall → Pelham Bay Park",
+    "ref": "6",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#F6BC26",
+    "name": "NYCS - W Train: Astoria–Ditmars Boulevard → Whitehall Street–South Ferry",
+    "ref": "W",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#F6BC26",
+    "name": "NYCS - N Train: Coney Island–Stillwell Avenue → Astoria–Ditmars Boulevard",
+    "ref": "N",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#F6BC26",
+    "name": "NYCS - W Train: Whitehall Street–South Ferry → Astoria–Ditmars Boulevard",
+    "ref": "W",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#F6BC26",
+    "name": "NYCS - R Train: Forest Hills–71st Avenue → Bay Ridge–95th Street",
+    "ref": "R",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#F6BC26",
+    "name": "NYCS - R Train: Bay Ridge–95th Street → Forest Hills–71st Avenue",
+    "ref": "R",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#F6BC26",
+    "name": "NYCS - Q Train: 96th Street → Coney Island–Stillwell Avenue",
+    "ref": "Q",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#F6BC26",
+    "name": "NYCS - Q Train: Coney Island–Stillwell Avenue → 96th Street",
+    "ref": "Q",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#F6BC26",
+    "name": "NYCS - N Train: Astoria–Ditmars Boulevard → Coney Island–Stillwell Avenue",
+    "ref": "N",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#F6BC26",
+    "name": "NYCS - N Train (late nights): Coney Island–Stillwell Avenue → Astoria–Ditmars Boulevard",
+    "ref": "N",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#7C858C",
+    "name": "NYCS - L Train: Canarsie–Rockaway Parkway → 8th Avenue",
+    "ref": "L",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#009952",
+    "name": "NYCS - <6> Train (am rush): Pelham Bay Park → Brooklyn Bridge–City Hall",
+    "ref": "<6>",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#009952",
+    "name": "NYCS - <6> Train (pm rush): Brooklyn Bridge–City Hall → Pelham Bay Park",
+    "ref": "<6>",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#009952",
+    "name": "NYCS - 4 Train (late nights): Woodlawn → New Lots Avenue",
+    "ref": "4",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#009952",
+    "name": "NYCS - 4 Train (late nights): New Lots Avenue → Woodlawn",
+    "ref": "4",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#009952",
+    "name": "NYCS - 5 Train (evenings, weekends): Eastchester–Dyre Avenue → Bowling Green",
+    "ref": "5",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#009952",
+    "name": "NYCS - 5 Train (evenings, weekends): Bowling Green → Eastchester–Dyre Avenue",
+    "ref": "5",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#009952",
+    "name": "NYCS - 5 Train (pm rush): Flatbush Avenue–Brooklyn College → Eastchester–Dyre Avenue",
+    "ref": "5",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#009952",
+    "name": "NYCS - 5 Train (am rush): Eastchester–Dyre Avenue → Flatbush Avenue–Brooklyn College",
+    "ref": "5",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#009952",
+    "name": "NYCS - 4 Train (am rush): Woodlawn → Crown Heights–Utica Avenue",
+    "ref": "4",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#009952",
+    "name": "NYCS - 4 Train (pm rush): Crown Heights–Utica Avenue → Woodlawn",
+    "ref": "4",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#F6BC26",
+    "name": "NYCS - N Train (weekends): Astoria–Ditmars Boulevard → Coney Island–Stillwell Avenue",
+    "ref": "N",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#F6BC26",
+    "name": "NYCS - N Train (weekends): Coney Island–Stillwell Avenue → Astoria–Ditmars Boulevard",
+    "ref": "N",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#F6BC26",
+    "name": "NYCS - N Train (late nights): Astoria–Ditmars Boulevard → Coney Island–Stillwell Avenue",
+    "ref": "N",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#F6BC26",
+    "name": "NYCS - Q Train (late nights): Coney Island–Stillwell Avenue → 96th Street",
+    "ref": "Q",
+    "route": "subway"
+   }
+  },
+  {
+   "type": "relation",
+   "tags": {
+    "colour": "#F6BC26",
+    "name": "NYCS - Q Train (late nights): 96th Street → Coney Island–Stillwell Avenue",
+    "ref": "Q",
+    "route": "subway"
+   }
+  }
+ ]
+}
