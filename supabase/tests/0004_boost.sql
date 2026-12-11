@@ -8,17 +8,17 @@ insert into auth.users (id, email) values
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000f1', true);
 select upsert_profile('{"discogs_username":"org4_test","discogs_since":"2017-01-01","rating":99,"rating_count":200,"lat":48.8531,"lng":2.3691,"postcode":"75011"}');
-select set_config('t.a', id::text, true) from open_order(jsonb_build_object('seller','boost-a','station','Bastille','postcode','75011',
+select set_config('t.a', id::text, true), set_config('t.ca', code, true) from open_order(jsonb_build_object('seller','boost-a','station','Bastille','postcode','75011',
   'lat',48.8531,'lng',2.3691,'close_date',(current_date + 5)::text,'tz','Europe/Paris','open_ship_cents',1121,
   'records','[{"listing_id":"1","title":"A","price_cents":1000}]'::jsonb));
-select set_config('t.b', id::text, true) from open_order(jsonb_build_object('seller','boost-b','station','Bastille','postcode','75011',
+select set_config('t.b', id::text, true), set_config('t.cb', code, true) from open_order(jsonb_build_object('seller','boost-b','station','Bastille','postcode','75011',
   'lat',48.8531,'lng',2.3691,'close_date',(current_date + 5)::text,'tz','Europe/Paris',
   'records','[{"listing_id":"2","title":"B","price_cents":1000}]'::jsonb));
 
 -- a. my_orders côté organisateur ; order_view expose open_ship_cents
 do $$ begin
   if jsonb_array_length(my_orders()) <> 2 then raise exception 'FAIL a1: %', my_orders(); end if;
-  if (order_view((select code from open_orders where id = current_setting('t.a')::uuid))->>'open_ship_cents')::int <> 1121 then
+  if (order_view(current_setting('t.ca'))->>'open_ship_cents')::int <> 1121 then
     raise exception 'FAIL a2: open_ship_cents absent';
   end if;
 end $$;
@@ -36,7 +36,7 @@ insert into participations (order_id, member, status, records) values
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000f2', true);
 do $$ begin
-  if my_orders() <> jsonb_build_array((select code from open_orders where id = current_setting('t.b')::uuid)) then
+  if my_orders() <> jsonb_build_array(current_setting('t.cb')) then
     raise exception 'FAIL c: %', my_orders();
   end if;
 end $$;
