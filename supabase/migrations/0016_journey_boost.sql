@@ -7,7 +7,9 @@ create or replace function my_orders() returns jsonb
 language sql stable security definer set search_path = public, extensions as $$
   select coalesce(jsonb_agg(distinct o.code), '[]') from open_orders o
   left join participations pa on pa.order_id = o.id and pa.member = auth.uid()
-  where (o.organiser = auth.uid() or pa.id is not null) and o.status not in ('done', 'cancelled')
+  where (o.organiser = auth.uid() or pa.id is not null)
+    -- Terminées ou annulées : gardées 7 jours, le temps de notifier la dernière étape.
+    and (o.status not in ('done', 'cancelled') or coalesce(o.arrived_at, o.closed_at, o.created_at) > now() - interval '7 days')
 $$;
 revoke execute on function my_orders() from public, anon;
 grant execute on function my_orders() to authenticated;
