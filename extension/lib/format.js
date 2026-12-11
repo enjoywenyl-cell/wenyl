@@ -1,3 +1,4 @@
+import { closesLabel } from '../shared/deadline.js';
 const LOCALES = { en: 'en-GB', de: 'de-DE', es: 'es-ES', fr: 'fr-FR' };
 
 // Langue choisie dans l'accueil (chrome.storage) ; sinon celle du navigateur via chrome.i18n.
@@ -27,3 +28,10 @@ function fromDict(key, subs) {
 }
 
 export const t = (key, ...subs) => dict ? fromDict(key, subs.map(String)) : chrome.i18n.getMessage(key, subs.map(String));
+
+// « Clôture le ven. 18 déc. » ou, à moins de 48 h, « Clôture dans 14 h ».
+export function closesText(closesAt) {
+  if (!closesAt) return '';
+  const l = closesLabel(closesAt, { locale: LOCALES[uiLang()] });
+  return l.hours != null ? t('closesIn', l.hours) : t('closesOn', l.date);
+}

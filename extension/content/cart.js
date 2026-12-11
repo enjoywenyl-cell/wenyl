@@ -1,9 +1,12 @@
 import { readCart, readSellerStats } from '../lib/discogs-dom.js';
 import { rpc, getProfile, api, onOrder, ping } from '../lib/api.js';
-import { money, t, uiLang } from '../lib/format.js';
+import { money, t, uiLang, closesText } from '../lib/format.js';
 import { shares, freeShippingLeft, closeMembers, missingMembers, soloShip, confirmed } from '../shared/split.js';
 import { groupPotential } from '../shared/score.js';
 import { WEB_URL } from '../lib/config.js';
+import { dateBounds } from '../shared/deadline.js';
+import { linePills } from '../shared/lines.js';
+import { fetchLines } from '../lib/overpass.js';
 
 const el = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -11,7 +14,7 @@ const goods = recs => recs.reduce((s, r) => s + r.priceCents, 0);
 const toRecord = r => ({ listing_id: r.listingId, title: r.title, price_cents: r.priceCents });
 const ERRORS = { over_cap: 'overCap', not_allowed: 'notAllowed', not_eligible_organiser: 'notEligibleOrganiser',
   account_too_new: 'accountTooNewShort', order_not_open: 'orderNotOpenShort',
-  location_missing: 'setPostcodeFirst' };
+  location_missing: 'setPostcodeFirst', closes_at_out_of_range: 'closeDateHint', bad_tz: 'genericError' };
 const errText = err => t(ERRORS[err?.message] ?? 'genericError');
 // Port lu dans le bloc vendeur ; s'il n'est pas affiché mais que la livraison offerte est atteinte, il vaut 0.
 const shipOf = sc => sc.shippingCents
@@ -80,25 +83,38 @@ function openPanel(sc, profile) {
 
 // Ouverture en 2 étapes : lieu de remise, créneaux. La discussion se fait dans le fil de la web app.
 function formPanel(sc, profile) {
+  const bounds = dateBounds();
   const p = el(`<form class="wy" novalidate>${head(sc.seller, '<span data-n>1</span>/2')}<div class="wy-b">
     <fieldset data-step="1" class="wy-step">
       <b>${t('placeTitle')}</b>
       <div class="wy-ac"><input type="text" name="place" autocomplete="off" placeholder="${esc(t('placePh'))}"><ul hidden></ul></div>
+      <span class="wy-lines" data-lines></span>
       <span class="wy-muted">${t('placeHint')}</span>
       <input type="text" name="spot" placeholder="${esc(t('spotPh'))}">
     </fieldset>
     <fieldset data-step="2" class="wy-step" hidden>
       <b>${t('whenTitle')}</b>
       <input type="text" name="slots" placeholder="${esc(t('slotsPh'))}">
+      <b>${t('closeDateTitle')}</b>
+      <input type="date" name="close_date" min="${bounds.min}" max="${bounds.max}" value="${bounds.def}" required>
+      <span class="wy-muted">${t('closeDateHint')}</span>
     </fieldset>
     <p class="wy-err" data-err hidden></p>
     <div class="wy-row">
       <button class="wy-btn sec" type="button" data-back hidden>${t('back')}</button>
       <button class="wy-btn" type="submit" data-next style="flex:1">${t('next')}</button>
-    </div>
-    <span class="wy-muted">${t('closeFree')}</span></div></form>`);
+    </div></div></form>`);
   let step = 1;
-  suggest(p.querySelector('.wy-ac'), profile, label => { if (label) p.dataset.station = label; else delete p.dataset.station; });
+  let lines = Promise.resolve([]);
+  suggest(p.querySelector('.wy-ac'), profile, it => {
+    const box = p.querySelector('[data-lines]');
+    box.innerHTML = '';
+    if (!it) { delete p.dataset.station; lines = Promise.resolve([]); return; }
+    p.dataset.station = it.label;
+    // Lecture lancée au choix ; on l'attend au plus à la publication (le nom seul suffit si elle échoue).
+    lines = fetchLines(it.lat, it.lng);
+    lines.then(l => { if (p.dataset.station === it.label) box.innerHTML = linePills(l); });
+  });
   const err = msg => { const e = p.querySelector('[data-err]'); e.textContent = msg; e.hidden = !msg; };
   const go = n => {
     step = n;
@@ -116,6 +132,8 @@ function formPanel(sc, profile) {
     // Station obligatoire, choisie dans la liste (métro, tram, RER, train) : lieu public, connu de tous.
     if (step === 1 && !p.dataset.station) return err(t('placeRequired'));
     if (step < 2) return go(step + 1);
+    const closeDate = String(f.get('close_date') ?? '');
+    if (!closeDate || closeDate < bounds.min || closeDate > bounds.max) return err(t('closeDateHint'));
     const btn = p.querySelector('[data-next]');
     btn.disabled = true;
     try {
@@ -126,6 +144,7 @@ function formPanel(sc, profile) {
         handover_details: String(f.get('spot') ?? '').trim(),
         group_link: null, free_shipping_threshold_cents: sc.thresholdCents, currency: sc.currency,
         records: sc.records.map(toRecord), open_ship_cents: shipOf(sc),
+        close_date: closeDate, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, lines: await lines,
       } });
       const link = `${WEB_URL}/o/${o.code}`;
       await navigator.clipboard.writeText(link).catch(() => {});
@@ -149,7 +168,7 @@ function suggest(box, profile, onPick) {
   const input = box.querySelector('input'), list = box.querySelector('ul');
   let timer, items = [], active = -1;
   const close = () => { list.hidden = true; active = -1; };
-  const pick = i => { input.value = items[i].label; onPick(items[i].label); close(); input.focus(); };
+  const pick = i => { input.value = items[i].label; onPick(items[i]); close(); input.focus(); };
   const render = () => {
     list.innerHTML = items.map((it, i) => `<li data-i="${i}" class="${i === active ? 'on' : ''}">
       <i>${PLACE_ICON[it.kind] ?? 'Ⓜ'}</i><span><b>${esc(it.name)}</b><small>${esc(it.where)} · ${it.km.toFixed(1)} km</small></span></li>`).join('');
@@ -169,6 +188,7 @@ function suggest(box, profile, onPick) {
         const seen = new Set();
         items = features.filter(f => f.properties.name)
           .map(f => ({ name: f.properties.name, kind: f.properties.osm_value, km: kmBetween([lng, lat], f.geometry.coordinates),
+            lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1],
             where: [f.properties.postcode, f.properties.city ?? f.properties.county].filter(Boolean).join(' ') }))
           .sort((a, b) => a.km - b.km)
           .map(it => ({ ...it, label: it.where ? `${it.name}, ${it.where}` : it.name }))
