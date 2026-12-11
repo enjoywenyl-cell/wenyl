@@ -687,5 +687,228 @@
   },
   "closeInCart": {
     "message": "Close from your Discogs cart"
+  },
+  "jmPick": {
+    "message": "Pick my records"
+  },
+  "jmAccept": {
+    "message": "Get accepted"
+  },
+  "jmPay": {
+    "message": "Pay my share"
+  },
+  "jmShip": {
+    "message": "Parcel on its way"
+  },
+  "jmPickup": {
+    "message": "Collect my records"
+  },
+  "joGather": {
+    "message": "Gather neighbours"
+  },
+  "joShares": {
+    "message": "Work out the shares"
+  },
+  "joCollect": {
+    "message": "Collect payments"
+  },
+  "joOrder": {
+    "message": "Order and receive"
+  },
+  "joHandover": {
+    "message": "Hand over the records"
+  },
+  "j_pick": {
+    "message": "Tick records from this seller in your wantlist or shop. Nothing to pay now."
+  },
+  "j_waitAccept": {
+    "message": "Waiting for $P1$ to accept your request.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_waitClose": {
+    "message": "You're in. $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_waitShares": {
+    "message": "Order closed. $P1$ is working out the shares.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_pay": {
+    "message": "Pay $P1$ to $P2$ before $P3$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "j_waitOrder": {
+    "message": "Paid. $P1$ will order from the seller soon.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_shipping": {
+    "message": "Ordered: the parcel is on its way."
+  },
+  "j_pickup": {
+    "message": "The parcel has arrived! Collect your records with your handover code."
+  },
+  "j_review": {
+    "message": "$P1$ request(s) to review below.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_gather": {
+    "message": "Invite neighbours to share the shipping. $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_shares": {
+    "message": "Order closed. Work out everyone's share in your Discogs cart."
+  },
+  "j_collect": {
+    "message": "Tick payments as they come in, until $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_order": {
+    "message": "Place the order on Discogs and enter its number."
+  },
+  "j_arrive": {
+    "message": "Ordered. Let everyone know when the parcel arrives."
+  },
+  "j_handover": {
+    "message": "Hand over the records using each participant's code."
+  },
+  "j_done": {
+    "message": "All done. Thanks!"
+  },
+  "j_removed": {
+    "message": "Your request wasn't accepted for this order."
+  },
+  "j_withdrawn": {
+    "message": "You left this order."
+  },
+  "j_notCollected": {
+    "message": "Records not collected."
+  },
+  "j_cancelled": {
+    "message": "Order cancelled: nothing to pay."
+  },
+  "j_notMember": {
+    "message": "This order is no longer open."
+  },
+  "jStepOf": {
+    "message": "Step $P1$/5 · $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "jOrderTitle": {
+    "message": "Group order · $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "jDetails": {
+    "message": "Details"
+  },
+  "jGauge": {
+    "message": "With $P1$: ~$P2$ shipping each · with 4: ~$P3$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "jInvite": {
+    "message": "Invite a neighbour"
+  },
+  "jInviteMsg": {
+    "message": "I'm putting together a group order from $P1$, pick-up at $P2$ ($P3$). Join in to share the shipping: $P4$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      },
+      "p4": {
+        "content": "$4"
+      }
+    }
+  },
+  "jBoostNearby": {
+    "message": "Neighbours wanted at $P1$ · $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "jBoostMember": {
+    "message": "Invite a neighbour: with 4, shipping drops to ~$P1$ each.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "hintPick": {
+    "message": "Add this record to the group order"
+  },
+  "hintShares": {
+    "message": "Work out everyone's share here"
+  },
+  "hintOk": {
+    "message": "OK"
   }
 }

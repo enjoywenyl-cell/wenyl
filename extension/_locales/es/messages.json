@@ -687,5 +687,228 @@
   },
   "closeInCart": {
     "message": "Cierra desde tu carrito de Discogs"
+  },
+  "jmPick": {
+    "message": "Elegir mis discos"
+  },
+  "jmAccept": {
+    "message": "Ser aceptado"
+  },
+  "jmPay": {
+    "message": "Pagar mi parte"
+  },
+  "jmShip": {
+    "message": "Paquete en camino"
+  },
+  "jmPickup": {
+    "message": "Recoger mis discos"
+  },
+  "joGather": {
+    "message": "Reunir vecinos"
+  },
+  "joShares": {
+    "message": "Calcular las partes"
+  },
+  "joCollect": {
+    "message": "Cobrar los pagos"
+  },
+  "joOrder": {
+    "message": "Pedir y recibir"
+  },
+  "joHandover": {
+    "message": "Entregar los discos"
+  },
+  "j_pick": {
+    "message": "Marca discos de este vendedor en tu lista de deseos o su tienda. Nada que pagar ahora."
+  },
+  "j_waitAccept": {
+    "message": "Esperando a que $P1$ acepte tu solicitud.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_waitClose": {
+    "message": "Estás dentro. $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_waitShares": {
+    "message": "Pedido cerrado. $P1$ está calculando las partes.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_pay": {
+    "message": "Paga $P1$ a $P2$ antes del $P3$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "j_waitOrder": {
+    "message": "Pagado. $P1$ hará el pedido pronto.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_shipping": {
+    "message": "Pedido hecho: el paquete está en camino."
+  },
+  "j_pickup": {
+    "message": "¡El paquete ha llegado! Recoge tus discos con tu código de entrega."
+  },
+  "j_review": {
+    "message": "$P1$ solicitud(es) por revisar abajo.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_gather": {
+    "message": "Invita a vecinos a compartir el envío. $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_shares": {
+    "message": "Pedido cerrado. Calcula las partes en tu carrito de Discogs."
+  },
+  "j_collect": {
+    "message": "Marca los pagos a medida que llegan, hasta el $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_order": {
+    "message": "Haz el pedido en Discogs e introduce su número."
+  },
+  "j_arrive": {
+    "message": "Pedido hecho. Avisa cuando llegue el paquete."
+  },
+  "j_handover": {
+    "message": "Entrega los discos con el código de cada participante."
+  },
+  "j_done": {
+    "message": "Todo listo. ¡Gracias!"
+  },
+  "j_removed": {
+    "message": "Tu solicitud no fue aceptada para este pedido."
+  },
+  "j_withdrawn": {
+    "message": "Has salido de este pedido."
+  },
+  "j_notCollected": {
+    "message": "Discos no recogidos."
+  },
+  "j_cancelled": {
+    "message": "Pedido cancelado: nada que pagar."
+  },
+  "j_notMember": {
+    "message": "Este pedido ya no está abierto."
+  },
+  "jStepOf": {
+    "message": "Paso $P1$/5 · $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "jOrderTitle": {
+    "message": "Pedido conjunto · $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "jDetails": {
+    "message": "Detalles"
+  },
+  "jGauge": {
+    "message": "Con $P1$: ~$P2$ de envío cada uno · con 4: ~$P3$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "jInvite": {
+    "message": "Invitar a un vecino"
+  },
+  "jInviteMsg": {
+    "message": "Estoy haciendo un pedido conjunto a $P1$, recogida en $P2$ ($P3$). Únete para compartir el envío: $P4$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      },
+      "p4": {
+        "content": "$4"
+      }
+    }
+  },
+  "jBoostNearby": {
+    "message": "Se buscan vecinos en $P1$ · $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "jBoostMember": {
+    "message": "Invita a un vecino: con 4, el envío baja a ~$P1$ cada uno.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "hintPick": {
+    "message": "Añade este disco al pedido conjunto"
+  },
+  "hintShares": {
+    "message": "Calcula aquí las partes de cada uno"
+  },
+  "hintOk": {
+    "message": "OK"
   }
 }

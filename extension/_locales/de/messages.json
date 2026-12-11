@@ -687,5 +687,228 @@
   },
   "closeInCart": {
     "message": "Schließen aus deinem Discogs-Warenkorb"
+  },
+  "jmPick": {
+    "message": "Platten auswählen"
+  },
+  "jmAccept": {
+    "message": "Angenommen werden"
+  },
+  "jmPay": {
+    "message": "Meinen Anteil zahlen"
+  },
+  "jmShip": {
+    "message": "Paket unterwegs"
+  },
+  "jmPickup": {
+    "message": "Platten abholen"
+  },
+  "joGather": {
+    "message": "Nachbarn sammeln"
+  },
+  "joShares": {
+    "message": "Anteile berechnen"
+  },
+  "joCollect": {
+    "message": "Zahlungen einsammeln"
+  },
+  "joOrder": {
+    "message": "Bestellen und empfangen"
+  },
+  "joHandover": {
+    "message": "Platten übergeben"
+  },
+  "j_pick": {
+    "message": "Markiere Platten dieses Verkäufers in deiner Wantlist oder seinem Shop. Jetzt nichts zu zahlen."
+  },
+  "j_waitAccept": {
+    "message": "Warte darauf, dass $P1$ deine Anfrage annimmt.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_waitClose": {
+    "message": "Du bist dabei. $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_waitShares": {
+    "message": "Bestellung geschlossen. $P1$ berechnet die Anteile.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_pay": {
+    "message": "Zahle $P1$ an $P2$ bis $P3$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "j_waitOrder": {
+    "message": "Bezahlt. $P1$ bestellt bald beim Verkäufer.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_shipping": {
+    "message": "Bestellt: Das Paket ist unterwegs."
+  },
+  "j_pickup": {
+    "message": "Das Paket ist da! Hol deine Platten mit deinem Übergabecode ab."
+  },
+  "j_review": {
+    "message": "$P1$ Anfrage(n) unten zu prüfen.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_gather": {
+    "message": "Lade Nachbarn ein, um das Porto zu teilen. $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_shares": {
+    "message": "Bestellung geschlossen. Berechne die Anteile in deinem Discogs-Warenkorb."
+  },
+  "j_collect": {
+    "message": "Hake Zahlungen ab, sobald sie eingehen, bis $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "j_order": {
+    "message": "Gib die Bestellung bei Discogs auf und trage ihre Nummer ein."
+  },
+  "j_arrive": {
+    "message": "Bestellt. Sag Bescheid, wenn das Paket ankommt."
+  },
+  "j_handover": {
+    "message": "Übergib die Platten mit dem Code jedes Teilnehmers."
+  },
+  "j_done": {
+    "message": "Alles erledigt. Danke!"
+  },
+  "j_removed": {
+    "message": "Deine Anfrage wurde für diese Bestellung nicht angenommen."
+  },
+  "j_withdrawn": {
+    "message": "Du hast diese Bestellung verlassen."
+  },
+  "j_notCollected": {
+    "message": "Platten nicht abgeholt."
+  },
+  "j_cancelled": {
+    "message": "Bestellung storniert: nichts zu zahlen."
+  },
+  "j_notMember": {
+    "message": "Diese Bestellung ist nicht mehr offen."
+  },
+  "jStepOf": {
+    "message": "Schritt $P1$/5 · $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "jOrderTitle": {
+    "message": "Sammelbestellung · $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "jDetails": {
+    "message": "Einzelheiten"
+  },
+  "jGauge": {
+    "message": "Zu $P1$: ~$P2$ Porto pro Person · zu 4: ~$P3$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "jInvite": {
+    "message": "Nachbarn einladen"
+  },
+  "jInviteMsg": {
+    "message": "Ich mache eine Sammelbestellung bei $P1$, Abholung an $P2$ ($P3$). Mach mit und teil dir das Porto: $P4$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      },
+      "p4": {
+        "content": "$4"
+      }
+    }
+  },
+  "jBoostNearby": {
+    "message": "Nachbarn gesucht bei $P1$ · $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "jBoostMember": {
+    "message": "Lade Nachbarn ein: Zu viert sinkt das Porto auf ~$P1$ pro Person.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "hintPick": {
+    "message": "Füge diese Platte zur Sammelbestellung hinzu"
+  },
+  "hintShares": {
+    "message": "Berechne hier die Anteile"
+  },
+  "hintOk": {
+    "message": "OK"
   }
 }
