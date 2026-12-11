@@ -7,7 +7,8 @@ const WEB = Deno.env.get('WEB_URL')!;
 const FROM = Deno.env.get('EMAIL_FROM'); // ex. « Wenyl <orders@wenyl.app> », domaine vérifié chez Resend
 const LOCALES: Record<string, string> = { en: 'en-GB', de: 'de-DE', es: 'es-ES', fr: 'fr-FR' };
 
-type Order = { station?: string | null; id: string; organiser: string; seller: string; code: string; currency: string; status: string; closed_at: string | null };
+type Order = { station?: string | null; id: string; organiser: string; seller: string; code: string; currency: string; status: string;
+  closed_at: string | null; dues_at: string | null; closes_at: string | null; tz: string | null };
 
 async function emailOf(userId: string) {
   const { data } = await sb.auth.admin.getUserById(userId);
@@ -28,13 +29,20 @@ async function send(userId: string, kind: string, order: Order, due?: Due) {
   if (kind === 'closed' && due?.solo_ship_cents != null && due.ship_cents != null && due.solo_ship_cents > due.ship_cents) {
     solo = fmt(due.solo_ship_cents); saved = fmt(due.solo_ship_cents - due.ship_cents);
   }
-  if (kind === 'closed' && due?.due_cents != null && order.closed_at) {
+  // Heures dans le fuseau de la commande (celui de l'organisateur, donc du quartier de remise).
+  const timeZone = order.tz ?? 'Europe/Paris';
+  if (kind === 'closed' && due?.due_cents != null && order.dues_at) {
     amount = fmt(due.due_cents);
-    // ponytail: heure de Paris pour tous ; prendre le fuseau du profil si des testeurs hors CET arrivent.
-    time = new Date(new Date(order.closed_at).getTime() + 6 * 3600e3)
-      .toLocaleString(loc, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
+    time = new Date(new Date(order.dues_at).getTime() + 6 * 3600e3)
+      .toLocaleString(loc, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone });
   }
-  const { subject, html, text } = notifyEmail(kind, lang, { seller: order.seller, url: `${WEB}/o/${order.code}`, home: WEB, amount, time, station: order.station, solo, saved });
+  if (['reminder', 'postponed'].includes(kind) && order.closes_at) {
+    time = new Date(order.closes_at).toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short', timeZone });
+  }
+  // Calcul des parts : dans le panier Discogs de l'organisateur (le panneau s'y ouvre).
+  const url = ['autoClosed', 'duesReminder'].includes(kind) ? `https://www.discogs.com/sell/cart/#wenyl=${order.code}`
+    : kind === 'cancelled' ? WEB : `${WEB}/o/${order.code}`;
+  const { subject, html, text } = notifyEmail(kind, lang, { seller: order.seller, url, home: WEB, amount, time, station: order.station, solo, saved });
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
@@ -44,7 +52,7 @@ async function send(userId: string, kind: string, order: Order, due?: Due) {
 }
 
 const orderById = async (id: string) =>
-  (await sb.from('open_orders').select('id, organiser, seller, code, currency, status, closed_at, station').eq('id', id).single()).data as Order | null;
+  (await sb.from('open_orders').select('id, organiser, seller, code, currency, status, closed_at, dues_at, closes_at, tz, station').eq('id', id).single()).data as Order | null;
 
 async function sendAll(jobs: Promise<unknown>[]) {
   for (const r of await Promise.allSettled(jobs)) if (r.status === 'rejected') console.error('notify', r.reason);
@@ -93,13 +101,21 @@ Deno.serve(async req => {
       const { data: ids } = await sb.rpc('nearby_recipients', { p_order: record.id });
       if (o) await sendAll(((ids ?? []) as string[]).map(id => send(id, 'nearby', o)));
     }
-    if (table === 'open_orders' && type === 'UPDATE' && old_record?.status !== record.status && ['closed', 'arrived'].includes(record.status)) {
+    if (table === 'open_orders' && type === 'UPDATE') {
       const o = await orderById(record.id);
-      if (o && o.status === record.status) {
-        const want = o.status === 'closed' ? 'accepted' : 'paid';
-        const { data: ms } = await sb.from('participations').select('member, due_cents, ship_cents, solo_ship_cents')
-          .eq('order_id', o.id).eq('status', want).eq('is_organiser', false);
-        await sendAll((ms ?? []).map(m => send(m.member, o.status, o, m)));
+      if (o) {
+        const became = (k: string) => !old_record?.[k] && record[k];
+        const members = async (statuses: string[]) => ((await sb.from('participations').select('member, due_cents, ship_cents, solo_ship_cents')
+          .eq('order_id', o.id).in('status', statuses).eq('is_organiser', false)).data ?? []);
+        if (became('reminded_at')) await sendAll([send(o.organiser, 'reminder', o)]);
+        if (became('dues_reminded_at')) await sendAll([send(o.organiser, 'duesReminder', o)]);
+        // Clôture automatique : l'organisateur doit calculer les parts (les participants l'apprendront avec leur montant).
+        if (old_record?.status === 'open' && record.status === 'closed' && !record.dues_at) await sendAll([send(o.organiser, 'autoClosed', o)]);
+        // Montants connus (clôture à la main ou après la clôture automatique) : « à toi de payer ».
+        if (became('dues_at')) await sendAll((await members(['accepted'])).map(m => send(m.member, 'closed', o, m)));
+        if (!old_record?.postponed && record.postponed) await sendAll((await members(['requested', 'accepted'])).map(m => send(m.member, 'postponed', o)));
+        if (old_record?.status !== 'cancelled' && record.status === 'cancelled') await sendAll((await members(['requested', 'accepted'])).map(m => send(m.member, 'cancelled', o)));
+        if (old_record?.status !== 'arrived' && record.status === 'arrived') await sendAll((await members(['paid'])).map(m => send(m.member, 'arrived', o, m)));
       }
     }
   } catch (e) {

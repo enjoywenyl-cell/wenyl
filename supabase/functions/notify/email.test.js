@@ -5,7 +5,7 @@ import { notifyEmail, authTemplate, LANGS, COPY } from './email.js';
 const v = { seller: 'Bad<b>Seller', url: 'https://w.app/o/X', home: 'https://w.app', amount: '12 €', time: 'mar. 9' };
 
 test('chaque notification se rend dans chaque langue, sans variable oubliée', () => {
-  for (const lang of LANGS) for (const k of ['request', 'accepted', 'closed', 'arrived', 'message', 'nearby']) {
+  for (const lang of LANGS) for (const k of ['request', 'accepted', 'closed', 'arrived', 'message', 'nearby', 'reminder', 'autoClosed', 'duesReminder', 'postponed', 'cancelled']) {
     const e = notifyEmail(k, lang, v);
     for (const s of [e.subject, e.html, e.text]) assert.doesNotMatch(s, /\{\w+\}|\*\*/, `${lang}/${k}`);
     assert.match(e.html, /href="https:\/\/w\.app\/o\/X"/);
@@ -40,4 +40,8 @@ test('clôture : ligne d’économie seulement si fournie', () => {
   const base = { seller: 'S', url: 'https://x/o/A', home: 'https://x', amount: '12 €' };
   assert.match(notifyEmail('closed', 'fr', { ...base, solo: '8 €', saved: '5 €' }).text, /tu économises 5 €/);
   assert.doesNotMatch(notifyEmail('closed', 'fr', base).text, /économises/);
+});
+
+test('report : la nouvelle date apparaît', () => {
+  assert.ok(notifyEmail('postponed', 'fr', { ...v, time: 'sam. 26 déc.' }).html.includes('sam. 26 déc.'));
 });
