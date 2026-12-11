@@ -263,13 +263,12 @@ async function managePanel(sc, order) {
     return `<div><span>${m.is_organiser ? t('me') : esc(m.username)}</span>
     <span>${n(recs)}${state(m)}${wait ? ` · <b class="wy-hot">${t('pendingAdds', wait)}</b>` : ''}</span></div>`;
   }).join('');
-  const url = `${WEB_URL}/o/${code}`;
   const p = el(`<div class="wy">${head(sc.seller, esc(code))}<div class="wy-b">
     ${gauge(sc)}
     <div class="wy-row"><span>${others.length === 1 ? t('participantsOne') : t('participantsMany', others.length)}</span></div>
     <div class="wy-list">${rows}</div>
     <ol class="wy-muted wy-ol"><li>${t('howShare')}</li><li>${t('howAccept')}</li><li>${t('howClose')}</li></ol>
-    <a class="wy-btn" href="${url}" target="_blank" rel="noopener">${t('manageOnWenyl')}</a>
+    <a class="wy-btn" href="#wenyl=${esc(code)}">${t('manageOnWenyl')}</a>
     <button class="wy-btn sec" type="button" data-act="copy">${t('copyLink')}</button>
     <button class="wy-btn" type="button" data-act="close" ${v.status !== 'open' || shipOf(sc) === null ? 'disabled' : ''}>${v.status === 'open' ? t('closeOrder') : t('closed')}</button>
     <span class="wy-muted" data-err></span></div></div>`);
@@ -325,11 +324,12 @@ async function managePanel(sc, order) {
 // plutôt que de payer le port seul ; les retirer du panier seulement sur demande, après envoi de la demande.
 function joinPanel(sc, o) {
   const ship = shipOf(sc);
-  const p = el(`<div class="wy">${head(sc.seller, `${o.station ? 'Ⓜ ' + esc(o.station) + ' · ' : ''}${o.km} km`)}<div class="wy-b">
+  const p = el(`<div class="wy">${head(sc.seller, `${o.station ? 'Ⓜ ' + esc(o.station) + ' ' + linePills(o.lines) + ' · ' : ''}${o.km} km`)}<div class="wy-b">
     <p class="wy-good">${t('joinFromCart', o.km)}${ship > 0 ? ' ' + t('joinFromCartShip', money(ship, sc.currency)) : ''}</p>
+    ${o.closes_at ? `<span class="wy-hot">${closesText(o.closes_at)}</span>` : ''}
     <button class="wy-btn" type="button" data-act="join">${t('joinWithRecords', sc.records.length)}</button>
     <button class="wy-btn sec" type="button" data-act="drop" hidden>${t('dropFromCart')}</button>
-    <a class="wy-muted" href="${WEB_URL}/o/${esc(o.code)}" target="_blank" rel="noopener">${t('nearbyOpen')}</a>
+    <a class="wy-muted" href="#wenyl=${esc(o.code)}">${t('nearbyOpen')}</a>
     <span class="wy-muted" data-err></span></div></div>`);
   const join = p.querySelector('[data-act=join]'), drop = p.querySelector('[data-act=drop]'), errEl = p.querySelector('[data-err]');
   join.onclick = async () => {

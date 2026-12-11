@@ -2,7 +2,6 @@
 // Partage la session Supabase des pages (chrome.storage.local).
 import './vendor/supabase.js';
 import { api, rpc } from './lib/api.js';
-import { WEB_URL } from './lib/config.js';
 
 // Même résultat que format.js (langue choisie dans le popup, sinon celle de Chrome).
 async function tr(key, ...subs) {
@@ -69,7 +68,7 @@ async function badge() {
 }
 
 chrome.notifications.onClicked.addListener(id => {
-  if (id.startsWith('wy-')) chrome.tabs.create({ url: `${WEB_URL}/o/${id.slice(3).split('-')[0]}` });
+  if (id.startsWith('wy-')) chrome.tabs.create({ url: `https://www.discogs.com/#wenyl=${id.slice(3).split('-')[0]}` });
   chrome.notifications.clear(id);
 });
 chrome.alarms.onAlarm.addListener(a => { if (a.name === 'nearby') refresh(); if (a.name === 'todo') todo(); });

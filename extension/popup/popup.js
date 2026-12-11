@@ -1,5 +1,5 @@
 import { api, rpc, getProfile } from '../lib/api.js';
-import { t, uiLang, money } from '../lib/format.js';
+import { t, uiLang, money, closesText } from '../lib/format.js';
 import { WEB_URL } from '../lib/config.js';
 
 const $ = id => document.getElementById(id);
@@ -80,10 +80,10 @@ async function nearbyList() {
   $('near').hidden = !list.length;
   $('nearList').replaceChildren(...list.map(o => {
     const a = document.createElement('a');
-    a.href = `${WEB_URL}/o/${o.code}`; a.target = '_blank';
+    a.href = `https://www.discogs.com/#wenyl=${o.code}`; a.target = '_blank';
     a.innerHTML = '<b></b><span></span>';
     a.querySelector('b').textContent = o.seller;
-    a.querySelector('span').textContent = `${o.station ? 'Ⓜ ' + o.station + ' · ' : ''}${o.km} km`;
+    a.querySelector('span').textContent = `${o.station ? 'Ⓜ ' + o.station + ' · ' : ''}${o.km} km${o.closes_at ? ' · ' + closesText(o.closes_at) : ''}`;
     return a;
   }));
 }

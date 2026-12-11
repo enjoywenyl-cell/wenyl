@@ -2,8 +2,8 @@
 // d'un vendeur concerné (boutique, wantlist, recherche, annonces d'un disque, page annonce), un bandeau sur les pages
 // du vendeur. Aucune requête par ligne : comparaison avec la liste en cache (service worker, toutes les 15 min).
 import { api, rpc, onOrder, ping } from '../lib/api.js';
-import { t } from '../lib/format.js';
-import { WEB_URL } from '../lib/config.js';
+import { t, closesText } from '../lib/format.js';
+import { linePills } from '../shared/lines.js';
 import { readListings, readItemPage } from '../lib/discogs-dom.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -19,7 +19,7 @@ async function orders() {
   if (code && !pins.some(p => p.code === code.toUpperCase())) {
     const v = await rpc('order_view', { p_code: code }).catch(() => null);
     if (v?.status === 'open' && !v.is_organiser) {
-      pins = [...pins, { at: Date.now(), code: v.code, seller: v.seller, station: v.station, km: null,
+      pins = [...pins, { at: Date.now(), code: v.code, seller: v.seller, station: v.station, km: null, lines: v.lines, closes_at: v.closes_at,
         my_records: v.me?.records ?? [], my_status: v.me?.status ?? null, can_join: true }];
     }
   }
@@ -32,7 +32,8 @@ async function orders() {
   return by;
 }
 
-const where = o => [o.station && `Ⓜ ${esc(o.station)}`, o.km != null && `${o.km} km`].filter(Boolean).join(' · ');
+const where = o => [o.station && `Ⓜ ${esc(o.station)} ${linePills(o.lines)}`, o.km != null && `${o.km} km`, o.closes_at && closesText(o.closes_at)]
+  .filter(Boolean).join(' · ');
 const mine = (o, id) => (o.my_records ?? []).find(r => String(r.listing_id) === String(id));
 
 function markHtml(o, l) {
@@ -41,7 +42,7 @@ function markHtml(o, l) {
   if (r && !r.pending && o.my_status === 'accepted') btn = `<span class="wy-mark-ok">${t('inOrder')}</span>`;
   else if (r) btn = `<button class="wy-add on" type="button" data-rm>${t('inRequest')}</button>`;
   else if (o.can_join !== false) btn = `<button class="wy-add" type="button" data-add>${t('addToGroup')}</button>`;
-  return `${css()}<span class="wy-mark"><a class="wy-mark-t" href="${WEB_URL}/o/${esc(o.code)}" target="_blank" rel="noopener">${t('groupOrder')}</a>
+  return `${css()}<span class="wy-mark"><a class="wy-mark-t" href="#wenyl=${esc(o.code)}">${t('groupOrder')}</a>
     <small>${where(o)}</small>${btn}<small class="wy-mark-err" hidden></small></span>`;
 }
 
@@ -100,7 +101,7 @@ function banner(o) {
   const n = (o.my_records ?? []).length;
   host.shadowRoot.innerHTML = `${css()}<div class="wy wy-banner"><div class="wy-h"><b>Wenyl</b><span>${where(o)}</span></div>
     <div class="wy-b"><div class="wy-row"><b>${t('bannerTitle')}</b>
-      <a class="wy-btn" href="${WEB_URL}/o/${esc(o.code)}" target="_blank" rel="noopener">${t('nearbyOpen')}</a></div>
+      <a class="wy-btn" href="#wenyl=${esc(o.code)}">${t('nearbyOpen')}</a></div>
     <span class="wy-muted">${o.can_join === false ? t('accountTooNewShort') : n ? (n === 1 ? t('inRequestOne') : t('inRequestMany', n)) : t('bannerHint')}</span></div></div>`;
   return host;
 }

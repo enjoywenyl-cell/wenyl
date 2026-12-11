@@ -1,8 +1,8 @@
 // Commandes ouvertes dans le rayon, sur toutes les pages Discogs : une pastille discrète en bas à droite
 // (position fixe, ne décale rien, refermable). Les pages d'un vendeur concerné ont un bandeau à la place (listings.js).
 import { api } from '../lib/api.js';
-import { t } from '../lib/format.js';
-import { WEB_URL } from '../lib/config.js';
+import { t, closesText } from '../lib/format.js';
+import { linePills } from '../shared/lines.js';
 import { readWantCount } from '../lib/discogs-dom.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -34,9 +34,10 @@ export async function start() {
   host.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483000;max-width:min(380px,calc(100vw - 32px))';
   const root = host.attachShadow({ mode: 'open' });
   const row = o => `<div class="wy-near-o"><div class="wy-row"><b>${esc(o.seller)}</b><span class="wy-muted">${o.km} km</span></div>
-    ${o.station ? `<span>Ⓜ ${esc(o.station)}</span>` : ''}
+    ${o.station ? `<span>Ⓜ ${esc(o.station)} ${linePills(o.lines)}</span>` : ''}
+    ${o.closes_at ? `<span class="wy-hot">${closesText(o.closes_at)}</span>` : ''}
     <span class="wy-muted" data-w="${esc(o.seller)}"></span>
-    <a class="wy-btn" href="${WEB_URL}/o/${esc(o.code)}" target="_blank" rel="noopener">${t('nearbyOpen')}</a></div>`;
+    <a class="wy-btn" href="#wenyl=${esc(o.code)}">${t('nearbyOpen')}</a></div>`;
   root.innerHTML = `<link rel="stylesheet" href="${chrome.runtime.getURL('ui.css')}">
     <button class="wy-pill" type="button" aria-expanded="false"><i></i>${list.length === 1 ? t('nearbyOne') : t('nearbyMany', list.length)}</button>
     <div class="wy wy-near" hidden><div class="wy-h"><b>Wenyl</b><button class="wy-x" type="button" aria-label="${t('nearbyClose')}">×</button></div>
@@ -53,6 +54,8 @@ export async function start() {
     }
   };
   pill.onclick = () => open(true);
+  // « Voir la commande » ouvre le panneau (#wenyl=) : on replie la liste.
+  root.querySelectorAll('a[href^="#wenyl="]').forEach(x => x.addEventListener('click', () => open(false)));
   root.querySelector('.wy-x').onclick = async () => {
     host.remove();
     await chrome.storage.local.set({ nearbyClosed: [...new Set([...nearbyClosed, ...list.map(o => o.code)])].slice(-200) });
