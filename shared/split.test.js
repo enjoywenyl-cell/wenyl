@@ -118,3 +118,11 @@ test('disques en attente ignorés à la clôture', () => {
   assert.deepEqual(closeMembers(accepted, cart).map(m => m.records.length), [1, 1]);
   assert.deepEqual(missingMembers(accepted, cart), []);
 });
+
+import { perHead } from './split.js';
+
+test('perHead : port de l’ouverture divisé par le nombre de participants', () => {
+  assert.equal(perHead(1121, 2), 561);
+  assert.equal(perHead(1121, 4), 280);
+  assert.equal(perHead(1121, 0), 1121);
+});

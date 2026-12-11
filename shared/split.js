@@ -73,3 +73,7 @@ export function soloShip({ openShipCents, openRecords, shippingCents, totalRecor
     ? (shippingCents - openShipCents) / (totalRecords - openRecords) : 0;
   return Math.max(0, Math.round(openShipCents + k * (records - openRecords)));
 }
+
+// Port par tête si le port de l'ouverture était partagé à n (jauge d'incitation, spec parcours §5).
+// ponytail: ignore le supplément par disque (sous-estime un peu à 4) ; affiner avec soloShip si l'écart se voit.
+export const perHead = (shipCents, n) => Math.round(shipCents / Math.max(1, n));
