@@ -197,3 +197,4 @@ button.dot{position:relative}
 button.dot.new::after{content:"";position:absolute;top:-5px;right:-5px;width:11px;height:11px;border-radius:50%;background:var(--hot);border:2px solid var(--paper)}
 details.card summary{cursor:pointer}
 details.card[open]{gap:10px}
+.wy-line{display:inline-block;min-width:18px;padding:1px 5px;margin:0 2px 2px 0;border-radius:9px;font:800 11px/16px "Helvetica Neue",Arial,sans-serif;text-align:center;vertical-align:middle}

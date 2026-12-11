@@ -1,6 +1,8 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js';
 import { ART } from '../art.js';
+import { linePills } from '../shared/lines.js';
+import { closesLabel, payDeadline } from '../shared/deadline.js';
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const LANGS = { en: 'en-GB', de: 'de-DE', es: 'es-ES', fr: 'fr-FR' };
@@ -73,14 +75,15 @@ function gauge(v) {
     <span class="good">${left > 0 ? t('freeShippingLeft', { amount: money(left) }) : t('freeShippingReached')}</span></div>`;
 }
 
-const deadline = closedAt => new Date(new Date(closedAt).getTime() + 6 * 3600e3)
-  .toLocaleString(LANGS[lang], { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+// Limite de paiement : 6 h après les montants (dues_at).
+const deadline = duesAt => payDeadline(duesAt).toLocaleString(LANGS[lang], { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const closesText = at => { if (!at) return ''; const l = closesLabel(at, { locale: LANGS[lang] }); return l.hours != null ? t('closesIn', { n: l.hours }) : t('closesOn', { date: l.date }); };
 
 const mapsUrl = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 function placeCard(v) {
   if (!v.station) return v.handover_details ? `<div class="card">${esc(v.handover_details)}</div>` : '';
-  return `<div class="card"><span class="muted">${t('handoverAt')}</span><b>Ⓜ ${esc(v.station)}</b>
-    ${v.slots ? `<span>${esc(v.slots)}</span>` : ''}${v.handover_details ? `<span>${esc(v.handover_details)}</span>` : ''}
+  return `<div class="card"><span class="muted">${t('handoverAt')}</span><b>Ⓜ ${esc(v.station)} ${linePills(v.lines)}</b>
+    ${v.slots ? `<span>${esc(v.slots)}</span>` : ''}${v.status === 'open' && v.closes_at ? `<span class="good">${closesText(v.closes_at)}</span>` : ''}${v.handover_details ? `<span>${esc(v.handover_details)}</span>` : ''}
     <a href="${mapsUrl(v.station)}" target="_blank" rel="noopener">${t('directions')}</a></div>`;
 }
 
@@ -129,7 +132,7 @@ function payCard(v) {
     <span>${esc(m.handle)} <button class="sec" data-copy="${esc(m.handle)}">${t('copy')}</button></span></div>`).join('');
   const phone = v.organiser.phone ? `<div class="kv"><span class="muted">${t('phone')}</span>
     <span><a href="tel:${esc(v.organiser.phone)}">${esc(v.organiser.phone)}</a></span></div>` : '';
-  return `<div class="card em"><span class="muted">${t('payBefore', { name: esc(v.organiser.username), time: deadline(v.closed_at) })}</span>
+  return `<div class="card em"><span class="muted">${t('payBefore', { name: esc(v.organiser.username), time: deadline(v.dues_at) })}</span>
     <span class="big">${money(v.me.due_cents)}</span>
     <div class="row"><button class="sec" data-copy="${(v.me.due_cents / 100).toFixed(2)}">${t('copyAmount')}</button>
     <button class="sec" data-copy="WY-${esc(v.code)}">${t('reference', { ref: 'WY-' + esc(v.code) })}</button></div></div>
@@ -210,6 +213,8 @@ function memberView(v) {
   } else if (v.status === 'open') {
     body = `${myRecords(me)}${pickCard(v)}<div class="card"><span>${t(me.status)}</span>
       <button class="sec" id="withdraw">${t('withdraw')}</button></div>`;
+  } else if (v.status === 'closed' && me.status === 'accepted' && !v.dues_at) {
+    body = `<div class="card"><span>${t('duesPending')}</span></div>`;
   } else if (v.status === 'closed' && me.status === 'accepted') {
     body = `<div class="card"><div class="kv"><span>${t('records')}</span><span>${money(sumCents(me.records))}</span></div>
       <div class="kv"><span>${t('shipping')}</span><span>${money(me.ship_cents)}</span></div>
@@ -233,7 +238,7 @@ function organiserView(v) {
     const waiting = v.status === 'open' && m.status === 'accepted' ? m.records.filter(r => r.pending) : [];
     const adds = waiting.map(r => `<div class="kv"><span>${t('wantsToAdd')} <b>${esc(r.title)}</b>${r.price_cents ? ' · ' + money(r.price_cents) : ''}</span>
       <span><button data-okrec="${m.id}|${esc(r.listing_id)}">${t('accept')}</button><button class="sec" data-norec="${m.id}|${esc(r.listing_id)}">${t('decline')}</button></span></div>`).join('');
-    if (v.status === 'closed' && m.status === 'accepted') act = `<button data-paid="${m.id}">${t('markPaid')}</button>`;
+    if (v.status === 'closed' && v.dues_at && m.status === 'accepted') act = `<button data-paid="${m.id}">${t('markPaid')}</button>`;
     if (v.status === 'arrived' && m.status === 'paid') act = `<input data-code-for="${m.id}" inputmode="numeric" maxlength="4" placeholder="${t('enterCode')}" style="width:90px"><button data-handover="${m.id}">${t('confirmHandover')}</button>`;
     if (chatOpen(v, m.status)) act += `<button class="sec dot" data-chat="${m.id}">${t('chatTitle')}</button>`;
     const n = m.records.filter(r => !r.pending).length;
@@ -243,10 +248,12 @@ function organiserView(v) {
   }).join('');
   let step = '';
   // « Commandé » seulement quand le serveur l'accepte : 6 h après la clôture, ou plus personne à attendre.
-  const canOrder = Date.now() >= new Date(v.closed_at).getTime() + 6 * 3600e3 || !v.members.some(m => m.status === 'accepted');
-  if (v.status === 'closed') step = canOrder
-    ? `<div class="card"><label class="muted" for="oid">${t('orderId')}</label><input id="oid"><button id="ordered">${t('saveOrderId')}</button></div>`
-    : `<div class="card"><span class="muted">${t('orderAfter', { time: deadline(v.closed_at) })}</span></div>`;
+  const canOrder = !!v.dues_at && (Date.now() >= payDeadline(v.dues_at).getTime() || !v.members.some(m => m.status === 'accepted'));
+  if (v.status === 'closed') step = !v.dues_at
+    ? `<div class="card"><span>${t('computeSharesInCart')}</span><a class="btn" href="https://www.discogs.com/sell/cart/#wenyl=${esc(v.code)}" target="_blank" rel="noopener">Discogs</a></div>`
+    : canOrder
+      ? `<div class="card"><label class="muted" for="oid">${t('orderId')}</label><input id="oid"><button id="ordered">${t('saveOrderId')}</button></div>`
+      : `<div class="card"><span class="muted">${t('orderAfter', { time: deadline(v.dues_at) })}</span></div>`;
   if (v.status === 'ordered') step = `<button id="arrived">${t('markArrived')}</button>`;
   const sh = v.status === 'open' ? share(v) : '';
   const empty = v.status === 'open' && !list ? `<div class="card"><span class="muted">${t('noMembersYet')}</span></div>` : '';
