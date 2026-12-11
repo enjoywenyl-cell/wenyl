@@ -531,5 +531,161 @@
         "content": "$2"
       }
     }
+  },
+  "closesOn": {
+    "message": "Closes $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "closesIn": {
+    "message": "Closes in $N$ h",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeDateTitle": {
+    "message": "Closing date"
+  },
+  "closeDateHint": {
+    "message": "Closes automatically at 23:59. You can push it back once."
+  },
+  "postpone": {
+    "message": "Push back"
+  },
+  "postponeHint": {
+    "message": "Once only, up to 7 days"
+  },
+  "postponedOnce": {
+    "message": "pushed back"
+  },
+  "duesPending": {
+    "message": "Closed · amounts being worked out"
+  },
+  "computeShares": {
+    "message": "Work out the shares"
+  },
+  "orgSaving": {
+    "message": "Your shipping: $SOLO$ alone → $NOW$ now",
+    "placeholders": {
+      "solo": {
+        "content": "$1"
+      },
+      "now": {
+        "content": "$2"
+      }
+    }
+  },
+  "panelPickHint": {
+    "message": "Tick your records with “＋ Group order” on this seller’s listings."
+  },
+  "pickWants": {
+    "message": "My wantlist at this seller"
+  },
+  "pickShop": {
+    "message": "The whole shop"
+  },
+  "myRecords": {
+    "message": "My records"
+  },
+  "waiting": {
+    "message": "waiting"
+  },
+  "removeRecord": {
+    "message": "Remove"
+  },
+  "withdraw": {
+    "message": "Drop out"
+  },
+  "zeroNow": {
+    "message": "Nothing to pay now · free to drop out until closing"
+  },
+  "records": {
+    "message": "Records"
+  },
+  "shipping": {
+    "message": "Shipping"
+  },
+  "tax": {
+    "message": "Tax"
+  },
+  "payBefore": {
+    "message": "Pay $NAME$ before $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "stepOpen": {
+    "message": "Open"
+  },
+  "stepClosed": {
+    "message": "Payment"
+  },
+  "stepOrdered": {
+    "message": "Ordered"
+  },
+  "stepArrived": {
+    "message": "Arrived"
+  },
+  "stepDone": {
+    "message": "Done"
+  },
+  "myHandoverCode": {
+    "message": "My handover code"
+  },
+  "openOnWenyl": {
+    "message": "Messages and full page on Wenyl"
+  },
+  "accept": {
+    "message": "Accept"
+  },
+  "decline": {
+    "message": "Decline"
+  },
+  "wantsToAdd": {
+    "message": "$NAME$ wants to add",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "markPaid": {
+    "message": "Paid"
+  },
+  "orderId": {
+    "message": "Discogs order number"
+  },
+  "saveOrderId": {
+    "message": "Mark as ordered"
+  },
+  "orderAfter": {
+    "message": "You can mark it ordered from $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "markArrived": {
+    "message": "Parcel arrived"
+  },
+  "handoverOnPhone": {
+    "message": "Handovers happen on Wenyl, on your phone"
+  },
+  "closeInCart": {
+    "message": "Close from your Discogs cart"
   }
 }

@@ -147,5 +147,9 @@
   "waiting": "waiting",
   "removeRecord": "Remove",
   "wantsToAdd": "Wants to add",
-  "alreadyAdded": "Already in your request."
+  "alreadyAdded": "Already in your request.",
+  "closesOn": "Closes {date}",
+  "closesIn": "Closes in {n} h",
+  "duesPending": "Closed · amounts being worked out",
+  "computeSharesInCart": "Open your Discogs cart to work out the shares"
 }

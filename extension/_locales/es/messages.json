@@ -531,5 +531,161 @@
         "content": "$2"
       }
     }
+  },
+  "closesOn": {
+    "message": "Cierre el $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "closesIn": {
+    "message": "Cierre en $N$ h",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeDateTitle": {
+    "message": "Fecha de cierre"
+  },
+  "closeDateHint": {
+    "message": "Cierre automático a las 23:59. Podrás aplazarlo una vez."
+  },
+  "postpone": {
+    "message": "Aplazar"
+  },
+  "postponeHint": {
+    "message": "Una sola vez, hasta 7 días"
+  },
+  "postponedOnce": {
+    "message": "aplazado"
+  },
+  "duesPending": {
+    "message": "Cerrado · importes en cálculo"
+  },
+  "computeShares": {
+    "message": "Calcular las partes"
+  },
+  "orgSaving": {
+    "message": "Tu envío: solo $SOLO$ → ahora $NOW$",
+    "placeholders": {
+      "solo": {
+        "content": "$1"
+      },
+      "now": {
+        "content": "$2"
+      }
+    }
+  },
+  "panelPickHint": {
+    "message": "Marca tus discos con «＋ Pedido conjunto» en los anuncios de este vendedor."
+  },
+  "pickWants": {
+    "message": "Mi wantlist en este vendedor"
+  },
+  "pickShop": {
+    "message": "Toda la tienda"
+  },
+  "myRecords": {
+    "message": "Mis discos"
+  },
+  "waiting": {
+    "message": "en espera"
+  },
+  "removeRecord": {
+    "message": "Quitar"
+  },
+  "withdraw": {
+    "message": "Salirme"
+  },
+  "zeroNow": {
+    "message": "Nada que pagar ahora · puedes salirte hasta el cierre"
+  },
+  "records": {
+    "message": "Discos"
+  },
+  "shipping": {
+    "message": "Envío"
+  },
+  "tax": {
+    "message": "Impuestos"
+  },
+  "payBefore": {
+    "message": "Paga a $NAME$ antes de $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "copy": {
+    "message": "Copiar"
+  },
+  "stepOpen": {
+    "message": "Abierto"
+  },
+  "stepClosed": {
+    "message": "Pago"
+  },
+  "stepOrdered": {
+    "message": "Pedido"
+  },
+  "stepArrived": {
+    "message": "Llegado"
+  },
+  "stepDone": {
+    "message": "Terminado"
+  },
+  "myHandoverCode": {
+    "message": "Mi código de entrega"
+  },
+  "openOnWenyl": {
+    "message": "Mensajes y página completa en Wenyl"
+  },
+  "accept": {
+    "message": "Aceptar"
+  },
+  "decline": {
+    "message": "Rechazar"
+  },
+  "wantsToAdd": {
+    "message": "$NAME$ quiere añadir",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "markPaid": {
+    "message": "Pagado"
+  },
+  "orderId": {
+    "message": "Número de pedido de Discogs"
+  },
+  "saveOrderId": {
+    "message": "Marcar como pedido"
+  },
+  "orderAfter": {
+    "message": "Podrás marcarlo como pedido a partir de $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "markArrived": {
+    "message": "Paquete llegado"
+  },
+  "handoverOnPhone": {
+    "message": "Las entregas se hacen en Wenyl, en tu móvil"
+  },
+  "closeInCart": {
+    "message": "Cierra desde tu carrito de Discogs"
   }
 }

@@ -147,5 +147,9 @@
   "waiting": "en attente",
   "removeRecord": "Retirer",
   "wantsToAdd": "Veut ajouter",
-  "alreadyAdded": "Déjà dans ta demande."
+  "alreadyAdded": "Déjà dans ta demande.",
+  "closesOn": "Clôture le {date}",
+  "closesIn": "Clôture dans {n} h",
+  "duesPending": "Clôturée · montants en cours de calcul",
+  "computeSharesInCart": "Ouvre ton panier Discogs pour calculer les parts"
 }

@@ -147,5 +147,9 @@
   "waiting": "pendiente",
   "removeRecord": "Quitar",
   "wantsToAdd": "Quiere añadir",
-  "alreadyAdded": "Ya está en tu solicitud."
+  "alreadyAdded": "Ya está en tu solicitud.",
+  "closesOn": "Cierre el {date}",
+  "closesIn": "Cierre en {n} h",
+  "duesPending": "Cerrado · importes en cálculo",
+  "computeSharesInCart": "Abre tu carrito de Discogs para calcular las partes"
 }
