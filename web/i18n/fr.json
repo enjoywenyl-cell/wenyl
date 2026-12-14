@@ -151,5 +151,15 @@
   "closesOn": "Clôture le {date}",
   "closesIn": "Clôture dans {n} h",
   "duesPending": "Clôturée · montants en cours de calcul",
-  "computeSharesInCart": "Ouvre ton panier Discogs pour calculer les parts"
+  "computeSharesInCart": "Ouvre ton panier Discogs pour calculer les parts",
+  "showQr": "Montre ce QR à l’organisateur quand tu récupères tes disques",
+  "scanQrHint": "À la station, scanne le QR de chaque participant avec l’appareil photo de ton téléphone pour confirmer la remise (ou tape son code à 4 chiffres).",
+  "confirmHandoverTo": "Remettre les disques à {name} ?",
+  "handoverConfirmed": "Remise confirmée",
+  "feedbackTitle": "Comment ça s’est passé ?",
+  "feedbackHint": "Une idée, un bug, quelque chose de pas clair : dis-le-nous, on lit tout pendant la beta.",
+  "feedbackSend": "Envoyer",
+  "feedbackThanks": "Merci, bien reçu !",
+  "feedbackTooMany": "Beaucoup de messages aujourd’hui, réessaie demain",
+  "h_terms": "Conditions d’utilisation"
 }

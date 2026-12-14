@@ -151,5 +151,15 @@
   "closesOn": "Cierre el {date}",
   "closesIn": "Cierre en {n} h",
   "duesPending": "Cerrado · importes en cálculo",
-  "computeSharesInCart": "Abre tu carrito de Discogs para calcular las partes"
+  "computeSharesInCart": "Abre tu carrito de Discogs para calcular las partes",
+  "showQr": "Enseña este QR al organizador cuando recojas tus discos",
+  "scanQrHint": "En la estación, escanea el QR de cada participante con la cámara del móvil para confirmar la entrega (o escribe su código de 4 cifras).",
+  "confirmHandoverTo": "¿Entregar los discos a {name}?",
+  "handoverConfirmed": "Entrega confirmada",
+  "feedbackTitle": "¿Qué tal ha ido?",
+  "feedbackHint": "Una idea, un fallo, algo poco claro: cuéntanoslo, durante la beta lo leemos todo.",
+  "feedbackSend": "Enviar",
+  "feedbackThanks": "¡Gracias, recibido!",
+  "feedbackTooMany": "Muchos mensajes hoy, vuelve a intentarlo mañana",
+  "h_terms": "Condiciones de uso"
 }

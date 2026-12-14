@@ -151,5 +151,15 @@
   "closesOn": "Closes {date}",
   "closesIn": "Closes in {n} h",
   "duesPending": "Closed · amounts being worked out",
-  "computeSharesInCart": "Open your Discogs cart to work out the shares"
+  "computeSharesInCart": "Open your Discogs cart to work out the shares",
+  "showQr": "Show this QR to the organiser when you get your records",
+  "scanQrHint": "At the station, scan each member's QR with your phone camera to confirm the handover (or type their 4-digit code).",
+  "confirmHandoverTo": "Hand the records to {name}?",
+  "handoverConfirmed": "Handover confirmed",
+  "feedbackTitle": "How did it go?",
+  "feedbackHint": "An idea, a bug, something unclear: tell us, we read everything during the beta.",
+  "feedbackSend": "Send",
+  "feedbackThanks": "Thanks, received!",
+  "feedbackTooMany": "That's a lot of messages for today, try again tomorrow",
+  "h_terms": "Terms"
 }

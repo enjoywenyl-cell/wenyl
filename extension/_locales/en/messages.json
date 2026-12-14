@@ -943,5 +943,20 @@
   },
   "archive": {
     "message": "Archive"
+  },
+  "fbLink": {
+    "message": "Feedback or a bug?"
+  },
+  "fbHint": {
+    "message": "Tell us anything: an idea, a bug, something unclear. We read everything during the beta."
+  },
+  "fbSend": {
+    "message": "Send"
+  },
+  "fbThanks": {
+    "message": "Thanks, received!"
+  },
+  "fbTooMany": {
+    "message": "That's a lot of messages for today, try again tomorrow"
   }
 }

@@ -15,6 +15,13 @@ const dict = await (await fetch(`/i18n/${lang}.json`)).json();
 const t = (k, vars = {}) => (dict[k] ?? k).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const code = location.pathname.split('/').pop();
+// QR de remise : ?h=<participation>.<code à 4 chiffres>, scanné par l'appareil photo de l'organisateur.
+// Il ne contient que le code déjà affiché au participant ; seul l'organisateur de la commande peut le confirmer.
+const hm = new URLSearchParams(location.search).get('h')?.match(/^([0-9a-f-]{36})\.(\d{4})$/);
+let scanned = hm ? { pid: hm[1], code: hm[2] } : null;
+const qr = async text => (await import('https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm')).toDataURL(text, { width: 440, margin: 1 });
+const feedbackCard = () => `<div class="card"><b>${t('feedbackTitle')}</b><span class="muted">${t('feedbackHint')}</span>
+  <textarea id="fb" rows="3" maxlength="2000"></textarea><button id="fbsend">${t('feedbackSend')}</button></div>`;
 const app = document.getElementById('app');
 const msg = document.getElementById('msg');
 document.getElementById('foot').textContent = t('notAffiliated');
@@ -29,7 +36,7 @@ const STEP_KEYS = ['tabOpen', 'tabPay', 'tabOrdered', 'tabArrived', 'tabDone'];
 
 const hasProfile = !!profile;
 const ERRORS = { already_added: 'alreadyAdded', over_cap: 'overCap', account_too_new: 'accountTooNew', own_order: 'ownOrder', not_allowed: 'notAllowed',
-  order_not_open: 'orderNotOpen', not_signed_in: 'installExtension' };
+  order_not_open: 'orderNotOpen', not_signed_in: 'installExtension', too_many: 'feedbackTooMany' };
 const errKey = m => (!hasProfile && ['not_signed_in', 'account_too_new'].includes(m)) ? 'installExtension' : ERRORS[m] ?? 'genericError';
 // Messages hors de #app : un nouveau rendu ne les efface pas.
 const say = key => { msg.textContent = key ? t(key) : ''; };
@@ -49,7 +56,7 @@ function bindSignIn() {
   const $ = id => document.getElementById(id);
   $('send').onclick = async () => {
     // Lien magique : l'email ramène directement sur cette commande, déjà connecté. Le code reste en secours (autre appareil).
-    const { error } = await sb.auth.signInWithOtp({ email: $('email').value.trim(), options: { emailRedirectTo: location.origin + location.pathname, data: { lang } } });
+    const { error } = await sb.auth.signInWithOtp({ email: $('email').value.trim(), options: { emailRedirectTo: location.origin + location.pathname + location.search, data: { lang } } });
     if (error) return say('genericError');
     $('otp').hidden = $('verify').hidden = false;
     say('checkEmail');
@@ -221,13 +228,15 @@ function memberView(v) {
       <div class="kv"><span>${t('shipping')}</span><span>${money(me.ship_cents)}</span></div>
       ${me.tax_cents ? `<div class="kv"><span>${t('tax')}</span><span>${money(me.tax_cents)}</span></div>` : ''}${savedLine(me)}</div>${payCard(v)}`;
   } else if (['arrived'].includes(v.status) && me.status === 'paid') {
-    body = `<div class="card em"><span class="muted">${t('yourCode')}</span><span class="code">${esc(me.code)}</span>
+    body = `<div class="card em"><span class="muted">${t('showQr')}</span><img id="hqr" alt="" width="220" height="220" style="align-self:center">
+      <span class="muted">${t('yourCode')}</span><span class="code">${esc(me.code)}</span>
       ${me.code_locked ? `<span class="muted">${t('codeLocked')}</span><button class="sec" id="newcode">${t('newCode')}</button>` : ''}</div>`;
   } else {
     body = `<div class="card"><span>${t(me.status === 'handed' ? 'handedOver' : me.status === 'paid' ? 'paid' : me.status)}</span>
       ${v.discogs_order_id ? `<span class="muted">${t('orderNumber', { id: esc(v.discogs_order_id) })}</span>` : ''}${savedLine(me)}</div>`;
   }
   if (me && chatOpen(v, me.status)) body += chatCard(me.id, v.organiser.username);
+  if (me?.status === 'handed' || v.status === 'done') body += feedbackCard();
   return body;
 }
 
@@ -256,9 +265,14 @@ function organiserView(v) {
       ? `<div class="card"><label class="muted" for="oid">${t('orderId')}</label><input id="oid"><button id="ordered">${t('saveOrderId')}</button></div>`
       : `<div class="card"><span class="muted">${t('orderAfter', { time: deadline(v.dues_at) })}</span></div>`;
   if (v.status === 'ordered') step = `<button id="arrived">${t('markArrived')}</button>`;
+  if (v.status === 'arrived') step = `<div class="card"><span class="muted">${t('scanQrHint')}</span></div>`;
+  if (v.status === 'done') step = feedbackCard();
   const sh = v.status === 'open' ? share(v) : '';
+  const who = scanned && v.status === 'arrived' && v.members.find(m => m.id === scanned.pid && m.status === 'paid');
+  if (who) step = `<div class="card em"><b>${t('confirmHandoverTo', { name: esc(who.username) })}</b>
+    <button data-scan="${who.id}">${t('confirmHandover')}</button></div>`;
   const empty = v.status === 'open' && !list ? `<div class="card"><span class="muted">${t('noMembersYet')}</span></div>` : '';
-  return sh + empty + list + step;
+  return (who ? step : '') + sh + empty + list + (who ? '' : step);
 }
 
 function bind(v) {
@@ -287,15 +301,28 @@ function bind(v) {
   const ph = document.getElementById('phone');
   if (ph) ph.onclick = async () => {
     // QR = adresse de cette commande ; sur le téléphone, connexion par lien magique (pas de jeton dans le QR).
-    const { toDataURL } = await import('https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm');
     const box = document.getElementById('qr');
-    box.innerHTML = `<img alt="" width="200" height="200" style="align-self:center" src="${await toDataURL(location.href, { width: 400, margin: 1 })}"><span class="muted">${t('scanHint')}</span>`;
+    box.innerHTML = `<img alt="" width="200" height="200" style="align-self:center" src="${await qr(location.href)}"><span class="muted">${t('scanHint')}</span>`;
     box.hidden = false;
   };
   app.querySelectorAll('[data-chat]').forEach(b => { b.onclick = () => { openThread = openThread === b.dataset.chat ? null : b.dataset.chat; render(); }; });
   app.querySelectorAll('.chat[data-thread]').forEach(mountChat);
   listen(v);
   on('#newcode', () => call('regenerate_handover_code', { p_participation: v.me.id }));
+  const hqr = document.getElementById('hqr');
+  if (hqr) qr(`${location.origin}${location.pathname}?h=${v.me.id}.${v.me.code}`).then(src => { hqr.src = src; });
+  on('[data-scan]', async b => {
+    const ok = await call('confirm_handover', { p_participation: b.dataset.scan, p_code: scanned.code });
+    scanned = null;
+    history.replaceState(null, '', location.pathname);
+    say(ok ? 'handoverConfirmed' : 'wrongCode');
+  });
+  on('#fbsend', async () => {
+    const body = document.getElementById('fb').value.trim();
+    if (!body) return;
+    await call('send_feedback', { p_body: body, p_context: { where: 'order', code, role: v.is_organiser ? 'organiser' : 'member' } });
+    say('feedbackThanks');
+  });
   on('[data-handover]', async b => {
     const ok = await call('confirm_handover', { p_participation: b.dataset.handover, p_code: app.querySelector(`[data-code-for="${b.dataset.handover}"]`).value.trim() });
     if (!ok) say('wrongCode');

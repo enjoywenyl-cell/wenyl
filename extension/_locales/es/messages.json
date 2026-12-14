@@ -943,5 +943,20 @@
   },
   "archive": {
     "message": "Archivar"
+  },
+  "fbLink": {
+    "message": "¿Una opinión? ¿Un fallo?"
+  },
+  "fbHint": {
+    "message": "Cuéntanoslo todo: una idea, un fallo, algo poco claro. Durante la beta lo leemos todo."
+  },
+  "fbSend": {
+    "message": "Enviar"
+  },
+  "fbThanks": {
+    "message": "¡Gracias, recibido!"
+  },
+  "fbTooMany": {
+    "message": "Muchos mensajes hoy, vuelve a intentarlo mañana"
   }
 }

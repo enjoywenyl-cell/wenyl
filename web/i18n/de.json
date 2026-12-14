@@ -151,5 +151,15 @@
   "closesOn": "Schluss am {date}",
   "closesIn": "Schluss in {n} Std.",
   "duesPending": "Geschlossen · Beträge werden berechnet",
-  "computeSharesInCart": "Öffne deinen Discogs-Warenkorb, um die Anteile zu berechnen"
+  "computeSharesInCart": "Öffne deinen Discogs-Warenkorb, um die Anteile zu berechnen",
+  "showQr": "Zeig diesen QR-Code dem Organisator, wenn du deine Platten abholst",
+  "scanQrHint": "Scanne an der Station den QR-Code jedes Mitglieds mit der Handykamera, um die Übergabe zu bestätigen (oder gib den 4-stelligen Code ein).",
+  "confirmHandoverTo": "Platten an {name} übergeben?",
+  "handoverConfirmed": "Übergabe bestätigt",
+  "feedbackTitle": "Wie lief es?",
+  "feedbackHint": "Eine Idee, ein Fehler, etwas Unklares: Sag es uns, während der Beta lesen wir alles.",
+  "feedbackSend": "Senden",
+  "feedbackThanks": "Danke, angekommen!",
+  "feedbackTooMany": "Viele Nachrichten heute, versuch es morgen wieder",
+  "h_terms": "Nutzungsbedingungen"
 }

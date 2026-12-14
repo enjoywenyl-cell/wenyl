@@ -75,7 +75,7 @@ document.getElementById('home').innerHTML = `
   <section class="side ex-band">${receipt}</section>
   <section class="side" id="notes"><h2><em>${t('h_notes')}</em>${t('h_faqTitle')}</h2>
     <div class="notes">${list('h_faq', 5).map(x => { const [q, a] = x.split('|'); return `<details><summary>${q}</summary><p>${a}</p></details>`; }).join('')}</div></section>
-  <footer class="end"><span class="big">WENYL</span><div>${cta}<a href="mailto:enjoy.wenyl@gmail.com">enjoy.wenyl@gmail.com</a><a href="/privacy/">${t('h_privacy')}</a></div>
+  <footer class="end"><span class="big">WENYL</span><div>${cta}<a href="mailto:enjoy.wenyl@gmail.com">enjoy.wenyl@gmail.com</a><a href="/privacy/">${t('h_privacy')}</a><a href="/terms/">${t('h_terms')}</a></div>
     <small>${t('notAffiliated')}</small></footer>`;
 
 // Retourner le disque : le bras se lève, le disque pivote, puis les annotations de la nouvelle face se dessinent.

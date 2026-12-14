@@ -3,8 +3,9 @@
 1. Installer : <lien Chrome Web Store non répertorié>
 2. Cliquer sur l'icône Wenyl → email → code reçu → code postal et rayon → téléphone et Wero/Revolut/PayPal → Save.
 3. Ouvrir Discogs une fois connecté (Wenyl lit ton pseudo).
-4. Pour organiser : panier Discogs → « Open my order » sous le vendeur → partager le lien.
-5. Pour rejoindre : ouvrir le lien reçu.
-6. Problème : répondre à cet email avec une capture.
+4. Pour organiser : popup Wenyl → « Lancer une commande groupée » → sous le vendeur, « Open my order » → partager le lien.
+5. Pour rejoindre : ouvrir le lien reçu, ajouter ses disques.
+6. À la remise : le participant montre son QR (page de la commande), l'organisateur le scanne avec l'appareil photo de son téléphone.
+7. Un problème, une idée : popup Wenyl → « Un avis ? Un bug ? ».
 
 Tout est gratuit pendant la beta.

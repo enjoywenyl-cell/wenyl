@@ -6,7 +6,8 @@
     "test": "node --test shared/*.test.js extension/test/*.node.test.js supabase/functions/notify/*.test.js",
     "emails": "node scripts/emails.mjs",
     "i18n": "node scripts/check-i18n.mjs",
-    "ext": "mkdir -p extension/shared web/shared && cp shared/split.js shared/score.js shared/lines.js shared/deadline.js shared/journey.js extension/shared/ && cp shared/lines.js shared/deadline.js web/shared/"
+    "ext": "mkdir -p extension/shared web/shared && cp shared/split.js shared/score.js shared/lines.js shared/deadline.js shared/journey.js extension/shared/ && cp shared/lines.js shared/deadline.js web/shared/",
+    "pack": "npm run ext && rm -f wenyl-extension.zip && cd extension && zip -qr ../wenyl-extension.zip . -x \"test/*\" \".*\""
   },
   "devDependencies": {
     "linkedom": "^0.18.15"

@@ -59,7 +59,7 @@ async function show() {
 let editing = false;
 function done() {
   $('where').hidden = $('pay').hidden = true;
-  $('done').hidden = $('start').hidden = false;
+  $('done').hidden = $('start').hidden = $('fbBox').hidden = false;
   $('doneSum').textContent = t('alertsWithin', $('radius').value, $('postcode').value || '📍');
   nearbyList();
   myOrders().then(() => chrome.runtime.sendMessage('seen').catch(() => {}));
@@ -179,3 +179,17 @@ $('save').onclick = async () => { try {
 
 if (onboarded) show();
 else { $('signin').hidden = true; $('obNav').hidden = false; onboard(); }
+
+// Avis beta : lus dans le tableau de suivi (web/admin).
+$('fbSend').onclick = async () => {
+  const body = $('fb').value.trim();
+  if (!body) return;
+  const where = (await chrome.tabs.query({ active: true, currentWindow: true }).catch(() => []))[0]?.url?.match(/^https:\/\/www\.discogs\.com\/[^?#]*/)?.[0];
+  try {
+    await rpc('send_feedback', { p_body: body, p_context: { where: 'popup', version: chrome.runtime.getManifest().version, page: where ?? null } });
+    $('fb').value = '';
+    $('fbMsg').textContent = t('fbThanks');
+  } catch (e) {
+    $('fbMsg').textContent = t(String(e?.message).includes('too_many') ? 'fbTooMany' : 'genericError');
+  }
+};
