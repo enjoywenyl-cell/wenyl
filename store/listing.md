@@ -10,11 +10,12 @@
 Buying one record on Discogs often means paying more for shipping than for the record. Wenyl lets buyers in the same city group their records into one order from the same seller and split the shipping.
 
 How it works
-• Organise: in your Discogs cart, click "Open my order" under a seller, pick a metro, tram or train station for the handover, and share the link.
+• Organise: click "Start a group order" in the Wenyl popup, then "Open my order" under a seller in your Discogs cart, pick a metro, tram or train station for the handover, and share the invite link.
 • Join: open the link, sign in with your email, add the records you want from that seller.
 • The organiser accepts you: Wenyl adds your records to their Discogs cart automatically.
 • At closing, shipping is split per record: everyone pays the same shipping per record.
-• Pay the organiser directly (Wero, Revolut, PayPal), then pick up your records at the station with your handover code.
+• Pay the organiser directly (Wero, Revolut, PayPal), then pick up your records at the station: the organiser scans your handover QR code.
+• A checklist shows each step, and a notification tells you when it is your turn.
 
 Why it's safe
 • Wenyl never touches your money: members pay each other directly.
@@ -28,14 +29,16 @@ Wenyl is not affiliated with Discogs. "Discogs" is a trademark of Zink Media, LL
 ## Privacy practices
 - **Single purpose** : Let Discogs buyers in the same city share one order from a seller and split its shipping cost.
 - **Permission justifications**
-  - storage : keeps the user's sign-in session and interface language.
+  - storage : keeps the user's sign-in session, interface language and the status of their group orders.
+  - alarms : checks every few minutes for new group orders nearby and for steps of the user's orders (to accept, to pay, arrived).
+  - notifications : tells the user when a group order opens nearby or when one of their orders needs them.
   - geolocation : optional, fills the user's approximate position (rounded to ~1 km) to find group orders and stations nearby; a postcode can be typed instead.
   - host permission www.discogs.com : reads the user's username, public profile, cart and public seller pages, and adds the records of accepted members to the organiser's cart.
 - **Remote code** : No, I am not using remote code.
-- **Data usage** (cocher) : Personally identifiable information (email, Discogs username, phone if given) ; Location (approximate) ; Website content (Discogs cart contents). Ne PAS cocher : health, financial/payment info (les identifiants Wero/Revolut/PayPal sont saisis volontairement par l'utilisateur pour être payé → cocher « Personally identifiable information » suffit ; si le formulaire insiste, cocher aussi « Financial and payment information »), authentication info, personal communications, web history, user activity.
+- **Data usage** (cocher) : Personally identifiable information (email, Discogs username, phone if given) ; Location (approximate) ; Website content (Discogs cart contents) ; Personal communications (messages between an organiser and a member of the same order, to arrange the handover). Ne PAS cocher : health, financial/payment info (les identifiants Wero/Revolut/PayPal sont saisis volontairement par l'utilisateur pour être payé → cocher « Personally identifiable information » suffit ; si le formulaire insiste, cocher aussi « Financial and payment information »), authentication info, web history, user activity.
 - **Certifications** : cocher les 3 (pas de vente de données, pas d'usage hors finalité, pas de crédit).
 - **Privacy policy URL** : https://wenyl-web.vercel.app/privacy/
 
 ## Distribution
-- Visibility : Public
+- Visibility : **Unlisted** (beta privée : seules les personnes qui ont le lien)
 - Regions : All regions
