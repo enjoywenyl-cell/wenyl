@@ -7,7 +7,13 @@
 - **Summary** (vient du manifest) : Split Discogs shipping with collectors near you.
 - **Description** :
 
-Buying one record on Discogs often means paying more for shipping than for the record. Wenyl lets buyers in the same city group their records into one order from the same seller and split the shipping.
+Turn your shipping costs into records.
+
+Buying one record on Discogs often means paying more for shipping than for the record itself. Wenyl lets buyers in the same city group their records into one order from the same seller and split the shipping. What you used to spend on postage goes into your next record.
+
+• Spend on music, not postage: split one shipping fee between several buyers and each pays a fraction.
+• Meet music lovers in your city: hand over your records at a station near you and discover who digs the same sellers as you.
+• Lighter on the planet: one parcel instead of several, so fewer trips and less packaging.
 
 How it works
 • Organise: click "Start a group order" in the Wenyl popup, then "Open my order" under a seller in your Discogs cart, pick a metro, tram or train station for the handover, and share the invite link.
