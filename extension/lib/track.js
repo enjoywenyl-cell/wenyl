@@ -38,11 +38,15 @@ export async function track(rpc) {
   const codes = await rpc('my_orders').catch(() => null);
   if (!codes) return;
   const f = await translator();
-  const { stepSeen, todoNotified = [], unread = [] } = await chrome.storage.local.get(['stepSeen', 'todoNotified', 'unread']);
-  const first = !stepSeen, seen = {}, items = [], mine = [], news = new Set(unread);
+  const { stepSeen, todoNotified = [] } = await chrome.storage.local.get(['stepSeen', 'todoNotified']);
+  const first = !stepSeen, seen = {}, items = [], mine = [], news = new Set();
   for (const code of codes) {
     const v = await rpc('order_view', { p_code: code }).catch(() => null);
-    if (!v) continue;
+    // Lecture ratée : on garde l'étape connue, sinon elle reviendrait comme « nouvelle » au passage suivant.
+    if (!v) {
+      for (const k of [code, code + ':boost']) if (stepSeen?.[k]) seen[k] = stepSeen[k];
+      continue;
+    }
     const j = journey(v);
     seen[code] = j.key;
     mine.push({ code, seller: v.seller, step: j.ended || j.index > 4 ? stepLine(j, v, f) : `${j.index + 1}/5 · ${f.t(TITLES[j.role][j.index])}` });
@@ -68,9 +72,11 @@ export async function track(rpc) {
     news.add(it.v.code);
     notify(it.v.code, f.t('todoTitle', it.v.seller), f.t(it.key.includes(':add:') ? 'todoAdd' : 'todoRequest', it.m.username ?? '?', it.n), 2);
   }
+  // Relu juste avant d'écrire : la popup ou le panneau ont pu vider « unread » pendant ce passage.
+  const { unread: now = [] } = await chrome.storage.local.get('unread');
   await chrome.storage.local.set({
     stepSeen: seen, myOrders: mine,
-    unread: [...news].filter(c => c in seen),
+    unread: [...new Set([...now, ...news])].filter(c => c in seen),
     todoNotified: [...new Set([...todoNotified, ...items.map(it => it.key)])].slice(-300),
   });
 }

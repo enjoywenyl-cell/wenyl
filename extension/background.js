@@ -58,6 +58,15 @@ chrome.runtime.onStartup.addListener(setup);
 chrome.runtime.onMessage.addListener((m, _, reply) => {
   if (m === 'nearby') refresh();
   if (m === 'todo') todo();
+  // Popup ouverte = tout est vu : étapes avancées et commandes proches, y compris celles de la relecture qu'elle déclenche.
+  if (m === 'seen') {
+    (async () => {
+      await chrome.storage.local.set({ unread: [] });
+      await refresh();
+      const { nearby } = await chrome.storage.local.get('nearby');
+      await chrome.storage.local.set({ nearbySeen: (nearby?.list ?? []).map(o => o.code).slice(-300) });
+    })();
+  }
   // Lien de connexion de l'e-mail (content/auth.js). Accepté seulement si ce navigateur a demandé un lien
   // dans l'heure : un lien forgé ne peut pas connecter quelqu'un au compte d'un autre.
   if (m?.type === 'session') {

@@ -49,3 +49,16 @@ test('relance : une seule fois', async () => {
   await track(rpc);
   assert.equal(sent.length, 2);
 });
+
+test('pastille : vidée pendant un passage, elle ne revient pas ; lecture ratée = pas de fausse nouveauté', async () => {
+  sent.length = 0;
+  store.unread = ['ABC'];
+  // La popup vide « unread » pendant que le passage lit la commande.
+  await track(async name => { if (name === 'my_orders') return ['ABC']; store.unread = []; return view; });
+  assert.deepEqual(store.unread, []);
+  await track(async name => (name === 'my_orders' ? ['ABC'] : null));
+  assert.equal(store.stepSeen.ABC, 'waitClose');
+  await track(rpc);
+  assert.deepEqual(store.unread, []);
+  assert.equal(sent.length, 0);
+});

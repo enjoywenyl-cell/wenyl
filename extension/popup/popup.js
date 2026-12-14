@@ -61,9 +61,8 @@ function done() {
   $('where').hidden = $('pay').hidden = true;
   $('done').hidden = $('start').hidden = false;
   $('doneSum').textContent = t('alertsWithin', $('radius').value, $('postcode').value || '📍');
-  chrome.runtime.sendMessage('nearby').catch(() => {});
   nearbyList();
-  myOrders();
+  myOrders().then(() => chrome.runtime.sendMessage('seen').catch(() => {}));
   savings();
 }
 
@@ -71,8 +70,8 @@ function done() {
 // Ouvrir la popup vaut lecture : la pastille de l'icône se vide.
 // Archiver masque une commande tant que son étape ne change pas (elle revient si elle avance, pour ne rien rater).
 async function myOrders() {
-  const { myOrders: all = [], unread = [], nearby, stepSeen = {}, archived = {} } =
-    await chrome.storage.local.get(['myOrders', 'unread', 'nearby', 'stepSeen', 'archived']);
+  const { myOrders: all = [], unread = [], stepSeen = {}, archived = {} } =
+    await chrome.storage.local.get(['myOrders', 'unread', 'stepSeen', 'archived']);
   const list = all.filter(o => archived[o.code] !== stepSeen[o.code]);
   $('mine').hidden = !list.length;
   $('mineList').replaceChildren(...list.map(o => {
@@ -96,7 +95,6 @@ async function myOrders() {
     row.append(a, x);
     return row;
   }));
-  await chrome.storage.local.set({ unread: [], nearbySeen: (nearby?.list ?? []).map(o => o.code).slice(-300) });
 }
 $('openCart').onclick = () => chrome.tabs.create({ url: 'https://www.discogs.com/sell/cart/' });
 $('edit').onclick = () => { editing = true; $('done').hidden = $('start').hidden = true; $('where').hidden = $('pay').hidden = false; };
