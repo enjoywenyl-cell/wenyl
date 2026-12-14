@@ -46,7 +46,7 @@ Wenyl is not affiliated with Discogs. "Discogs" is a trademark of Zink Media, LL
 - **Remote code** : No, I am not using remote code.
 - **Data usage** (cocher) : Personally identifiable information (email, Discogs username, phone if given) ; Location (approximate) ; Website content (Discogs cart contents) ; Personal communications (messages between an organiser and a member of the same order, to arrange the handover). Ne PAS cocher : health, financial/payment info (les identifiants Wero/Revolut/PayPal sont saisis volontairement par l'utilisateur pour être payé → cocher « Personally identifiable information » suffit ; si le formulaire insiste, cocher aussi « Financial and payment information »), authentication info, web history, user activity.
 - **Certifications** : cocher les 3 (pas de vente de données, pas d'usage hors finalité, pas de crédit).
-- **Privacy policy URL** : https://wenyl-web.vercel.app/privacy/
+- **Privacy policy URL** : https://wenyl.app/privacy/
 
 ## Distribution
 - Visibility : **Unlisted** (beta privée : seules les personnes qui ont le lien)
