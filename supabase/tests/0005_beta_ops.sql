@@ -34,6 +34,8 @@ do $$ declare s jsonb := admin_stats(); begin
     raise exception 'FAIL c1: avis absent %', s->'feedback';
   end if;
   if s->'users'->>'total' is null or s->'orders' is null then raise exception 'FAIL c2: %', s; end if;
+  -- d. séries du tableau (0018) : 90 jours, paiements comptés
+  if jsonb_array_length(s->'days') <> 90 or s->'payments'->>'count' is null then raise exception 'FAIL d1: %', s->'payments'; end if;
   raise notice 'ALL BETA OPS CHECKS PASSED';
 end $$;
 

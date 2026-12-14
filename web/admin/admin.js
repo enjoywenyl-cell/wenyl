@@ -21,28 +21,64 @@ function signIn() {
   };
 }
 
+// Barres par jour + courbe du cumul (échelle de droite). rows = [{ d, n }], base = total avant la période.
+function chart(rows, base, label) {
+  const W = 900, H = 260, L = 34, R = 44, T = 12, B = 26, w = W - L - R, h = H - T - B;
+  let cum = base;
+  const pts = rows.map(r => (cum += r.n));
+  const maxBar = Math.max(1, ...rows.map(r => r.n)), maxCum = Math.max(1, ...pts);
+  const bw = w / rows.length, x = i => L + i * bw;
+  const bars = rows.map((r, i) => r.n ? `<rect x="${x(i) + 1}" y="${T + h - (r.n / maxBar) * h}" width="${Math.max(1, bw - 2)}" height="${(r.n / maxBar) * h}" fill="#E8452C"><title>${r.d} · ${r.n}</title></rect>` : '').join('');
+  const line = pts.map((v, i) => `${(x(i) + bw / 2).toFixed(1)},${(T + h - (v / maxCum) * h).toFixed(1)}`).join(' ');
+  const ticks = rows.map((r, i) => i % Math.ceil(rows.length / 8) === 0
+    ? `<text x="${x(i)}" y="${H - 8}">${new Date(r.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</text>` : '').join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">
+    <line x1="${L}" x2="${W - R}" y1="${T + h}" y2="${T + h}" stroke="#141414"/>
+    <text x="0" y="${T + 10}">${maxBar}</text><text x="${W - R + 6}" y="${T + 10}">${maxCum}</text><text x="${W - R + 6}" y="${T + h}">0</text>
+    ${bars}<polyline points="${line}" fill="none" stroke="#1660D8" stroke-width="2.5"/>${ticks}</svg>
+    <div class="legend"><span><i style="background:#E8452C"></i>par jour (échelle de gauche)</span><span><i style="background:#1660D8"></i>cumul (échelle de droite)</span></div>`;
+}
+
+let range = 30;
 async function render() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return signIn();
   const { data: s, error } = await sb.rpc('admin_stats');
   if (error) { say(error.message === 'not_allowed' ? 'Ce compte n’est pas admin.' : 'Erreur : ' + error.message); return; }
+  if (!s.days) { say('Applique la migration 0018 pour les graphes.'); }
   const o = s.orders, m = s.members;
-  const max = Math.max(1, ...s.weeks.map(w => w.orders));
+  const days = (s.days ?? []).slice(-range);
+  const skipped = (s.days ?? []).slice(0, -range);
+  const signBase = (s.users_before ?? 0) + skipped.reduce((a, r) => a + r.signups, 0);
+  // Paiements avant la période : total moins ceux des 90 j, puis moins ceux écartés par le filtre.
+  const pay90 = (s.days ?? []).reduce((a, r) => a + r.payments, 0);
+  const payBase = (s.payments?.count ?? 0) - pay90 + skipped.reduce((a, r) => a + r.payments, 0);
+  const sum = k => days.reduce((a, r) => a + r[k], 0);
+  const amounts = Object.entries(s.payments?.amounts ?? {});
   app.innerHTML = `
-    <h2>Utilisateurs</h2><div class="grid">${tile(s.users.total, 'comptes')}${tile(s.users.discogs, 'avec pseudo Discogs')}
-      ${tile(s.users.located, 'avec position')}${tile(s.users.new7, 'nouveaux sur 7 j')}</div>
+    <div class="tabs7">${[7, 30, 90].map(n => `<button data-range="${n}" aria-pressed="${n === range}">${n} j</button>`).join('')}</div>
+    <h2>Chiffres clés</h2><div class="grid">${tile(s.users.total, 'comptes')}${tile(sum('signups'), `inscrits sur ${range} j`)}
+      ${tile(s.payments?.count, 'paiements de parts')}${tile(sum('payments'), `paiements sur ${range} j`)}
+      ${amounts.map(([cur, c]) => tile(money(c, cur), `payé entre membres (${cur})`)).join('') || tile(money(0, 'EUR'), 'payé entre membres')}
+      ${tile(money(0, 'EUR'), 'CA Wenyl (beta gratuite)')}
+      ${Object.entries(s.savings).map(([cur, c]) => tile(money(c, cur), `port économisé (${cur})`)).join('')}</div>
+    <div class="two">
+      <div><h2>Nouveaux inscrits</h2><div class="card">${chart(days.map(r => ({ d: r.d, n: r.signups })), signBase, 'Nouveaux inscrits par jour')}</div></div>
+      <div><h2>Paiements de parts</h2><div class="card">${chart(days.map(r => ({ d: r.d, n: r.payments })), payBase, 'Paiements par jour')}</div></div>
+    </div>
+    <h2>Utilisateurs</h2><div class="grid">${tile(s.users.discogs, 'avec pseudo Discogs')}${tile(s.users.located, 'avec position')}${tile(s.users.new7, 'nouveaux sur 7 j')}</div>
     <h2>Commandes</h2><div class="grid">${tile(s.orders7, 'ouvertes sur 7 j')}
       ${Object.entries(STATUS).map(([k, l]) => tile(o[k], l)).join('')}${tile(s.avg_members, 'membres par commande passée')}</div>
     <h2>Participants</h2><div class="grid">${tile(m.requested, 'en attente')}${tile(m.accepted, 'acceptés')}${tile(m.paid, 'ont payé')}
       ${tile(m.handed, 'remis')}${tile(m.not_collected, 'non récupérés')}${tile((m.withdrawn ?? 0) + (m.removed ?? 0), 'retirés')}</div>
-    <h2>Port économisé</h2><div class="grid">${Object.entries(s.savings).map(([cur, c]) => tile(money(c, cur), cur)).join('') || tile(0, 'pas encore')}</div>
-    <h2>Commandes ouvertes par semaine</h2>
-    <div class="card"><div class="wk">${s.weeks.map(w => `<i title="${w.week} · ${w.orders}" style="height:${(w.orders / max) * 100}%"></i>`).join('')}</div></div>
-    <h2>Avis (${s.feedback.length})</h2>
-    <div class="card"><table>${s.feedback.map(f => `<tr><td>${day(f.created_at)}</td><td>${esc(f.username ?? f.email)}</td>
-      <td>${esc(f.body)}</td><td class="muted">${esc(Object.values(f.context ?? {}).filter(Boolean).join(' · '))}</td></tr>`).join('') || '<tr><td>Aucun avis</td></tr>'}</table></div>
-    <h2>Dernières commandes</h2>
-    <div class="card"><table>${s.recent.map(r => `<tr><td>${day(r.created_at)}</td><td><a href="/o/${esc(r.code)}">${esc(r.seller)}</a></td>
-      <td>${esc(r.organiser)}</td><td>Ⓜ ${esc(r.station)}</td><td>${STATUS[r.status] ?? r.status}</td><td>${r.members} membre(s)</td></tr>`).join('')}</table></div>`;
+    <div class="two">
+      <div><h2>Avis (${s.feedback.length})</h2>
+      <div class="card"><table>${s.feedback.map(f => `<tr><td>${day(f.created_at)}</td><td>${esc(f.username ?? f.email)}</td>
+        <td>${esc(f.body)}</td><td class="muted">${esc(Object.values(f.context ?? {}).filter(Boolean).join(' · '))}</td></tr>`).join('') || '<tr><td>Aucun avis</td></tr>'}</table></div></div>
+      <div><h2>Dernières commandes</h2>
+      <div class="card"><table>${s.recent.map(r => `<tr><td>${day(r.created_at)}</td><td><a href="/o/${esc(r.code)}">${esc(r.seller)}</a></td>
+        <td>${esc(r.organiser)}</td><td>Ⓜ ${esc(r.station)}</td><td>${STATUS[r.status] ?? r.status}</td><td>${r.members} membre(s)</td></tr>`).join('')}</table></div></div>
+    </div>`;
+  app.querySelectorAll('[data-range]').forEach(b => { b.onclick = () => { range = +b.dataset.range; render(); }; });
 }
 render();
