@@ -18,8 +18,11 @@ How it works
 • A checklist shows each step, and a notification tells you when it is your turn.
 
 Why it's safe
-• Wenyl never touches your money: members pay each other directly.
-• Organisers need a Discogs account at least 1 year old with 90%+ positive feedback; sellers must have 99%+.
+• Wenyl never touches your money: you pay the organiser directly, only once the order has closed and your share is known.
+• Organisers are real Discogs buyers with a track record: an account at least 1 year old and 90%+ positive feedback. Their Discogs username is shown on every order.
+• Cheating costs a lot and pays little: an organiser who cheats loses an account that took over a year to build, and is removed from Wenyl.
+• You get your records in person, in a public station, against your own handover QR code.
+• Sellers must have 99%+ positive feedback.
 • Phone numbers and payment details are shown only to accepted members of the same order.
 
 Free during the beta. Available in English, French, German and Spanish.
