@@ -39,13 +39,29 @@ function chart(rows, base, label) {
     <div class="legend"><span><i style="background:#E8452C"></i>par jour (échelle de gauche)</span><span><i style="background:#1660D8"></i>cumul (échelle de droite)</span></div>`;
 }
 
-let range = 30;
+let range = 30, places = null;
+// Carte OpenStreetMap : un cercle par code postal (inscrits) et par station (commandes), rayon selon le nombre.
+async function drawMap(p) {
+  const L = await import('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet-src.esm.js');
+  const map = L.map('map');
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
+  const pts = [];
+  const dot = (x, color, label) => {
+    if (x.lat == null) return;
+    pts.push([x.lat, x.lng]);
+    L.circleMarker([x.lat, x.lng], { radius: 5 + Math.sqrt(x.n) * 4, color, fillColor: color, fillOpacity: .45, weight: 2 }).bindTooltip(label).addTo(map);
+  };
+  p.users.forEach(u => dot(u, '#E8452C', `${u.postcode ?? '?'} · ${u.n} inscrit(s)`));
+  p.orders.forEach(o => dot(o, '#1660D8', `Ⓜ ${o.place} · ${o.n} commande(s), ${o.active} en cours`));
+  pts.length ? map.fitBounds(pts, { padding: [30, 30], maxZoom: 13 }) : map.setView([48.8566, 2.3522], 11);
+}
 async function render() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return signIn();
   const { data: s, error } = await sb.rpc('admin_stats');
   if (error) { say(error.message === 'not_allowed' ? 'Ce compte n’est pas admin.' : 'Erreur : ' + error.message); return; }
   if (!s.days) { say('Applique la migration 0018 pour les graphes.'); }
+  places ??= (await sb.rpc('admin_places')).data;
   const o = s.orders, m = s.members;
   const days = (s.days ?? []).slice(-range);
   const skipped = (s.days ?? []).slice(0, -range);
@@ -66,6 +82,12 @@ async function render() {
       <div><h2>Nouveaux inscrits</h2><div class="card">${chart(days.map(r => ({ d: r.d, n: r.signups })), signBase, 'Nouveaux inscrits par jour')}</div></div>
       <div><h2>Paiements de parts</h2><div class="card">${chart(days.map(r => ({ d: r.d, n: r.payments })), payBase, 'Paiements par jour')}</div></div>
     </div>
+    <h2>Localisations</h2>
+    ${places ? `<div class="two"><div class="card" style="padding:0"><div id="map"></div>
+      <div class="legend" style="padding:8px"><span><i style="background:#E8452C"></i>inscrits (par code postal)</span><span><i style="background:#1660D8"></i>commandes (par station)</span></div></div>
+      <div class="card"><table><tr><th>Code postal</th><th>Inscrits</th></tr>${places.users.slice(0, 15).map(u => `<tr><td>${esc(u.country)} ${esc(u.postcode ?? '?')}</td><td>${u.n}</td></tr>`).join('')}</table>
+      <table><tr><th>Station</th><th>Commandes</th><th>En cours</th></tr>${places.orders.slice(0, 15).map(o => `<tr><td>${esc(o.place)}</td><td>${o.n}</td><td>${o.active}</td></tr>`).join('')}</table></div></div>`
+      : '<div class="card"><span class="muted">Applique la migration 0019 pour la carte.</span></div>'}
     <h2>Utilisateurs</h2><div class="grid">${tile(s.users.discogs, 'avec pseudo Discogs')}${tile(s.users.located, 'avec position')}${tile(s.users.new7, 'nouveaux sur 7 j')}</div>
     <h2>Commandes</h2><div class="grid">${tile(s.orders7, 'ouvertes sur 7 j')}
       ${Object.entries(STATUS).map(([k, l]) => tile(o[k], l)).join('')}${tile(s.avg_members, 'membres par commande passée')}</div>
@@ -79,6 +101,7 @@ async function render() {
       <div class="card"><table>${s.recent.map(r => `<tr><td>${day(r.created_at)}</td><td><a href="/o/${esc(r.code)}">${esc(r.seller)}</a></td>
         <td>${esc(r.organiser)}</td><td>Ⓜ ${esc(r.station)}</td><td>${STATUS[r.status] ?? r.status}</td><td>${r.members} membre(s)</td></tr>`).join('')}</table></div></div>
     </div>`;
+  if (places) drawMap(places);
   app.querySelectorAll('[data-range]').forEach(b => { b.onclick = () => { range = +b.dataset.range; render(); }; });
 }
 render();
