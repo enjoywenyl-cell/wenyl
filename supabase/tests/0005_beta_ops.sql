@@ -38,6 +38,17 @@ do $$ declare s jsonb := admin_stats(); begin
   if jsonb_array_length(s->'days') <> 90 or s->'payments'->>'count' is null then raise exception 'FAIL d1: %', s->'payments'; end if;
   -- e. localisations (0019)
   if jsonb_typeof(admin_places()->'users') <> 'array' then raise exception 'FAIL e1: %', admin_places(); end if;
+end $$;
+
+-- f. compte exclu du suivi (0020) : son avis disparaît du tableau
+reset role;
+insert into stats_excluded values ('00000000-0000-0000-0000-0000000000a2');
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', true);
+do $$ begin
+  if exists (select 1 from jsonb_array_elements(admin_stats()->'feedback') f where f->>'body' = 'Super idée') then
+    raise exception 'FAIL f1: compte exclu encore compté';
+  end if;
   raise notice 'ALL BETA OPS CHECKS PASSED';
 end $$;
 
