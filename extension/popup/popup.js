@@ -33,7 +33,7 @@ $('obSkip').onclick = finishOnboarding;
 async function show() {
   const { data: { session } } = await api().auth.getSession();
   $('signin').hidden = !!session;
-  $('done').hidden = true;
+  $('done').hidden = $('start').hidden = $('mine').hidden = $('near').hidden = true;
   $('where').hidden = $('pay').hidden = !session;
   if (!session) {
     // Code valable 1 h côté Supabase.
@@ -59,7 +59,7 @@ async function show() {
 let editing = false;
 function done() {
   $('where').hidden = $('pay').hidden = true;
-  $('done').hidden = false;
+  $('done').hidden = $('start').hidden = false;
   $('doneSum').textContent = t('alertsWithin', $('radius').value, $('postcode').value || '📍');
   chrome.runtime.sendMessage('nearby').catch(() => {});
   nearbyList();
@@ -99,7 +99,7 @@ async function myOrders() {
   await chrome.storage.local.set({ unread: [], nearbySeen: (nearby?.list ?? []).map(o => o.code).slice(-300) });
 }
 $('openCart').onclick = () => chrome.tabs.create({ url: 'https://www.discogs.com/sell/cart/' });
-$('edit').onclick = () => { editing = true; $('done').hidden = true; $('where').hidden = $('pay').hidden = false; };
+$('edit').onclick = () => { editing = true; $('done').hidden = $('start').hidden = true; $('where').hidden = $('pay').hidden = false; };
 $('signout2').onclick = () => $('signout').click();
 
 function summary() {

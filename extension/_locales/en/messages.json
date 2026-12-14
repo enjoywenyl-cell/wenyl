@@ -221,10 +221,10 @@
     "message": "All set ✓"
   },
   "doneHint": {
-    "message": "Open your Discogs cart: Wenyl shows open orders near you"
+    "message": "Fill your Discogs cart with one seller's records: Wenyl will offer to open the order to your neighbours, who share the shipping."
   },
   "openCart": {
-    "message": "Open my Discogs cart"
+    "message": "Start a group order"
   },
   "edit": {
     "message": "Edit"

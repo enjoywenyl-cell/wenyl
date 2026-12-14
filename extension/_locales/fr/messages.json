@@ -221,10 +221,10 @@
     "message": "C'est prêt ✓"
   },
   "doneHint": {
-    "message": "Ouvrez votre panier Discogs : Wenyl y affiche les commandes ouvertes près de chez vous"
+    "message": "Remplis ton panier Discogs chez un vendeur : Wenyl te proposera d'ouvrir la commande à tes voisins, qui partageront le port."
   },
   "openCart": {
-    "message": "Ouvrir mon panier Discogs"
+    "message": "Lancer une commande groupée"
   },
   "edit": {
     "message": "Modifier"

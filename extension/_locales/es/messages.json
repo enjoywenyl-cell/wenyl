@@ -221,10 +221,10 @@
     "message": "Listo ✓"
   },
   "doneHint": {
-    "message": "Abre tu carrito de Discogs: Wenyl muestra allí los pedidos abiertos cerca de ti"
+    "message": "Llena tu carrito de Discogs con discos de un vendedor: Wenyl te propondrá abrir el pedido a tus vecinos, que compartirán el envío."
   },
   "openCart": {
-    "message": "Abrir mi carrito de Discogs"
+    "message": "Iniciar un pedido conjunto"
   },
   "edit": {
     "message": "Editar"

@@ -221,10 +221,10 @@
     "message": "Fertig ✓"
   },
   "doneHint": {
-    "message": "Öffne deinen Discogs-Warenkorb: Wenyl zeigt dort offene Bestellungen in deiner Nähe"
+    "message": "Lege Platten eines Verkäufers in deinen Discogs-Warenkorb: Wenyl schlägt dir vor, die Bestellung für deine Nachbarn zu öffnen, die sich das Porto teilen."
   },
   "openCart": {
-    "message": "Discogs-Warenkorb öffnen"
+    "message": "Sammelbestellung starten"
   },
   "edit": {
     "message": "Bearbeiten"
