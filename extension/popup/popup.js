@@ -69,41 +69,34 @@ function done() {
 
 // Mes commandes (résumé du service worker) ; un point rouge sur celles dont l'étape a avancé.
 // Ouvrir la popup vaut lecture : la pastille de l'icône se vide.
+// Archiver masque une commande tant que son étape ne change pas (elle revient si elle avance, pour ne rien rater).
 async function myOrders() {
-  const { myOrders: list = [], unread = [], nearby } = await chrome.storage.local.get(['myOrders', 'unread', 'nearby']);
+  const { myOrders: all = [], unread = [], nearby, stepSeen = {}, archived = {} } =
+    await chrome.storage.local.get(['myOrders', 'unread', 'nearby', 'stepSeen', 'archived']);
+  const list = all.filter(o => archived[o.code] !== stepSeen[o.code]);
   $('mine').hidden = !list.length;
   $('mineList').replaceChildren(...list.map(o => {
+    const row = document.createElement('div');
+    row.className = 'row-mine';
     const a = document.createElement('a');
     a.href = `https://www.discogs.com/#wenyl=${o.code}`; a.target = '_blank';
     a.innerHTML = '<b></b><span></span>';
     a.querySelector('b').textContent = o.seller;
     if (unread.includes(o.code)) a.querySelector('b').append(document.createElement('i'));
     a.querySelector('span').textContent = o.step;
-    return a;
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'archive'; x.textContent = t('archive');
+    x.onclick = async () => {
+      const { archived: cur = {} } = await chrome.storage.local.get('archived');
+      // On ne garde que les commandes encore suivies (pas de croissance sans fin).
+      const keep = Object.fromEntries(Object.entries(cur).filter(([c]) => c in stepSeen));
+      await chrome.storage.local.set({ archived: { ...keep, [o.code]: stepSeen[o.code] } });
+      myOrders();
+    };
+    row.append(a, x);
+    return row;
   }));
   await chrome.storage.local.set({ unread: [], nearbySeen: (nearby?.list ?? []).map(o => o.code).slice(-300) });
-}
-
-// Économies cumulées (port seul − part payée), une ligne par devise.
-async function savings() {
-  const list = (await rpc('my_savings').catch(() => [])).filter(s => s.cents > 0);
-  $('saved').hidden = !list.length;
-  $('saved').textContent = t('savedTotal', list.map(s => money(s.cents, s.currency)).join(' + '));
-}
-
-// Commandes ouvertes dans le rayon (relues par le service worker toutes les 15 min).
-async function nearbyList() {
-  const { nearby } = await chrome.storage.local.get('nearby');
-  const list = (nearby?.list ?? []).filter(o => !o.my_status);
-  $('near').hidden = !list.length;
-  $('nearList').replaceChildren(...list.map(o => {
-    const a = document.createElement('a');
-    a.href = `https://www.discogs.com/#wenyl=${o.code}`; a.target = '_blank';
-    a.innerHTML = '<b></b><span></span>';
-    a.querySelector('b').textContent = o.seller;
-    a.querySelector('span').textContent = `${o.station ? 'Ⓜ ' + o.station + ' · ' : ''}${o.km} km${o.closes_at ? ' · ' + closesText(o.closes_at) : ''}`;
-    return a;
-  }));
 }
 $('openCart').onclick = () => chrome.tabs.create({ url: 'https://www.discogs.com/sell/cart/' });
 $('edit').onclick = () => { editing = true; $('done').hidden = true; $('where').hidden = $('pay').hidden = false; };

@@ -940,5 +940,8 @@
   },
   "myOrdersTitle": {
     "message": "Meine Bestellungen"
+  },
+  "archive": {
+    "message": "Archivieren"
   }
 }

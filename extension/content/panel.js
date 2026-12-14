@@ -6,6 +6,7 @@ import { WEB_URL } from '../lib/config.js';
 import { linePills } from '../shared/lines.js';
 import { journey, stepLine, TITLES, saving } from '../shared/journey.js';
 import { perHead } from '../shared/split.js';
+import { inviteUrl } from '../lib/invite.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LOCALES = { en: 'en-GB', de: 'de-DE', es: 'es-ES', fr: 'fr-FR' };
@@ -171,7 +172,7 @@ function bind(root, v) {
   });
   root.querySelectorAll('[data-invite]').forEach(b => {
     b.onclick = async () => {
-      const msg = t('jInviteMsg', v.seller, v.station ?? '', closesText(v.closes_at), `${WEB_URL}/o/${v.code}`);
+      const msg = t('jInviteMsg', v.seller, v.station ?? '', closesText(v.closes_at), inviteUrl(v));
       await navigator.clipboard.writeText(msg).catch(() => {});
       b.textContent = t('copied');
     };

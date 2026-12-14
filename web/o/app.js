@@ -100,7 +100,8 @@ function trust(v) {
 const how = () => `<div class="card"><b>${t('howTitle')}</b><div class="steps">${[1, 2, 3].map(i => `<div class="step">${ART['s' + i]}<span><b>${i}.</b> ${t('how' + i)}</span></div>`).join('')}</div>
   <ul class="safe">${[1, 2, 3].map(i => `<li>${t('safe' + i)}</li>`).join('')}</ul></div>`;
 function share(v) {
-  const url = location.origin + location.pathname;
+  // Même lien que « Inviter un voisin » : avec l'extension, il ouvre directement Discogs pour rejoindre.
+  const url = `${location.origin}${location.pathname}?join=${encodeURIComponent(v.seller)}`;
   return `<div class="card"><b>${t('shareTitle')}</b><span class="muted">${t('pitch')}</span><div class="row">
     <button data-copy="${esc(url)}">${t('copyLink')}</button></div></div>`;
 }

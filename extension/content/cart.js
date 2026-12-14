@@ -8,6 +8,7 @@ import { dateBounds } from '../shared/deadline.js';
 import { linePills } from '../shared/lines.js';
 import { fetchLines } from '../lib/overpass.js';
 import { hint } from '../lib/hint.js';
+import { inviteUrl } from '../lib/invite.js';
 
 const el = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -288,7 +289,7 @@ async function managePanel(sc, order) {
       v.status === 'open' ? t('closeOrder') : canClose ? t('computeShares') : t('closed')}</button>
     <span class="wy-muted" data-err></span></div></div>`);
   const cp = p.querySelector('[data-act=copy]');
-  cp.onclick = async () => { await navigator.clipboard.writeText(`${WEB_URL}/o/${code}`).catch(() => {}); cp.textContent = t('copied'); };
+  cp.onclick = async () => { await navigator.clipboard.writeText(inviteUrl({ code, seller: sc.seller })).catch(() => {}); cp.textContent = t('copied'); };
   const errEl = p.querySelector('[data-err]');
   const pb = p.querySelector('[data-act=postpone]');
   if (pb) pb.onclick = async () => {
