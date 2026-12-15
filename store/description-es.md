@@ -9,7 +9,7 @@ En Discogs, comprar un solo disco a menudo cuesta más en envío que el propio d
 • Más ligero para el planeta: un paquete en lugar de varios, así que menos trayectos y menos embalaje.
 
 Cómo funciona
-• Organizar: pulsa «Lanzar un pedido conjunto» en la ventana de Wenyl y después «Abrir mi pedido» bajo un vendedor de tu carrito de Discogs, elige una estación de metro, tranvía o tren para la entrega y comparte el enlace de invitación.
+• Organizar: pulsa «Iniciar un pedido conjunto» en la ventana de Wenyl y después «Abrir mi pedido» bajo un vendedor de tu carrito de Discogs, elige una estación de metro, tranvía o tren para la entrega y comparte el enlace de invitación.
 • Unirse: abre el enlace, inicia sesión con tu correo y añade los discos que quieras de ese vendedor.
 • El organizador te acepta: Wenyl añade automáticamente tus discos a su carrito de Discogs.
 • Al cierre, el envío se reparte por disco: todos pagan el mismo envío por disco.
