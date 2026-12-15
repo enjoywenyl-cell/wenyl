@@ -134,7 +134,7 @@ body.home a{color:inherit}
 .sides button[aria-selected=true]{background:var(--ink);color:var(--paper)}
 .hint{text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--grey);margin:18px 0 0}
 .ex-band{display:flex;justify-content:center;padding-top:56px;padding-bottom:56px}.ex-band .receipt{margin:0;width:min(340px,90%)}
-@media (max-width:900px){.hero2{grid-template-columns:1fr}.board{aspect-ratio:auto}.center{position:relative;left:auto;top:auto;transform:none;width:min(80vw,420px);margin:12px auto 24px}
+@media (max-width:900px){.hero2{grid-template-columns:minmax(0,1fr)}.board{aspect-ratio:auto}.center{position:relative;left:auto;top:auto;transform:none;width:min(80vw,420px);margin:12px auto 24px}
   .anno{position:static}.lines{display:none}.callouts{display:flex;flex-direction:column;gap:12px}.callouts li{position:static;width:auto!important}}
 @media (prefers-reduced-motion:reduce){.face .spin{animation:none}.flip,.lines path,.lines circle,.callouts li{transition:none}}
 #np{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:520px}
@@ -159,8 +159,8 @@ body.home{overflow-x:hidden}
 @media (max-width:640px){
   .topbar nav{display:none}
   .topbar{padding:12px 18px}
-  .hero2 h1{font-size:clamp(34px,11vw,56px)}
-  .btn-main{display:block;text-align:center;padding:16px}
+  .hero2 h1{font-size:clamp(28px,9.2vw,56px);overflow-wrap:anywhere;hyphens:auto}
+  .btn-main,body.home a.btn-main{display:block;text-align:center;padding:16px}
   .strip{font-size:12px;padding:10px 0}
   .side h2,.ttl{font-size:clamp(28px,9vw,44px)}
   .notes summary{font-size:17px}
