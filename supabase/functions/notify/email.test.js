@@ -28,7 +28,8 @@ test('templates Supabase : code, lien, branches équilibrées', () => {
     assert.equal((t.html.match(/\{\{ if /g) ?? []).length, (t.html.match(/\{\{ end \}\}/g) ?? []).length);
     assert.equal((t.html.match(/\{\{ \.Token \}\}/g) ?? []).length, 4);
     assert.ok(t.subject.includes('{{ .Token }}') && t.subject.length < 260 && (t.subject.match(/\{\{if /g) ?? []).length === (t.subject.match(/\{\{end\}\}/g) ?? []).length);
-    assert.equal((t.html.match(/\{\{ \.ConfirmationURL \}\}/g) ?? []).length, 4);
+    assert.equal((t.html.match(/https:\/\/w\.app\/auth\?th=\{\{ \.TokenHash \}\}&amp;r=\{\{ \.RedirectTo \}\}/g) ?? []).length, 4);
+    assert.doesNotMatch(t.html, /ConfirmationURL/);
   }
 });
 

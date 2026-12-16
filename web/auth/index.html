@@ -3,23 +3,75 @@
 <title>Wenyl</title><link rel="stylesheet" href="/style.css"><meta name="robots" content="noindex"></head>
 <body><main>
 <a class="brand" href="/">Wenyl</a>
-<div class="card"><b id="t"></b><span id="d" style="color:var(--grey);font-size:14px;line-height:1.45"></span></div>
+<div class="card em"><b id="t"></b><span id="d" style="color:var(--grey);font-size:15px;line-height:1.45"></span>
+  <button id="go" hidden></button></div>
 </main>
-<script>
-// Lien de connexion de l'e-mail. L'extension (content/auth.js) lit la session et renvoie sur Discogs.
-// Sans extension dans ce navigateur : on l'explique et on propose le code reçu dans le même e-mail.
+<script type="module">
+// Lien de connexion de l'e-mail : ?th=<token hash>&r=<page de retour>.
+// Rien ne se passe à l'ouverture : les antivirus d'e-mail (Outlook, MSN…) ouvrent les liens pour les scanner,
+// ce qui grillait le jeton (lien ET code). La connexion ne part qu'au clic sur le bouton.
+// - Connexion demandée depuis l'extension de ce navigateur : content/auth.js intercepte le clic (data-wenyl-ext="claim").
+// - Connexion demandée depuis une page de commande : la page se connecte elle-même puis y retourne.
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js';
+
 const T = {
-  en: ['Signing you in…', 'Open this link in the Chrome where Wenyl is installed, or type the code from the email into the extension.'],
-  fr: ['Connexion en cours…', 'Ouvre ce lien dans le Chrome où Wenyl est installée, ou saisis le code de l’e-mail dans l’extension.'],
-  de: ['Anmeldung läuft…', 'Öffne diesen Link in dem Chrome, in dem Wenyl installiert ist, oder gib den Code aus der E-Mail in der Erweiterung ein.'],
-  es: ['Iniciando sesión…', 'Abre este enlace en el Chrome donde está instalado Wenyl, o escribe el código del correo en la extensión.'],
+  en: { go: 'Sign me in', ing: 'Signing you in…', ready: 'One click and you’re in.', readyD: 'Click the button to finish signing in to Wenyl.',
+    ext: 'Finish in the extension', extD: 'This link was requested from the Wenyl extension on another browser or device. Type the code from the same email into the Wenyl extension, where you asked for it.',
+    bad: 'This link has expired or was already used', badD: 'No problem: open Wenyl (the icon in the Chrome toolbar) and click “Send me a code” again. Use the newest email only.',
+    done: 'You’re signed in', doneD: 'You can close this tab and go back to Discogs.' },
+  fr: { go: 'Me connecter', ing: 'Connexion en cours…', ready: 'Un clic et c’est bon.', readyD: 'Clique sur le bouton pour terminer ta connexion à Wenyl.',
+    ext: 'Termine dans l’extension', extD: 'Ce lien a été demandé depuis l’extension Wenyl sur un autre navigateur ou appareil. Tape le code reçu dans le même e-mail dans l’extension Wenyl, là où tu l’as demandé.',
+    bad: 'Ce lien a expiré ou a déjà servi', badD: 'Pas grave : ouvre Wenyl (l’icône dans la barre de Chrome) et clique à nouveau sur « Recevoir un code ». Utilise uniquement le dernier e-mail reçu.',
+    done: 'Tu es connecté', doneD: 'Tu peux fermer cet onglet et revenir sur Discogs.' },
+  de: { go: 'Anmelden', ing: 'Anmeldung läuft…', ready: 'Ein Klick, und du bist drin.', readyD: 'Klicke auf den Button, um die Anmeldung bei Wenyl abzuschließen.',
+    ext: 'In der Erweiterung abschließen', extD: 'Dieser Link wurde über die Wenyl-Erweiterung in einem anderen Browser oder Gerät angefordert. Gib den Code aus derselben E-Mail dort in der Wenyl-Erweiterung ein.',
+    bad: 'Dieser Link ist abgelaufen oder wurde schon benutzt', badD: 'Kein Problem: Öffne Wenyl (das Symbol in der Chrome-Leiste) und klicke erneut auf „Code anfordern“. Nutze nur die neueste E-Mail.',
+    done: 'Du bist angemeldet', doneD: 'Du kannst diesen Tab schließen und zu Discogs zurückkehren.' },
+  es: { go: 'Iniciar sesión', ing: 'Iniciando sesión…', ready: 'Un clic y listo.', readyD: 'Pulsa el botón para terminar de iniciar sesión en Wenyl.',
+    ext: 'Termina en la extensión', extD: 'Este enlace se pidió desde la extensión Wenyl en otro navegador o dispositivo. Escribe el código del mismo correo en la extensión Wenyl, donde lo pediste.',
+    bad: 'Este enlace ha caducado o ya se ha usado', badD: 'No pasa nada: abre Wenyl (el icono en la barra de Chrome) y pulsa de nuevo «Recibir un código». Usa solo el correo más reciente.',
+    done: 'Has iniciado sesión', doneD: 'Puedes cerrar esta pestaña y volver a Discogs.' },
 };
 const l = T[navigator.language.slice(0, 2)] ? navigator.language.slice(0, 2) : 'en';
+const L = T[l];
 document.documentElement.lang = l;
-t.textContent = T[l][0];
-setTimeout(() => {
-  if (document.documentElement.dataset.wenylExt === '1') return; // l'extension redirige
+const $ = id => document.getElementById(id);
+const show = (title, desc, btn) => { $('t').textContent = title; $('d').textContent = desc; $('go').hidden = !btn; if (btn) $('go').textContent = btn; };
+
+// r = tout ce qui suit « &r= » (l'adresse de retour garde ses propres paramètres).
+const q = location.search;
+const th = new URLSearchParams(q).get('th');
+const r = q.includes('&r=') ? decodeURIComponent(q.slice(q.indexOf('&r=') + 3)) : '';
+const hash = new URLSearchParams(location.hash.slice(1));
+const fromExtension = !r || /\/auth\/?$/.test(new URL(r, location.origin).pathname);
+const ext = () => document.documentElement.dataset.wenylExt; // posé par l'extension (content/auth.js)
+
+if (hash.get('error') || (!th && !hash.get('access_token'))) {
   history.replaceState(null, '', location.pathname);
-  t.textContent = 'Wenyl'; d.textContent = T[l][1];
-}, 2500);
+  show(L.bad, L.badD);
+} else if (hash.get('access_token')) {
+  show(L.ing, ''); // ancien lien : l'extension lit la session dans l'adresse
+  setTimeout(() => { if (ext() !== 'done') show(L.ext, L.extD); }, 3000);
+} else {
+  show(L.ready, L.readyD, L.go);
+  // L'extension répond en quelques ms ; sans elle, un lien demandé par l'extension ne peut pas aboutir ici.
+  setTimeout(() => { if (fromExtension && ext() !== 'claim') show(L.ext, L.extD); }, 1200);
+  $('go').onclick = async () => {
+    $('go').disabled = true;
+    show(L.ing, '');
+    if (ext() === 'claim') return; // content/auth.js finit la connexion et renvoie sur Discogs
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const { error } = await sb.auth.verifyOtp({ token_hash: th, type: 'email' });
+    history.replaceState(null, '', location.pathname);
+    if (error) return show(L.bad, L.badD);
+    const back = new URL(r || '/', location.origin);
+    location.replace(back.origin === location.origin ? back.href : '/');
+  };
+}
+// L'extension signale la fin (ok / échec) par data-wenyl-ext.
+new MutationObserver(() => {
+  if (ext() === 'done') show(L.done, L.doneD);
+  if (ext() === 'failed') show(L.bad, L.badD);
+}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-wenyl-ext'] });
 </script></body></html>

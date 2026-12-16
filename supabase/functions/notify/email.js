@@ -211,7 +211,10 @@ export function notifyEmail(kind, lang, v) {
   return { subject: fill(c.subject, vars), html, text };
 }
 
-// Templates Supabase Auth (Go templates) : une branche par langue, choisie par user_metadata.lang
+// Templates Supabase Auth (Go templates) : une branche par langue,
+// Lien = page wenyl.app/auth avec un bouton (TokenHash) : les antivirus d'e-mail (Outlook, MSN) qui ouvrent les liens
+// ne consomment plus le jeton, donc ni le lien ni le code.
+// choisie par user_metadata.lang
 // (passé à signInWithOtp). printf évite l'erreur de eq sur une clé absente → anglais.
 export function authTemplate(kind, home) {
   const one = lang => {
@@ -219,7 +222,7 @@ export function authTemplate(kind, home) {
     return {
       subject: fill(c.subject, { code: '{{ .Token }}' }),
       html: layout({ lang, kicker: c.kicker, title: c.title, paras: c.paras, box: { big: '{{ .Token }}', note: c.boxNote, mono: true },
-        stepsTitle: c.stepsTitle, steps: c.steps, outro: c.outro, ctaFirst: c.ctaFirst, cta: c.cta, url: '{{ .ConfirmationURL }}', why: c.why, home }).html,
+        stepsTitle: c.stepsTitle, steps: c.steps, outro: c.outro, ctaFirst: c.ctaFirst, cta: c.cta, url: `${home}/auth?th={{ .TokenHash }}&r={{ .RedirectTo }}`, why: c.why, home }).html,
     };
   };
   const pick = f => ['fr', 'de', 'es'].map((l, i) => `{{ ${i ? 'else if' : 'if'} eq (printf "%v" .Data.lang) "${l}" }}${one(l)[f]}`).join('') + `{{ else }}${one('en')[f]}{{ end }}`;

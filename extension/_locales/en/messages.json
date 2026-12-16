@@ -964,5 +964,24 @@
   },
   "authBadEmail": {
     "message": "This email address doesn't look valid."
+  },
+  "codeSent": {
+    "message": "Code sent to $P1$. Type it below, or click the link in the email. Not there? Check your spam folder.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resendCode": {
+    "message": "Send a new code"
+  },
+  "resendIn": {
+    "message": "New code in $P1$ s",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

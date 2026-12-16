@@ -38,7 +38,11 @@ async function show() {
   if (!session) {
     // Code valable 1 h côté Supabase.
     const { pendingEmail, pendingAt } = await chrome.storage.local.get(['pendingEmail', 'pendingAt']);
-    if (pendingEmail && Date.now() - pendingAt < 3600e3) { $('email').value = pendingEmail; askCode(); }
+    if (pendingEmail && Date.now() - pendingAt < 3600e3) {
+      $('email').value = pendingEmail; askCode();
+      $('authMsg').textContent = t('codeSent', pendingEmail);
+      cooldown(Math.max(0, 60 - Math.round((Date.now() - pendingAt) / 1000)));
+    }
     return;
   }
   const p = (await getProfile()) ?? {};
@@ -119,6 +123,8 @@ $('send').onclick = async () => {
     options: { shouldCreateUser: true, data: { lang: uiLang() }, emailRedirectTo: `${WEB_URL}/auth` } });
   authError(error);
   if (!error) {
+    $('authMsg').textContent = t('codeSent', $('email').value.trim());
+    cooldown();
     // La fenêtre se ferme quand on va lire l'email : on garde l'adresse pour rouvrir sur le code,
     // et la page Discogs ouverte pour y revenir après le lien de l'e-mail.
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -127,6 +133,13 @@ $('send').onclick = async () => {
     askCode();
   }
 };
+// Renvoi possible après 60 s (Supabase refuse avant) ; un nouveau code annule le précédent.
+function cooldown(left = 60) {
+  const b = $('send');
+  b.disabled = left > 0;
+  b.textContent = left > 0 ? t('resendIn', String(left)) : t('resendCode');
+  if (left > 0) setTimeout(() => cooldown(left - 1), 1000);
+}
 function askCode() {
   $('codeRow').hidden = false; $('verify').hidden = false;
   $('send').classList.add('sec');

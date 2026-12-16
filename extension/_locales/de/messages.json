@@ -964,5 +964,24 @@
   },
   "authBadEmail": {
     "message": "Diese E-Mail-Adresse scheint nicht gültig zu sein."
+  },
+  "codeSent": {
+    "message": "Code an $P1$ gesendet. Gib ihn unten ein oder klicke auf den Link in der E-Mail. Nichts da? Schau im Spam-Ordner nach.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resendCode": {
+    "message": "Neuen Code senden"
+  },
+  "resendIn": {
+    "message": "Neuer Code in $P1$ s",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

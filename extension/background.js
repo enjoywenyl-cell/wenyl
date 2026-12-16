@@ -69,11 +69,19 @@ chrome.runtime.onMessage.addListener((m, _, reply) => {
   }
   // Lien de connexion de l'e-mail (content/auth.js). Accepté seulement si ce navigateur a demandé un lien
   // dans l'heure : un lien forgé ne peut pas connecter quelqu'un au compte d'un autre.
-  if (m?.type === 'session') {
+  // Ce navigateur attend-il un lien ? (page wenyl.app/auth, avant d'intercepter le bouton)
+  if (m?.type === 'pending') {
+    chrome.storage.local.get('pendingAt').then(({ pendingAt }) => reply({ pending: !!pendingAt && Date.now() - pendingAt < 3600e3 }));
+    return true;
+  }
+  if (m?.type === 'session' || m?.type === 'verify') {
     (async () => {
       const { pendingAt, returnTo } = await chrome.storage.local.get(['pendingAt', 'returnTo']);
       if (!pendingAt || Date.now() - pendingAt > 3600e3) return reply({ ok: false });
-      const { error } = await api().auth.setSession({ access_token: m.access_token, refresh_token: m.refresh_token });
+      // verify : jeton du lien (?th=), vérifié seulement au clic ; session : ancien lien (#access_token=).
+      const { error } = m.type === 'verify'
+        ? await api().auth.verifyOtp({ token_hash: m.token_hash, type: 'email' })
+        : await api().auth.setSession({ access_token: m.access_token, refresh_token: m.refresh_token });
       if (error) return reply({ ok: false });
       await chrome.storage.local.remove(['pendingEmail', 'pendingAt', 'returnTo']);
       reply({ ok: true, returnTo });
