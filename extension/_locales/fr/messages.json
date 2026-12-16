@@ -958,5 +958,11 @@
   },
   "fbTooMany": {
     "message": "Beaucoup de messages aujourd’hui, réessaie demain"
+  },
+  "authRateLimit": {
+    "message": "Trop de codes demandés. Attends une minute, puis réessaie."
+  },
+  "authBadEmail": {
+    "message": "Cette adresse e-mail ne semble pas valide."
   }
 }

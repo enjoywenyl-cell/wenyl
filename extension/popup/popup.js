@@ -105,8 +105,12 @@ function summary() {
   $('whereSum').textContent = t('alertsWithin', $('radius').value, $('postcode').value || '…');
 }
 
+// Raison lisible : limite d'envoi (par adresse ou par heure), adresse invalide ; sinon message générique.
 function authError(error) {
-  $('authMsg').textContent = error ? t('genericError') : '';
+  const m = `${error?.code ?? ''} ${error?.message ?? ''}`;
+  const key = /rate.?limit|429|seconds/i.test(m) || error?.status === 429 ? 'authRateLimit'
+    : /invalid.*email|email.*invalid|validation_failed/i.test(m) ? 'authBadEmail' : 'genericError';
+  $('authMsg').textContent = error ? t(key) : '';
   if (error) console.warn('[wenyl] auth', error.message);
 }
 
