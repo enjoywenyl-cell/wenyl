@@ -1,11 +1,18 @@
 import { api, rpc, getProfile } from '../lib/api.js';
 import { t, uiLang, money, closesText } from '../lib/format.js';
 import { WEB_URL } from '../lib/config.js';
+import { step as funnel } from '../lib/funnel.js';
 
 const $ = id => document.getElementById(id);
 document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
 document.querySelectorAll('[data-ph]').forEach(el => { el.placeholder = t(el.dataset.ph); });
 const METHODS = ['wero', 'revolut', 'paypal'];
+// Ouvrir la popup vaut lecture, quel que soit l'écran : on garde les points rouges de « Mes commandes » pour cet affichage,
+// puis la pastille de l'icône se vide.
+const { unread: wasUnread = [] } = await chrome.storage.local.get('unread');
+chrome.action.setBadgeText({ text: '' });
+chrome.runtime.sendMessage('seen').catch(() => {});
+funnel('popup');
 let point = null; // { lat, lng } arrondi au km
 
 // Accueil : langue → pourquoi → comment, une seule fois (chrome.storage).
@@ -33,9 +40,11 @@ $('obSkip').onclick = finishOnboarding;
 async function show() {
   const { data: { session } } = await api().auth.getSession();
   $('signin').hidden = !!session;
+  $('preview').hidden = true;
   $('done').hidden = $('start').hidden = $('mine').hidden = $('near').hidden = true;
   $('where').hidden = $('pay').hidden = !session;
   if (!session) {
+    preview();
     // Code valable 1 h côté Supabase.
     const { pendingEmail, pendingAt } = await chrome.storage.local.get(['pendingEmail', 'pendingAt']);
     if (pendingEmail && Date.now() - pendingAt < 3600e3) {
@@ -45,6 +54,7 @@ async function show() {
     }
     return;
   }
+  funnel('verified');
   const p = (await getProfile()) ?? {};
   $('country').value = p.country ?? 'FR';
   $('postcode').value = p.postcode ?? '';
@@ -66,16 +76,55 @@ function done() {
   $('done').hidden = $('start').hidden = $('fbBox').hidden = false;
   $('doneSum').textContent = t('alertsWithin', $('radius').value, $('postcode').value || '📍');
   nearbyList();
-  myOrders().then(() => chrome.runtime.sendMessage('seen').catch(() => {}));
+  myOrders();
   savings();
+}
+
+// Économies cumulées (port seul − part payée), une ligne par devise.
+async function savings() {
+  const list = (await rpc('my_savings').catch(() => [])).filter(s => s.cents > 0);
+  $('saved').hidden = !list.length;
+  $('saved').textContent = t('savedTotal', list.map(s => money(s.cents, s.currency)).join(' + '));
+}
+
+const nearRow = (o, href) => {
+  const a = document.createElement(href ? 'a' : 'div');
+  if (href) { a.href = href; a.target = '_blank'; }
+  a.innerHTML = '<b></b><span></span>';
+  a.querySelector('b').textContent = o.seller;
+  a.querySelector('span').textContent = `${o.station ? 'Ⓜ ' + o.station + ' · ' : ''}${o.km} km${o.closes_at ? ' · ' + closesText(o.closes_at) : ''}`;
+  return a;
+};
+
+// Commandes ouvertes dans le rayon (relues par le service worker toutes les 15 min).
+async function nearbyList() {
+  const { nearby } = await chrome.storage.local.get('nearby');
+  const list = (nearby?.list ?? []).filter(o => !o.my_status);
+  $('near').hidden = !list.length;
+  $('nearList').replaceChildren(...list.map(o => nearRow(o, `https://www.discogs.com/#wenyl=${o.code}`)));
+}
+
+// Avant inscription : commandes ouvertes à 25 km de la position du navigateur (aperçu anonyme, sans code de commande).
+// Gardé pour le bandeau des pages Discogs. Position refusée ou indisponible : rien.
+function preview() {
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const list = await rpc('orders_preview', { p_lat: +pos.coords.latitude.toFixed(2), p_lng: +pos.coords.longitude.toFixed(2) }).catch(() => null);
+    if (!list) return;
+    await chrome.storage.local.set({ preview: { at: Date.now(), list } });
+    if (!$('signin').hidden) {
+      $('preview').hidden = false;
+      $('previewHead').textContent = !list.length ? t('ctaLine') : list.length === 1 ? t('nearbyOne') : t('nearbyMany', list.length);
+      $('previewList').replaceChildren(...(list.length ? list.slice(0, 5).map(o => nearRow(o)) : [Object.assign(document.createElement('p'), { className: 'wy-muted', textContent: t('previewNone') })]));
+    }
+  }, () => {}, { timeout: 8000, maximumAge: 3600e3 });
 }
 
 // Mes commandes (résumé du service worker) ; un point rouge sur celles dont l'étape a avancé.
 // Ouvrir la popup vaut lecture : la pastille de l'icône se vide.
 // Archiver masque une commande tant que son étape ne change pas (elle revient si elle avance, pour ne rien rater).
 async function myOrders() {
-  const { myOrders: all = [], unread = [], stepSeen = {}, archived = {} } =
-    await chrome.storage.local.get(['myOrders', 'unread', 'stepSeen', 'archived']);
+  const { myOrders: all = [], stepSeen = {}, archived = {} } = await chrome.storage.local.get(['myOrders', 'stepSeen', 'archived']);
+  const unread = wasUnread;
   const list = all.filter(o => archived[o.code] !== stepSeen[o.code]);
   $('mine').hidden = !list.length;
   $('mineList').replaceChildren(...list.map(o => {
@@ -123,6 +172,7 @@ $('send').onclick = async () => {
     options: { shouldCreateUser: true, data: { lang: uiLang() }, emailRedirectTo: `${WEB_URL}/auth` } });
   authError(error);
   if (!error) {
+    funnel('email');
     $('authMsg').textContent = t('codeSent', $('email').value.trim());
     cooldown();
     // La fenêtre se ferme quand on va lire l'email : on garde l'adresse pour rouvrir sur le code,
@@ -191,6 +241,7 @@ $('save').onclick = async () => { try {
     payment_methods, lang: uiLang(),
   } });
   editing = false;
+  funnel('profile');
   done();
 } catch (e) { $('whereSum').textContent = t('saveFailed'); console.warn('[wenyl] save', e.message); } };
 

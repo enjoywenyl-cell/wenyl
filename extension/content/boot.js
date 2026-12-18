@@ -5,9 +5,9 @@
   sync();
   // Panneau #wenyl=<code>, sur toute page Discogs.
   (await load('content/panel.js')).start();
-  // Marqueurs sur les annonces ; la pastille seulement là où il n'y a pas de bandeau.
+  // Marqueurs sur les annonces ; bandeau du haut (demandes, commandes proches sauf là où le vendeur a déjà son bandeau).
   const banner = await (await load('content/listings.js')).start().catch(() => false);
-  if (!banner) (await load('content/nearby.js')).start().catch(() => {});
+  (await load('content/nearby.js')).start({ skipNearby: !!banner }).catch(e => console.warn('[wenyl] bar', e.message));
   if (isCartPath(location.pathname)) {
     const { start: cart } = await load('content/cart.js');
     cart();

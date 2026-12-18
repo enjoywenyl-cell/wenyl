@@ -2,7 +2,8 @@
 // Partage la session Supabase des pages (chrome.storage.local).
 import './vendor/supabase.js';
 import { api, rpc } from './lib/api.js';
-import { track as trackOrders, translator, notify } from './lib/track.js';
+import { track as trackOrders, translator, notify, acceptTodo } from './lib/track.js';
+import { step } from './lib/funnel.js';
 
 const tr = async (key, ...subs) => (await translator()).t(key, ...subs);
 
@@ -36,37 +37,45 @@ async function todo() {
   badge();
 }
 
-// Pastille sur l'icône : étapes avancées et commandes proches pas encore vues (vidées à l'ouverture de la popup).
+// Pastille sur l'icône : seulement les commandes dont l'étape a avancé (ou une demande arrivée) depuis la dernière
+// ouverture de la popup, qui la vide. Les commandes proches ont leur bandeau Discogs et leur notification, pas de pastille.
 async function badge() {
-  const { unread = [], nearby, nearbySeen = [] } = await chrome.storage.local.get(['unread', 'nearby', 'nearbySeen']);
-  const fresh = (nearby?.list ?? []).filter(o => !o.my_status && !nearbySeen.includes(o.code)).length;
-  const n = unread.length + fresh;
-  chrome.action.setBadgeText({ text: n ? String(n) : '' });
+  const { unread = [] } = await chrome.storage.local.get('unread');
+  chrome.action.setBadgeText({ text: unread.length ? String(unread.length) : '' });
   chrome.action.setBadgeBackgroundColor({ color: '#E8452C' });
 }
-chrome.storage.onChanged.addListener(c => { if (c.unread || c.nearbySeen) badge(); });
+chrome.storage.onChanged.addListener(c => { if (c.unread) badge(); });
 
+// Boutons des notifications de demande : 0 = Accepter, 1 = Voir la commande.
+chrome.notifications.onButtonClicked.addListener(async (id, i) => {
+  const { notifActions = {} } = await chrome.storage.local.get('notifActions');
+  const it = notifActions[id];
+  chrome.notifications.clear(id);
+  if (!it) return;
+  if (i === 1) return chrome.tabs.create({ url: `https://www.discogs.com/#wenyl=${it.code}` });
+  await acceptTodo(rpc, it).catch(e => console.warn('[wenyl] accept', e.message));
+  todo();
+});
+const welcome = () => chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') });
 chrome.notifications.onClicked.addListener(id => {
   if (id.startsWith('wy-')) chrome.tabs.create({ url: `https://www.discogs.com/#wenyl=${id.slice(3).split('-')[0]}` });
   chrome.notifications.clear(id);
 });
 chrome.alarms.onAlarm.addListener(a => { if (a.name === 'nearby') refresh(); if (a.name === 'todo') todo(); });
 const setup = () => { chrome.alarms.create('nearby', { periodInMinutes: 15 }); chrome.alarms.create('todo', { periodInMinutes: 1 }); refresh(); todo(); };
-chrome.runtime.onInstalled.addListener(setup);
+chrome.runtime.onInstalled.addListener(d => {
+  setup();
+  // Première installation : page d'accueil (épingler l'icône, commandes proches, inscription).
+  if (d.reason === 'install') { step('install'); welcome(); }
+});
 chrome.runtime.onStartup.addListener(setup);
 // Pages Discogs (liste de plus de 10 min) et popup (après connexion ou changement de rayon) demandent une relecture.
 chrome.runtime.onMessage.addListener((m, _, reply) => {
   if (m === 'nearby') refresh();
   if (m === 'todo') todo();
-  // Popup ouverte = tout est vu : étapes avancées et commandes proches, y compris celles de la relecture qu'elle déclenche.
-  if (m === 'seen') {
-    (async () => {
-      await chrome.storage.local.set({ unread: [] });
-      await refresh();
-      const { nearby } = await chrome.storage.local.get('nearby');
-      await chrome.storage.local.set({ nearbySeen: (nearby?.list ?? []).map(o => o.code).slice(-300) });
-    })();
-  }
+  if (m === 'welcome') welcome();
+  // Popup ouverte = tout est vu : la pastille se vide, quel que soit l'écran affiché.
+  if (m === 'seen') chrome.storage.local.set({ unread: [] }).then(refresh);
   // Lien de connexion de l'e-mail (content/auth.js). Accepté seulement si ce navigateur a demandé un lien
   // dans l'heure : un lien forgé ne peut pas connecter quelqu'un au compte d'un autre.
   // Ce navigateur attend-il un lien ? (page wenyl.app/auth, avant d'intercepter le bouton)
@@ -83,6 +92,7 @@ chrome.runtime.onMessage.addListener((m, _, reply) => {
         ? await api().auth.verifyOtp({ token_hash: m.token_hash, type: 'email' })
         : await api().auth.setSession({ access_token: m.access_token, refresh_token: m.refresh_token });
       if (error) return reply({ ok: false });
+      step('verified');
       await chrome.storage.local.remove(['pendingEmail', 'pendingAt', 'returnTo']);
       reply({ ok: true, returnTo });
       refresh();

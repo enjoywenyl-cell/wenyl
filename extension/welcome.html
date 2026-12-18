@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Wenyl</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+  html,body{margin:0;background:#F1ECE2;color:#141414;font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif}
+  main{max-width:1040px;margin:0 auto;padding:48px 24px;display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:40px;align-items:start}
+  h1{font-size:clamp(32px,5vw,56px);line-height:.95;letter-spacing:-.045em;font-weight:900;text-transform:uppercase;margin:0 0 16px}
+  .lead{font-family:Georgia,serif;font-size:19px;color:#5E5A52;margin:0 0 28px}
+  ol{list-style:none;margin:0 0 28px;padding:0;border-top:2px solid #141414}
+  li{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid #C9C1B2}
+  li b{flex:none;width:28px;font:700 14px ui-monospace,Menlo,monospace;color:#E8452C}
+  .pin{background:#FFFDF8;border:2px solid #141414;box-shadow:5px 5px 0 #141414;padding:16px 18px;font-weight:700}
+  .pin span{font-size:22px;margin-right:6px}
+  iframe{width:384px;height:680px;border:2px solid #141414;box-shadow:5px 5px 0 #141414;background:#F1ECE2}
+  @media (max-width:820px){main{grid-template-columns:minmax(0,1fr)}iframe{width:100%}}
+</style></head><body>
+<main>
+  <div>
+    <h1 data-i18n="welTitle"></h1>
+    <p class="lead" data-i18n="welLead"></p>
+    <ol>
+      <li><b>01</b><span data-i18n="welF1"></span></li>
+      <li><b>02</b><span data-i18n="welF2"></span></li>
+      <li><b>03</b><span data-i18n="welF3"></span></li>
+    </ol>
+    <p class="pin"><span>🧩 📌</span><span data-i18n="welPin" style="font-size:inherit"></span></p>
+  </div>
+  <iframe src="popup/popup.html" title="Wenyl"></iframe>
+</main>
+<script type="module" src="welcome.js"></script>
+</body></html>

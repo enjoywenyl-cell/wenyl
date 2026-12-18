@@ -26,9 +26,16 @@ export async function translator() {
   };
 }
 
-export const notify = (code, title, message, priority = 1) => chrome.notifications.create(
-  'wy-' + code + '-' + Math.random().toString(36).slice(2, 6),
-  { type: 'basic', iconUrl: 'icons/icon-128.png', title, message, priority });
+export const notify = (code, title, message, priority = 1, buttons) => {
+  const id = 'wy-' + code + '-' + Math.random().toString(36).slice(2, 6);
+  chrome.notifications.create(id, { type: 'basic', iconUrl: 'icons/icon-128.png', title, message, priority, ...(buttons ? { buttons } : {}) });
+  return id;
+};
+
+// Accepter une demande (req) ou les disques en attente d'un membre déjà accepté (add) : bandeau Discogs et notification.
+export const acceptTodo = (rpc, it) => it.kind === 'add'
+  ? Promise.all(it.listings.map(l => rpc('decide_record', { p_participation: it.pid, p_listing_id: l, p_accept: true })))
+  : rpc('set_participation_status', { p_id: it.pid, p_status: 'accepted' });
 
 // Toutes mes commandes en cours. Premier passage (installation, mise à jour) : on mémorise sans notifier.
 // unread : commandes dont l'étape a avancé depuis la dernière ouverture (pastille rouge) ; vidé par la popup et le panneau.
@@ -63,19 +70,26 @@ export async function track(rpc) {
     if (!v.is_organiser || v.status !== 'open') continue;
     for (const m of v.members ?? []) {
       if (m.is_organiser) continue;
-      if (m.status === 'requested') items.push({ key: `${code}:${m.id}:req:${m.records.length}`, v, m, n: m.records.length });
+      if (m.status === 'requested') items.push({ key: `${code}:${m.id}:req:${m.records.length}`, v, m, n: m.records.length, kind: 'req', listings: [] });
       const wait = m.status === 'accepted' ? m.records.filter(r => r.pending) : [];
-      if (wait.length) items.push({ key: `${code}:${m.id}:add:${wait.map(r => r.listing_id).join(',')}`, v, m, n: wait.length });
+      if (wait.length) items.push({ key: `${code}:${m.id}:add:${wait.map(r => r.listing_id).join(',')}`, v, m, n: wait.length, kind: 'add', listings: wait.map(r => String(r.listing_id)) });
     }
   }
-  for (const it of items.filter(it => !todoNotified.includes(it.key))) {
-    news.add(it.v.code);
-    notify(it.v.code, f.t('todoTitle', it.v.seller), f.t(it.key.includes(':add:') ? 'todoAdd' : 'todoRequest', it.m.username ?? '?', it.n), 2);
+  // todos : demandes en attente, affichées en tête des pages Discogs avec « Accepter » (content/nearby.js).
+  const todos = items.map(it => ({ key: it.key, code: it.v.code, seller: it.v.seller, pid: it.m.id, username: it.m.username ?? '?',
+    n: it.n, kind: it.kind, listings: it.listings }));
+  const { notifActions = {} } = await chrome.storage.local.get('notifActions');
+  for (const it of todos.filter(it => !todoNotified.includes(it.key))) {
+    news.add(it.code);
+    const id = notify(it.code, f.t('todoTitle', it.seller), f.t(it.kind === 'add' ? 'todoAdd' : 'todoRequest', it.username, it.n), 2,
+      [{ title: f.t('accept') }, { title: f.t('nearbyOpen') }]);
+    notifActions[id] = it;
   }
   // Relu juste avant d'écrire : la popup ou le panneau ont pu vider « unread » pendant ce passage.
   const { unread: now = [] } = await chrome.storage.local.get('unread');
   await chrome.storage.local.set({
-    stepSeen: seen, myOrders: mine,
+    stepSeen: seen, myOrders: mine, todos,
+    notifActions: Object.fromEntries(Object.entries(notifActions).slice(-50)),
     unread: [...new Set([...now, ...news])].filter(c => c in seen),
     todoNotified: [...new Set([...todoNotified, ...items.map(it => it.key)])].slice(-300),
   });

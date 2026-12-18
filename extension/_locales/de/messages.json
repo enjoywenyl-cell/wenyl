@@ -782,7 +782,7 @@
     }
   },
   "j_gather": {
-    "message": "Lade Nachbarn ein, um das Porto zu teilen. $P1$.",
+    "message": "Sammler in der Nähe werden automatisch benachrichtigt. $P1$.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -983,5 +983,44 @@
         "content": "$1"
       }
     }
+  },
+  "signupWhy": {
+    "message": "Melde dich an, um bei einer Sammelbestellung mitzumachen oder selbst eine zu starten."
+  },
+  "previewNone": {
+    "message": "Noch keine Sammelbestellung in deiner Nähe: starte die erste aus deinem Discogs-Warenkorb."
+  },
+  "ctaLine": {
+    "message": "Teile das Discogs-Porto mit Sammlern in deiner Nähe."
+  },
+  "ctaStart": {
+    "message": "Loslegen"
+  },
+  "crewTitle": {
+    "message": "In der Bestellung"
+  },
+  "newTag": {
+    "message": "neu"
+  },
+  "reqTitle": {
+    "message": "Anfragen annehmen"
+  },
+  "welTitle": {
+    "message": "Wenyl ist installiert"
+  },
+  "welLead": {
+    "message": "Bündle deine Discogs-Bestellungen mit Sammlern aus deiner Stadt: ein Paket, das Porto wird geteilt."
+  },
+  "welF1": {
+    "message": "Mach bei einer Sammelbestellung in deiner Nähe mit und füge deine Platten hinzu."
+  },
+  "welF2": {
+    "message": "Oder starte deine eigene aus dem Discogs-Warenkorb: Nachbarn machen mit."
+  },
+  "welF3": {
+    "message": "Hol deine Platten an einer U-Bahn-Station ab und triff andere Digger."
+  },
+  "welPin": {
+    "message": "Wenyl anheften: Klicke oben rechts in Chrome auf das Puzzle-Symbol und dann auf die Pinnnadel neben Wenyl."
   }
 }

@@ -782,7 +782,7 @@
     }
   },
   "j_gather": {
-    "message": "Invite neighbours to share the shipping. $P1$.",
+    "message": "Collectors nearby are told automatically. $P1$.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -983,5 +983,44 @@
         "content": "$1"
       }
     }
+  },
+  "signupWhy": {
+    "message": "Sign up to join a group order or open your own."
+  },
+  "previewNone": {
+    "message": "No group order near you yet: open the first one from your Discogs cart."
+  },
+  "ctaLine": {
+    "message": "Share Discogs shipping with collectors near you."
+  },
+  "ctaStart": {
+    "message": "Get started"
+  },
+  "crewTitle": {
+    "message": "In the order"
+  },
+  "newTag": {
+    "message": "new"
+  },
+  "reqTitle": {
+    "message": "Requests to accept"
+  },
+  "welTitle": {
+    "message": "Wenyl is installed"
+  },
+  "welLead": {
+    "message": "Group your Discogs orders with collectors in your city: one parcel, shipping split between you."
+  },
+  "welF1": {
+    "message": "Join a group order open near you and add your records."
+  },
+  "welF2": {
+    "message": "Or open your own from your Discogs cart: neighbours join in."
+  },
+  "welF3": {
+    "message": "Pick up your records at a metro station and meet other diggers."
+  },
+  "welPin": {
+    "message": "Pin Wenyl: click the puzzle icon at the top right of Chrome, then the pin next to Wenyl."
   }
 }

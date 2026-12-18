@@ -48,12 +48,13 @@ test('participant à payer : montant, 2 étapes faites', async () => {
   assert.match(r.querySelector('li.on').textContent, /15,60/);
 });
 
-test('organisateur à valider : détails ouverts', async () => {
+test('organisateur à valider : la demande et « Accepter » dans l\'étape en cours', async () => {
   const r = await render({ ...base, status: 'open', is_organiser: true, members: [
     { id: 'm0', is_organiser: true, status: 'accepted', records: [] },
     { id: 'm1', username: 'bob', status: 'requested', records: [{ listing_id: '2', title: 'B' }] }] });
-  assert.ok(r.querySelector('details[open]'));
-  assert.ok(r.querySelector('[data-accept]'));
+  assert.ok(r.querySelector('li.on .wy-req [data-accept="m1"]'));
+  assert.equal(r.querySelectorAll('[data-accept]').length, 1);
+  assert.ok(!r.querySelector('[data-invite]'));
 });
 
 test('organisateur à commander : saisie du numéro', async () => {
@@ -72,4 +73,12 @@ test('commande terminée : économie en grand, pastille de la commande retirée'
   assert.match(s, /Tu économises 2,41 £GB de port/);
   assert.match(s, /Seul : 13,62 £GB · en groupe : 11,21 £GB/);
   assert.deepEqual(store.unread, ['XYZ']);
+});
+
+test('organisateur : participants acceptés visibles, « nouveau » au premier affichage', async () => {
+  const r = await render({ ...base, status: 'open', is_organiser: true, members: [
+    { id: 'm0', is_organiser: true, status: 'accepted', records: [] },
+    { id: 'm2', username: 'zoe', status: 'accepted', records: [{ listing_id: '3', title: 'C' }] }] });
+  assert.match(r.querySelector('.wy-crew').textContent, /zoe · nouveau/);
+  assert.deepEqual(store.crewSeen.ABC, ['m2']);
 });

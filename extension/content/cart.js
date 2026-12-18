@@ -8,7 +8,7 @@ import { dateBounds } from '../shared/deadline.js';
 import { linePills } from '../shared/lines.js';
 import { fetchLines } from '../lib/overpass.js';
 import { hint } from '../lib/hint.js';
-import { inviteUrl } from '../lib/invite.js';
+import { crew } from '../lib/crew.js';
 
 const el = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -265,7 +265,8 @@ async function managePanel(sc, order) {
     // L'organisateur a tous les disques du panier qui ne sont à personne d'autre (relus maintenant, pas ceux de l'ouverture).
     const recs = m.is_organiser ? sc.records.filter(r => !taken.has(String(r.listingId))) : confirmed(m.records);
     return `<div><span>${m.is_organiser ? t('me') : esc(m.username)}</span>
-    <span>${n(recs)}${state(m)}${wait ? ` · <b class="wy-hot">${t('pendingAdds', wait)}</b>` : ''}</span></div>`;
+    <span>${n(recs)}${state(m)}${wait ? ` · <b class="wy-hot">${t('pendingAdds', wait)}</b>` : ''}${v.status === 'open' && m.status === 'requested'
+      ? ` <button class="wy-btn wy-sm" type="button" data-accept="${m.id}">${t('accept')}</button>` : ''}</span></div>`;
   }).join('');
   const ship = shipOf(sc);
   // Économie en cours de l'organisateur : port seul relevé à l'ouverture contre sa part au prorata du panier actuel.
@@ -274,23 +275,29 @@ async function managePanel(sc, order) {
   const saving = order.open_ship_cents != null && myShare != null && myShare < order.open_ship_cents
     ? `<p class="wy-good">${t('orgSaving', money(order.open_ship_cents, sc.currency), money(myShare, sc.currency))}</p>` : '';
   const canClose = v.status === 'open' || (v.status === 'closed' && !v.dues_at);
+  const team = await crew(code, v.members);
   const p = el(`<div class="wy">${head(sc.seller, esc(code))}<div class="wy-b">
-    ${saving}${gauge(sc)}
+    ${team}${saving}${gauge(sc)}
     ${v.status === 'open' ? `<div class="wy-row"><span class="wy-hot">${closesText(v.closes_at)}${v.postponed ? ' · ' + t('postponedOnce') : ''}</span></div>
       ${v.postponed ? '' : `<details><summary class="wy-muted">${t('postpone')} · ${t('postponeHint')}</summary>
         <div class="wy-row"><input type="date" data-pdate min="${dayAfter(v.closes_at, 1, v.tz)}" max="${dayAfter(v.closes_at, 7, v.tz)}" value="${dayAfter(v.closes_at, 7, v.tz)}">
         <button class="wy-btn sec" type="button" data-act="postpone">${t('postpone')}</button></div></details>`}` : ''}
     <div class="wy-row"><span>${others.length === 1 ? t('participantsOne') : t('participantsMany', others.length)}</span></div>
     <div class="wy-list">${rows}</div>
-    <ol class="wy-muted wy-ol"><li>${t('howShare')}</li><li>${t('howAccept')}</li><li>${t('howClose')}</li></ol>
+    <ol class="wy-muted wy-ol"><li>${t('howAccept')}</li><li>${t('howClose')}</li></ol>
     <a class="wy-btn" href="#wenyl=${esc(code)}">${t('manageOnWenyl')}</a>
-    <button class="wy-btn sec" type="button" data-act="copy">${t('copyLink')}</button>
     <button class="wy-btn" type="button" data-act="close" ${!canClose || ship === null ? 'disabled' : ''}>${
       v.status === 'open' ? t('closeOrder') : canClose ? t('computeShares') : t('closed')}</button>
     <span class="wy-muted" data-err></span></div></div>`);
-  const cp = p.querySelector('[data-act=copy]');
-  cp.onclick = async () => { await navigator.clipboard.writeText(inviteUrl({ code, seller: sc.seller })).catch(() => {}); cp.textContent = t('copied'); };
   const errEl = p.querySelector('[data-err]');
+  // Demande acceptée ici : ses disques arrivent au panier (sync.js), le panneau se redessine au signal de la commande.
+  p.querySelectorAll('[data-accept]').forEach(b => {
+    b.onclick = async () => {
+      b.disabled = true;
+      try { await rpc('set_participation_status', { p_id: b.dataset.accept, p_status: 'accepted' }); ping(code); p.replaceWith(await managePanel(sc, order)); }
+      catch (e) { b.disabled = false; errEl.textContent = errText(e); }
+    };
+  });
   const pb = p.querySelector('[data-act=postpone]');
   if (pb) pb.onclick = async () => {
     pb.disabled = true;

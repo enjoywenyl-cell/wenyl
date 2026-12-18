@@ -126,3 +126,18 @@ a.wy-mark-t:hover{text-decoration:underline}
 .wy-saved.big{background:#2E7D4F;color:#fff;text-align:center}
 .wy-saved.big span{font-size:20px}
 .wy-saved.big small{color:#E6F2EA}
+/* 0.7.3 : bandeau du haut (demandes, commandes proches, invitation), demandes en cartes, participants */
+.wy-top{margin:0;border-color:var(--hot);box-shadow:6px 6px 0 var(--ink);max-height:min(70vh,520px);overflow-y:auto}
+.wy-top .wy-h{background:var(--hot);border-bottom-color:var(--ink)}
+.wy-top .wy-h b{color:#fff}
+.wy-top .wy-x{color:#fff}
+.wy-bar-o{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.wy-bar-o:last-of-type{border-bottom:0}
+.wy-bar-o .wy-row{flex:none;gap:6px}
+.wy-bar-sub{display:block;margin-top:6px;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
+.wy-req{border:2px solid var(--hot);background:#FFF4F1;padding:10px 12px;margin:6px 0;display:flex;flex-direction:column;gap:6px}
+.wy-bar-o.wy-req{flex-direction:row}
+.wy-req p{margin:0;font-weight:800}
+.wy-crew{display:flex;flex-direction:column;gap:4px;border:2px solid var(--blue);background:#EEF3FD;padding:10px 12px;margin:4px 0}
+.wy-crew b{font-size:15px}
+.wy-chip.new{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:800}

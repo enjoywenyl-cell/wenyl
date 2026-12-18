@@ -782,7 +782,7 @@
     }
   },
   "j_gather": {
-    "message": "Invite des voisins à partager le port. $P1$.",
+    "message": "Les collectionneurs proches sont prévenus automatiquement. $P1$.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -983,5 +983,44 @@
         "content": "$1"
       }
     }
+  },
+  "signupWhy": {
+    "message": "Inscris-toi pour rejoindre une commande groupée ou créer la tienne."
+  },
+  "previewNone": {
+    "message": "Pas encore de commande groupée près de chez toi : ouvre la première depuis ton panier Discogs."
+  },
+  "ctaLine": {
+    "message": "Partage le port Discogs avec des collectionneurs près de chez toi."
+  },
+  "ctaStart": {
+    "message": "Commencer"
+  },
+  "crewTitle": {
+    "message": "Dans la commande"
+  },
+  "newTag": {
+    "message": "nouveau"
+  },
+  "reqTitle": {
+    "message": "Demandes à accepter"
+  },
+  "welTitle": {
+    "message": "Wenyl est installé"
+  },
+  "welLead": {
+    "message": "Regroupe tes commandes Discogs avec des collectionneurs de ta ville : un seul colis, le port partagé entre vous."
+  },
+  "welF1": {
+    "message": "Rejoins une commande groupée ouverte près de chez toi et ajoute tes disques."
+  },
+  "welF2": {
+    "message": "Ou crée la tienne depuis ton panier Discogs : tes voisins s'y ajoutent."
+  },
+  "welF3": {
+    "message": "Récupère tes disques dans une station de métro et rencontre d'autres diggers."
+  },
+  "welPin": {
+    "message": "Épingle Wenyl : clique sur l'icône puzzle en haut à droite de Chrome, puis sur la punaise à côté de Wenyl."
   }
 }

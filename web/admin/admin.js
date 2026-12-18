@@ -71,8 +71,13 @@ async function render() {
   const payBase = (s.payments?.count ?? 0) - pay90 + skipped.reduce((a, r) => a + r.payments, 0);
   const sum = k => days.reduce((a, r) => a + r[k], 0);
   const amounts = Object.entries(s.payments?.amounts ?? {});
+  // Entonnoir anonyme de l'extension (migration 0021) : où décrochent les installations.
+  const f = (await sb.rpc('admin_funnel', { p_days: range })).data ?? {};
+  const STEPS = [['install', 'installations'], ['popup', 'popup ouverte'], ['email', 'e-mail saisi'], ['verified', 'code validé'], ['profile', 'profil rempli']];
+  const funnel = STEPS.map(([k, label], i) => tile(f[k] ?? 0, `${label}${i && f[STEPS[i - 1][0]] ? ` · ${Math.round(100 * (f[k] ?? 0) / f[STEPS[i - 1][0]])} %` : ''}`)).join('');
   app.innerHTML = `
     <div class="tabs7">${[7, 30, 90].map(n => `<button data-range="${n}" aria-pressed="${n === range}">${n} j</button>`).join('')}</div>
+    <h2>Entonnoir de l’extension (${range} j)</h2><div class="grid">${funnel}</div>
     <h2>Chiffres clés</h2><div class="grid">${tile(s.users.total, 'comptes')}${tile(sum('signups'), `inscrits sur ${range} j`)}
       ${tile(s.payments?.count, 'paiements de parts')}${tile(sum('payments'), `paiements sur ${range} j`)}
       ${amounts.map(([cur, c]) => tile(money(c, cur), `payé entre membres (${cur})`)).join('') || tile(money(0, 'EUR'), 'payé entre membres')}

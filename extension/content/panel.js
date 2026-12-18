@@ -6,7 +6,7 @@ import { WEB_URL } from '../lib/config.js';
 import { linePills } from '../shared/lines.js';
 import { journey, stepLine, TITLES, saving } from '../shared/journey.js';
 import { perHead } from '../shared/split.js';
-import { inviteUrl } from '../lib/invite.js';
+import { crew } from '../lib/crew.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LOCALES = { en: 'en-GB', de: 'de-DE', es: 'es-ES', fr: 'fr-FR' };
@@ -50,7 +50,20 @@ function gauge(v) {
   return `<div class="wy-gauge"><i style="width:${Math.min(k, 4) * 25}%"></i></div>
     <span class="wy-muted">${t('jGauge', k, m(perHead(v.open_ship_cents, k)), m(perHead(v.open_ship_cents, 4)))}</span>`;
 }
-const invite = () => `<button class="wy-btn sec" type="button" data-invite>${t('jInvite')}</button>`;
+
+// Demandes à valider, en cartes avec « Accepter » dans l'étape en cours (plus besoin d'ouvrir les détails).
+function requests(v) {
+  return (v.members ?? []).filter(m => !m.is_organiser).flatMap(m => {
+    if (m.status === 'requested') return [`<div class="wy-req"><p>${t('todoRequest', esc(m.username), m.records.length)}</p>
+      <small class="wy-muted">${m.records.map(r => esc(r.title)).join(' · ')}</small>
+      <div class="wy-row"><button class="wy-btn" type="button" data-accept="${m.id}">${t('accept')}</button>
+      <button class="wy-btn sec" type="button" data-decline="${m.id}">${t('decline')}</button></div></div>`];
+    if (m.status !== 'accepted') return [];
+    return m.records.filter(r => r.pending).map(r => `<div class="wy-req"><p>${t('wantsToAdd', esc(m.username))} <b>${esc(r.title)}</b></p>
+      <div class="wy-row"><button class="wy-btn" type="button" data-okrec="${m.id}|${esc(r.listing_id)}">${t('accept')}</button>
+      <button class="wy-btn sec" type="button" data-norec="${m.id}|${esc(r.listing_id)}">${t('decline')}</button></div></div>`);
+  }).join('');
+}
 
 // Bouton principal (ou rien : la phrase dit qui on attend) de l'étape en cours.
 function action(j, v) {
@@ -58,8 +71,9 @@ function action(j, v) {
     case 'pick': return `<a class="wy-btn" href="${shop(v, '/mywants')}">${t('pickWants')}</a>
       <a class="wy-btn sec" href="${shop(v, '/profile')}">${t('pickShop')}</a>${gauge(v)}`;
     case 'waitAccept': return gauge(v);
-    case 'waitClose': return gauge(v) + invite();
-    case 'gather': return gauge(v) + invite() + `<a class="wy-btn sec" href="/sell/cart/">${t('closeInCart')}</a>`;
+    case 'waitClose': return gauge(v);
+    case 'review': return requests(v);
+    case 'gather': return gauge(v) + `<a class="wy-btn sec" href="/sell/cart/">${t('closeInCart')}</a>`;
     case 'pay': return amounts(v);
     case 'pickup': return `<a class="wy-btn" href="${WEB_URL}/o/${v.code}" target="_blank" rel="noopener">${t('myHandoverCode')}</a>`;
     case 'shares': return `<a class="wy-btn" href="/sell/cart/">${t('computeShares')}</a>`;
@@ -122,15 +136,9 @@ function organiser(v) {
   const others = (v.members ?? []).filter(m => !m.is_organiser && ['requested', 'accepted', 'paid', 'handed'].includes(m.status));
   const rows = others.map(m => {
     let act = '';
-    if (v.status === 'open' && m.status === 'requested') act = `<button class="wy-btn wy-sm" data-accept="${m.id}">${t('accept')}</button>
-      <button class="wy-btn sec wy-sm" data-decline="${m.id}">${t('decline')}</button>`;
     if (v.status === 'closed' && v.dues_at && m.status === 'accepted') act = `<button class="wy-btn wy-sm" data-paid="${m.id}">${t('markPaid')}</button>`;
-    const adds = v.status === 'open' && m.status === 'accepted' ? m.records.filter(r => r.pending).map(r =>
-      `<div><span>${t('wantsToAdd', esc(m.username))} <b>${esc(r.title)}</b></span><span>
-        <button class="wy-btn wy-sm" data-okrec="${m.id}|${esc(r.listing_id)}">${t('accept')}</button>
-        <button class="wy-btn sec wy-sm" data-norec="${m.id}|${esc(r.listing_id)}">${t('decline')}</button></span></div>`).join('') : '';
     const k = m.records.filter(r => !r.pending).length;
-    return `<div><span>${esc(m.username)}</span><span>${n('recordsOne', 'recordsMany', k)}${m.due_cents != null ? ' · ' + money(m.due_cents, v.currency) : ''} · ${t(m.status === 'handed' ? 'handedOver' : m.status)} ${act}</span></div>${adds}`;
+    return `<div><span>${esc(m.username)}</span><span>${n('recordsOne', 'recordsMany', k)}${m.due_cents != null ? ' · ' + money(m.due_cents, v.currency) : ''} · ${t(m.status === 'handed' ? 'handedOver' : m.status)} ${act}</span></div>`;
   }).join('');
   return `<div class="wy-list">${rows}</div>`;
 }
@@ -145,12 +153,13 @@ async function draw(code) {
     const { unread = [] } = await chrome.storage.local.get('unread');
     await chrome.storage.local.set({ activeOrder: { code: v.code, key: j.key }, unread: unread.filter(c => c !== v.code) });
   }
-  const open = j && ['review', 'collect'].includes(j.key) ? ' open' : '';
+  const open = j?.key === 'collect' ? ' open' : '';
+  const team = v?.is_organiser ? await crew(v.code, v.members) : '';
   const detail = v ? (v.is_organiser ? organiser(v) : member(v)) : '';
   root.innerHTML = `<link rel="stylesheet" href="${chrome.runtime.getURL('ui.css')}">
     <aside class="wy wy-panel"><div class="wy-h"><b>Wenyl</b><button class="wy-x" type="button" aria-label="${t('nearbyClose')}">×</button></div>
     ${v ? `<div class="wy-seller"><small>${t('groupOrderAt')}</small><b>${esc(v.seller)}</b></div>` : ''}
-    <div class="wy-b">${!v ? `<p>${t('genericError')}</p>` : `${place(v)}${checklist(v, j)}
+    <div class="wy-b">${!v ? `<p>${t('genericError')}</p>` : `${place(v)}${team}${checklist(v, j)}
       ${detail ? `<details class="wy-details"${open}><summary>${t('jDetails')}</summary>${detail}</details>` : ''}
       <a class="wy-muted" href="${WEB_URL}/o/${v.code}" target="_blank" rel="noopener">${t('openOnWenyl')}</a>`}
       <span class="wy-mark-err" data-err hidden></span></div></aside>`;
@@ -169,13 +178,6 @@ function bind(root, v) {
   });
   root.querySelectorAll('[data-copy]').forEach(b => {
     b.onclick = async () => { await navigator.clipboard.writeText(b.dataset.copy).catch(() => {}); b.textContent = t('copied'); };
-  });
-  root.querySelectorAll('[data-invite]').forEach(b => {
-    b.onclick = async () => {
-      const msg = t('jInviteMsg', v.seller, v.station ?? '', closesText(v.closes_at), inviteUrl(v));
-      await navigator.clipboard.writeText(msg).catch(() => {});
-      b.textContent = t('copied');
-    };
   });
   on('[data-unrec]', b => rpc('remove_record', { p_code: v.code, p_listing_id: b.dataset.unrec }));
   on('[data-withdraw]', () => rpc('set_participation_status', { p_id: v.me.id, p_status: 'withdrawn' }));

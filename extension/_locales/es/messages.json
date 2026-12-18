@@ -782,7 +782,7 @@
     }
   },
   "j_gather": {
-    "message": "Invita a vecinos a compartir el envío. $P1$.",
+    "message": "Los coleccionistas cercanos reciben un aviso automático. $P1$.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -983,5 +983,44 @@
         "content": "$1"
       }
     }
+  },
+  "signupWhy": {
+    "message": "Regístrate para unirte a un pedido en grupo o abrir el tuyo."
+  },
+  "previewNone": {
+    "message": "Aún no hay pedidos en grupo cerca de ti: abre el primero desde tu carrito de Discogs."
+  },
+  "ctaLine": {
+    "message": "Comparte el envío de Discogs con coleccionistas cerca de ti."
+  },
+  "ctaStart": {
+    "message": "Empezar"
+  },
+  "crewTitle": {
+    "message": "En el pedido"
+  },
+  "newTag": {
+    "message": "nuevo"
+  },
+  "reqTitle": {
+    "message": "Solicitudes por aceptar"
+  },
+  "welTitle": {
+    "message": "Wenyl está instalado"
+  },
+  "welLead": {
+    "message": "Agrupa tus pedidos de Discogs con coleccionistas de tu ciudad: un solo paquete, el envío repartido."
+  },
+  "welF1": {
+    "message": "Únete a un pedido en grupo abierto cerca de ti y añade tus discos."
+  },
+  "welF2": {
+    "message": "O abre el tuyo desde tu carrito de Discogs: tus vecinos se suman."
+  },
+  "welF3": {
+    "message": "Recoge tus discos en una estación de metro y conoce a otros diggers."
+  },
+  "welPin": {
+    "message": "Fija Wenyl: haz clic en el icono del puzle arriba a la derecha de Chrome y luego en la chincheta junto a Wenyl."
   }
 }
