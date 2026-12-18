@@ -66,7 +66,9 @@ const setup = () => { chrome.alarms.create('nearby', { periodInMinutes: 15 }); c
 chrome.runtime.onInstalled.addListener(d => {
   setup();
   // Première installation : page d'accueil (épingler l'icône, commandes proches, inscription).
-  if (d.reason === 'install') { step('install'); welcome(); }
+  // Mise à jour : les installations d'avant l'entonnoir (≤ 0.7.2) sont comptées une fois, sans page d'accueil.
+  if (d.reason === 'install' || d.reason === 'update') step('install');
+  if (d.reason === 'install') welcome();
 });
 chrome.runtime.onStartup.addListener(setup);
 // Pages Discogs (liste de plus de 10 min) et popup (après connexion ou changement de rayon) demandent une relecture.
